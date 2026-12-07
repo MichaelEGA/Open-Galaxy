@@ -221,11 +221,16 @@ public static class OGInputFunctions
     //This starts shaking the controller
     public static void StartShakeController(float leftMotorSpeed, float rightMotorSpeed)
     {
-        var gamepad = Gamepad.current;
+        OGSettings settings = OGSettingsFunctions.GetSettings();
 
-        if (gamepad != null)
+        if (settings.vibrationfeedback == true)
         {
-            gamepad.SetMotorSpeeds(leftMotorSpeed, rightMotorSpeed);
+            var gamepad = Gamepad.current;
+
+            if (gamepad != null)
+            {
+                gamepad.SetMotorSpeeds(leftMotorSpeed, rightMotorSpeed);
+            }
         }
     }
 
@@ -244,22 +249,27 @@ public static class OGInputFunctions
     //This shakes the controller
     public static IEnumerator ShakeControllerForSetTime(float duration, float leftMotorSpeed, float rightMotorSpeed)
     {
-        var gamepad = Gamepad.current;
+        OGSettings settings = OGSettingsFunctions.GetSettings();
 
-        if (gamepad != null)
+        if (settings.vibrationfeedback == true)
         {
-            float elapsed = 0f;
+            var gamepad = Gamepad.current;
 
-            while (elapsed < duration)
+            if (gamepad != null)
             {
-                gamepad.SetMotorSpeeds(leftMotorSpeed, rightMotorSpeed);
-                elapsed += Time.unscaledDeltaTime;
-                yield return null; // Wait for the next frame
-            }
+                float elapsed = 0f;
 
-            // Stop the motors after the duration
-            gamepad.SetMotorSpeeds(0f, 0f);
-        }
+                while (elapsed < duration)
+                {
+                    gamepad.SetMotorSpeeds(leftMotorSpeed, rightMotorSpeed);
+                    elapsed += Time.unscaledDeltaTime;
+                    yield return null; // Wait for the next frame
+                }
+
+                // Stop the motors after the duration
+                gamepad.SetMotorSpeeds(0f, 0f);
+            }
+        } 
     }
 
     //This swaps the input depending on what the player is using

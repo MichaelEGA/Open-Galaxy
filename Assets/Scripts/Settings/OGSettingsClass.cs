@@ -11,6 +11,7 @@ public class OGSettingData
     public bool invertY;
     public bool invertX;
     public bool autoaim;
+    public bool vibrationfeedback;
     public string gameWindowMode;
     public string editorWindowMode;
     public string damage;

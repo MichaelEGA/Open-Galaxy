@@ -48,17 +48,17 @@ public static class AvoidCollisionsFunctions
         {
             if (shipA != null)
             {
-                if (shipA.activeSelf == true & shipA.GetComponent<Ship>() != null)
+                if (shipA.activeSelf == true & shipA.GetComponent<FlightControlSystem_Small>() != null)
                 {
                     foreach (GameObject shipB in scene.objectPool.ToArray())
                     {
                         if (shipA != null & shipB != null)
                         {
-                            if (shipB.activeSelf == true & shipB.GetComponent<Ship>() != null & shipB != shipA)
+                            if (shipB.activeSelf == true & shipB.GetComponent<FlightControlSystem_Small>() != null & shipB != shipA)
                             {
                                 //This checks if two ships need to avoid a collision
-                                Ship smallShipA = shipA.GetComponent<Ship>();
-                                Ship smallShipB = shipB.GetComponent<Ship>();
+                                FlightControlSystem_Small smallShipA = shipA.GetComponent<FlightControlSystem_Small>();
+                                FlightControlSystem_Small smallShipB = shipB.GetComponent<FlightControlSystem_Small>();
 
                                 Vector3 shipATargetPosition = shipB.transform.position - shipA.transform.position;
                                 float shipAForward = Vector3.Dot(shipA.transform.forward, shipATargetPosition.normalized);
@@ -92,53 +92,53 @@ public static class AvoidCollisionsFunctions
                                     avoidCollisionB = true;
                                 }
 
-                                if (avoidCollisionA == true & smallShipA.flightControlAI_Small.aiEvade == false)
+                                if (avoidCollisionA == true & smallShipA.ship.flightControlAI_Small.aiEvade == false)
                                 {
                                     direction = 0; //Right = 0, Left = 1, Up = 2, Down, 3, RollRight 4, RollLeft 5, Fly Forward = 6 
                                     if (shipARight > 0) { direction = 1; } else { direction = 0; }
                                     if (shipAUp > 0) { direction = 3; } else { direction = 2; }
 
-                                    if (smallShipA.isAI == true)
+                                    if (smallShipA.ship.isAI == true)
                                     {
-                                        Task a = new Task(FlightControlAI_SmallFunctions.Evade(smallShipA, 2, "avoidCollision", direction));
+                                        Task a = new Task(FlightControlAI_SmallFunctions.Evade(smallShipA.ship, 2, "avoidCollision", direction));
                                     }
                                 }
 
-                                if (avoidCollisionB == true & smallShipB.flightControlAI_Small.aiEvade == false)
+                                if (avoidCollisionB == true & smallShipB.ship.flightControlAI_Small.aiEvade == false)
                                 {
                                     direction = 0; //Right = 0, Left = 1, Up = 2, Down, 3, RollRight 4, RollLeft 5, Fly Forward = 6 
                                     if (shipBRight > 0) { direction = 1; } else { direction = 0; }
                                     if (shipBUp > 0) { direction = 3; } else { direction = 2; }
 
-                                    if (smallShipB.flightControlAI_Small.aiEvade == false & smallShipB.isAI == true)
+                                    if (smallShipB.ship.flightControlAI_Small.aiEvade == false & smallShipB.ship.isAI == true)
                                     {
-                                        Task b = new Task(FlightControlAI_SmallFunctions.Evade(smallShipB, 2, "avoidCollision", direction));
+                                        Task b = new Task(FlightControlAI_SmallFunctions.Evade(smallShipB.ship, 2, "avoidCollision", direction));
                                     }
                                 }
 
                                 //This checks if the ship needs to evade enemy fire
-                                float healthTotalA = smallShipA.energyManagementSystem.shieldLevel + smallShipA.energyManagementSystem.hullLevel;
-                                float healthTotalB = smallShipB.energyManagementSystem.shieldLevel + smallShipB.energyManagementSystem.hullLevel;
+                                float healthTotalA = smallShipA.ship.energyManagementSystem.shieldLevel + smallShipA.ship.energyManagementSystem.hullLevel;
+                                float healthTotalB = smallShipB.ship.energyManagementSystem.shieldLevel + smallShipB.ship.energyManagementSystem.hullLevel;
                                 direction = Random.Range(0, 6);
 
-                                if (smallShipA.flightControlAI_Small.healthSave > healthTotalA + 10)
+                                if (smallShipA.ship.flightControlAI_Small.healthSave > healthTotalA + 10)
                                 {
-                                    smallShipA.flightControlAI_Small.healthSave = healthTotalA;
+                                    smallShipA.ship.flightControlAI_Small.healthSave = healthTotalA;
 
-                                    if (avoidCollisionA == false & smallShipA.isAI == true)
+                                    if (avoidCollisionA == false & smallShipA.ship.isAI == true)
                                     {
-                                        Task a = new Task(FlightControlAI_SmallFunctions.Evade(smallShipA, 2, "evadeAttack", direction));
+                                        Task a = new Task(FlightControlAI_SmallFunctions.Evade(smallShipA.ship, 2, "evadeAttack", direction));
                                     }
 
                                 }
 
-                                if (smallShipB.flightControlAI_Small.healthSave > healthTotalB + 10)
+                                if (smallShipB.ship.flightControlAI_Small.healthSave > healthTotalB + 10)
                                 {
-                                    smallShipB.flightControlAI_Small.healthSave = healthTotalB;
+                                    smallShipB.ship.flightControlAI_Small.healthSave = healthTotalB;
 
-                                    if (avoidCollisionB == false & smallShipB.isAI == true)
+                                    if (avoidCollisionB == false & smallShipB.ship.isAI == true)
                                     {
-                                        Task a = new Task(FlightControlAI_SmallFunctions.Evade(smallShipB, 2, "evadeAttack", direction));
+                                        Task a = new Task(FlightControlAI_SmallFunctions.Evade(smallShipB.ship, 2, "evadeAttack", direction));
                                     }
 
                                 }
@@ -174,15 +174,6 @@ public static class AvoidCollisionsFunctions
                     Vector3 forwardRaycast = shipGO.transform.position + (shipGO.transform.forward * 10);
                     Vector3 backwardRaycast = shipGO.transform.position + (shipGO.transform.forward * -10);
                     Ship ship = shipGO.GetComponent<Ship>();
-                    LargeShip largeShip = shipGO.GetComponent<LargeShip>();
-
-                    if (largeShip != null)
-                    {
-                        if (largeShip.castPoint != null)
-                        {
-                            forwardRaycast = largeShip.castPoint.position;
-                        }
-                    }
 
                     RaycastHit hit;
                     RaycastHit hitSave;

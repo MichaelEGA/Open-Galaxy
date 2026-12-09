@@ -360,7 +360,7 @@ public static class TorpedoSystemFunctions
 
                     if (torpedoScript.targetLargeShip == null)
                     {
-                        torpedoScript.targetLargeShip = target.GetComponent<LargeShip>();
+                        torpedoScript.targetLargeShip = target.GetComponent<Ship>();
                     }
                 }
 
@@ -712,7 +712,7 @@ public static class TorpedoSystemFunctions
     public static void CauseTorpedoDamage(Ship firingShip, GameObject other, Torpedo torpedo, Vector3 hitPosition)
     {
         Ship ship = other.GetComponentInParent<Ship>();
-        LargeShip largeShip = other.GetComponentInParent<LargeShip>();
+        FlightControlSystem_Large largeShip = other.GetComponentInParent<FlightControlSystem_Large>();
 
         if (Time.time > 10)
         {

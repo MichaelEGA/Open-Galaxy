@@ -777,7 +777,7 @@ public static class HudFunctions_Old
                 }
                 else if (hud.ship.targetingSystem.targetLargeShip != null)
                 {
-                    hud.targetSystemsText.text = hud.ship.targetingSystem.targetLargeShip.systemsLevel.ToString("000");
+                    hud.targetSystemsText.text = hud.ship.targetingSystem.targetLargeShip.flightControlSystem_Large.systemsLevel.ToString("000");
                 }
                 else
                 {

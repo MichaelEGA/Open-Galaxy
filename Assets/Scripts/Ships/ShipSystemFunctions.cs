@@ -13,29 +13,29 @@ public static class ShipSystemFunctions
             //This activates the transforms
             Transform[] systemTransforms = GetSystemTransforms(ship);
 
-            LargeShip largeShip = ship.GetComponent<LargeShip>();
+            FlightControlSystem_Large flightControlLarge = ship.GetComponent<FlightControlSystem_Large>();
 
             float hullLevel = 100;
             float systemLevel = 100;
             float shieldLevel = 100;
 
-            if (largeShip != null)
+            if (flightControlLarge != null)
             {
-                shieldLevel = (largeShip.shieldLevel / 10);
+                shieldLevel = (flightControlLarge.shieldLevel / 10);
 
                 if (shieldLevel > 500)
                 {
                     shieldLevel = 500;
                 }
 
-                hullLevel = (largeShip.hullLevel / 10);
+                hullLevel = (flightControlLarge.hullLevel / 10);
 
                 if (hullLevel > 500)
                 {
                     hullLevel = 500;
                 }
 
-                systemLevel = (largeShip.systemsLevel / 10);
+                systemLevel = (flightControlLarge.systemsLevel / 10);
 
                 if (systemLevel > 500)
                 {

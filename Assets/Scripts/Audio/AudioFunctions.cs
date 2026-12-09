@@ -323,21 +323,21 @@ public static class AudioFunctions
     }
 
     //This function specifcally plays engine noise
-    public static void PlayEngineNoise_LargeShip(LargeShip largeShip)
+    public static void PlayEngineNoise_LargeShip(FlightControlSystem_Large flightControl)
     {
         float pitch = 1;
         float spatialBlend = 1;
         int priority = 128;
 
-        if (largeShip.engineAudioSource == null)
+        if (flightControl.engineAudioSource == null)
         {
-            AudioClip audioClip = GetAudioClip(largeShip.audioManager, largeShip.engineAudio);
-            AudioSource audioSource = GetAudioSource(largeShip.audioManager);
+            AudioClip audioClip = GetAudioClip(flightControl.audioManager, flightControl.engineAudio);
+            AudioSource audioSource = GetAudioSource(flightControl.audioManager);
 
             if (audioClip != null & audioSource != null)
             {
-                largeShip.engineAudioSource = audioSource;
-                largeShip.engineAudioSource.clip = audioClip;
+                flightControl.engineAudioSource = audioSource;
+                flightControl.engineAudioSource.clip = audioClip;
 
                 AudioDistortionFilter audioDistortionFilter = audioSource.gameObject.GetComponent<AudioDistortionFilter>();
                 AudioHighPassFilter audioHighPassFilter = audioSource.gameObject.GetComponent<AudioHighPassFilter>();
@@ -356,29 +356,29 @@ public static class AudioFunctions
             }
         }
 
-        if (largeShip.engineAudioSource != null)
+        if (flightControl.engineAudioSource != null)
         {
-            largeShip.engineAudioSource.priority = priority;
-            largeShip.engineAudioSource.spatialBlend = spatialBlend;
-            largeShip.engineAudioSource.pitch = pitch;
+            flightControl.engineAudioSource.priority = priority;
+            flightControl.engineAudioSource.spatialBlend = spatialBlend;
+            flightControl.engineAudioSource.pitch = pitch;
 
-            if (largeShip.engineAudioSource.isPlaying == false & largeShip.engineAudioSource.enabled == true)
+            if (flightControl.engineAudioSource.isPlaying == false & flightControl.engineAudioSource.enabled == true)
             {
-                largeShip.engineAudioSource.reverbZoneMix = 1;
-                largeShip.engineAudioSource.dopplerLevel = 0f;
-                largeShip.engineAudioSource.spread = 45;
-                largeShip.engineAudioSource.maxDistance = largeShip.shipLength * 1.5f;
-                largeShip.engineAudioSource.volume = 0.2f;
-                largeShip.engineAudioSource.rolloffMode = AudioRolloffMode.Linear;
-                largeShip.engineAudioSource.loop = true;
-                largeShip.engineAudioSource.Play();
+                flightControl.engineAudioSource.reverbZoneMix = 1;
+                flightControl.engineAudioSource.dopplerLevel = 0f;
+                flightControl.engineAudioSource.spread = 45;
+                flightControl.engineAudioSource.maxDistance = flightControl.ship.shipLength * 1.5f;
+                flightControl.engineAudioSource.volume = 0.2f;
+                flightControl.engineAudioSource.rolloffMode = AudioRolloffMode.Linear;
+                flightControl.engineAudioSource.loop = true;
+                flightControl.engineAudioSource.Play();
 
                 Audio audioManager = GetAudioManager();
 
-                ConnectAudioMixerGroup(audioManager, largeShip.engineAudioSource, "Engine");
+                ConnectAudioMixerGroup(audioManager, flightControl.engineAudioSource, "Engine");
             }
 
-            largeShip.engineAudioSource.gameObject.transform.position = largeShip.transform.position;
+            flightControl.engineAudioSource.gameObject.transform.position = flightControl.transform.position;
         }
     }
 
@@ -463,46 +463,49 @@ public static class AudioFunctions
     {
         AudioSource audioSource = null;
 
-        if (audioManager.audioSources == null)
-        {
-            audioManager.audioSources = new List<AudioSource>();
-        }
-
         if (audioManager != null)
         {
-            if (audioManager.audioSources != null)
+            if (audioManager.audioSources == null)
             {
-                foreach (AudioSource tempAudioSource in audioManager.audioSources)
+                audioManager.audioSources = new List<AudioSource>();
+            }
+
+            if (audioManager != null)
+            {
+                if (audioManager.audioSources != null)
                 {
-                    if (tempAudioSource.isPlaying == false)
+                    foreach (AudioSource tempAudioSource in audioManager.audioSources)
                     {
-                        audioSource = tempAudioSource;
-                        break;
+                        if (tempAudioSource.isPlaying == false)
+                        {
+                            audioSource = tempAudioSource;
+                            break;
+                        }
                     }
                 }
             }
-        }
 
-        if (audioSource == null)
-        {
-            GameObject audioSourceGO = new GameObject();
-            audioSourceGO.name = "Audio Source " + Random.Range(1000,9999);
-            audioSource = audioSourceGO.AddComponent<AudioSource>();
-            audioSource.playOnAwake = false;
-            audioManager.audioSources.Add(audioSource);
-
-            //This creates an anchor for all the laser particle systems
-            GameObject audiosouceanchor = GameObject.Find("audiosourceanchor");
-
-            //This sets the anchor for the audio source
-            if (audioManager.audioSourceAnchor == null)
+            if (audioSource == null)
             {
-                audioManager.audioSourceAnchor = new GameObject("audiosourceanchor");
+                GameObject audioSourceGO = new GameObject();
+                audioSourceGO.name = "Audio Source " + Random.Range(1000, 9999);
+                audioSource = audioSourceGO.AddComponent<AudioSource>();
+                audioSource.playOnAwake = false;
+                audioManager.audioSources.Add(audioSource);
 
-                audioManager.audioSourceAnchor.transform.SetParent(audioManager.scene.transform);
+                //This creates an anchor for all the laser particle systems
+                GameObject audiosouceanchor = GameObject.Find("audiosourceanchor");
+
+                //This sets the anchor for the audio source
+                if (audioManager.audioSourceAnchor == null)
+                {
+                    audioManager.audioSourceAnchor = new GameObject("audiosourceanchor");
+
+                    audioManager.audioSourceAnchor.transform.SetParent(audioManager.scene.transform);
+                }
+
+                audioSourceGO.transform.SetParent(audioManager.audioSourceAnchor.transform);
             }
-
-            audioSourceGO.transform.SetParent(audioManager.audioSourceAnchor.transform);
         }
 
         return audioSource;

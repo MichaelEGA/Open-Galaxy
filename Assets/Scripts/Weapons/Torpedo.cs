@@ -7,7 +7,7 @@ public class Torpedo : MonoBehaviour
     [Header("Key References")]
     public Ship attackingShip;
     public Ship targetSmallShip;
-    public LargeShip targetLargeShip;
+    public Ship targetLargeShip;
     [HideInInspector] public Rigidbody torpedoRigidbody;
     [HideInInspector] public Audio audioManager;
 

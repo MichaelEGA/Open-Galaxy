@@ -1,6 +1,7 @@
 using JetBrains.Annotations;
 using System.Collections;
 using System.Collections.Generic;
+using System.Runtime;
 using UnityEngine;
 
 public static class TargetingSystemFunctions
@@ -28,22 +29,28 @@ public static class TargetingSystemFunctions
             {
                 if (targetingSystem.targetShip != null)
                 {
-                    targetingSystem.targetAllegiance = targetingSystem.targetShip.allegiance;
-                    targetingSystem.targetSpeed = targetingSystem.targetShip.flightControlSystem_Small.thrustSpeed;
-                    targetingSystem.targetHull = targetingSystem.targetShip.energyManagementSystem.hullLevel;
-                    targetingSystem.targetShield = targetingSystem.targetShip.energyManagementSystem.shieldLevel;
-                    targetingSystem.targetType = targetingSystem.targetShip.type;
-                    targetingSystem.targetPrefabName = targetingSystem.targetShip.prefab;
+                    if (targetingSystem.targetShip.flightControlSystem_Small != null)
+                    {
+                        targetingSystem.targetAllegiance = targetingSystem.targetShip.allegiance;
+                        targetingSystem.targetSpeed = targetingSystem.targetShip.flightControlSystem_Small.thrustSpeed;
+                        targetingSystem.targetHull = targetingSystem.targetShip.energyManagementSystem.hullLevel;
+                        targetingSystem.targetShield = targetingSystem.targetShip.energyManagementSystem.shieldLevel;
+                        targetingSystem.targetType = targetingSystem.targetShip.type;
+                        targetingSystem.targetPrefabName = targetingSystem.targetShip.prefab;
+                    }
                 }
 
                 if (targetingSystem.targetLargeShip != null)
                 {
-                    targetingSystem.targetAllegiance = targetingSystem.targetLargeShip.allegiance;
-                    targetingSystem.targetSpeed = targetingSystem.targetLargeShip.thrustSpeed;
-                    targetingSystem.targetHull = targetingSystem.targetLargeShip.hullLevel;
-                    targetingSystem.targetShield = targetingSystem.targetLargeShip.shieldLevel;
-                    targetingSystem.targetType = targetingSystem.targetLargeShip.type;
-                    targetingSystem.targetPrefabName = targetingSystem.targetLargeShip.prefabName;
+                    if (targetingSystem.targetLargeShip.flightControlSystem_Large != null)
+                    {
+                        targetingSystem.targetAllegiance = targetingSystem.targetLargeShip.allegiance;
+                        targetingSystem.targetSpeed = targetingSystem.targetLargeShip.flightControlSystem_Large.thrustSpeed;
+                        targetingSystem.targetHull = targetingSystem.targetLargeShip.flightControlSystem_Large.hullLevel;
+                        targetingSystem.targetShield = targetingSystem.targetLargeShip.flightControlSystem_Large.shieldLevel;
+                        targetingSystem.targetType = targetingSystem.targetLargeShip.type;
+                        targetingSystem.targetPrefabName = targetingSystem.targetLargeShip.prefab;
+                    }
                 }
 
                 Transform targetTransform = targetingSystem.target.transform;
@@ -154,19 +161,12 @@ public static class TargetingSystemFunctions
                             targetingSystem.targetName = scene.objectPool[i].name;
 
                             Ship ship = scene.objectPool[i].GetComponent<Ship>();
-                            LargeShip targetLargeShip = scene.objectPool[i].GetComponent<LargeShip>();
 
                             if (ship != null)
                             {
                                 targetingSystem.targetShip = ship;
                                 targetingSystem.targetLargeShip = null;
                                 targetingSystem.targetPrefabName = ship.prefab;
-                            }
-                            else if (targetLargeShip != null)
-                            {
-                                targetingSystem.targetShip = null;
-                                targetingSystem.targetLargeShip = targetLargeShip;
-                                targetingSystem.targetPrefabName = targetLargeShip.prefabName;
                             }
 
                             targetingSystem.targetRigidbody = scene.objectPool[i].GetComponent<Rigidbody>();
@@ -222,7 +222,7 @@ public static class TargetingSystemFunctions
                             int numberTargetting = 0;
 
                             Ship targetSmallShip = scene.objectPool[i].GetComponent<Ship>();
-                            LargeShip targetLargeShip = scene.objectPool[i].GetComponent<LargeShip>();
+                            FlightControlSystem_Large targetLargeShip = scene.objectPool[i].GetComponent<FlightControlSystem_Large>();
 
                             if (targetSmallShip != null)
                             {
@@ -232,7 +232,7 @@ public static class TargetingSystemFunctions
                             else if (targetLargeShip != null)
                             {
                                 numberTargetting = 0;
-                                isHostile = GetHostility(targetSmallShip, targetLargeShip.allegiance);
+                                isHostile = GetHostility(targetSmallShip, targetLargeShip.ship.allegiance);
                             }
 
                             if (isHostile == true)
@@ -250,8 +250,8 @@ public static class TargetingSystemFunctions
                                 else if (targetLargeShip != null)
                                 {
                                     targetingSystem.targetShip = null;
-                                    targetingSystem.targetLargeShip = targetLargeShip;
-                                    targetingSystem.targetPrefabName = targetLargeShip.prefabName;
+                                    targetingSystem.targetLargeShip = targetLargeShip.ship;
+                                    targetingSystem.targetPrefabName = targetLargeShip.ship.prefab;
                                 }
 
                                 targetingSystem.targetRigidbody = scene.objectPool[i].GetComponent<Rigidbody>();
@@ -294,10 +294,10 @@ public static class TargetingSystemFunctions
                 Scene scene = targetingSystem.ship.scene;
 
                 GameObject target = null;
-                Ship tempShip = null;
-                Ship targetShip = null;
-                LargeShip tempLargeShip = null;
-                LargeShip targetLargeShip = null;
+                FlightControlSystem_Small tempShip = null;
+                FlightControlSystem_Small targetShip = null;
+                FlightControlSystem_Large tempLargeShip = null;
+                FlightControlSystem_Large targetLargeShip = null;
 
                 float distance = Mathf.Infinity;
 
@@ -306,20 +306,20 @@ public static class TargetingSystemFunctions
                 {
                     if (ship != null)
                     {
-                        tempShip = ship.GetComponent<Ship>();
-                        tempLargeShip = ship.GetComponent<LargeShip>();
+                        tempShip = ship.GetComponent<FlightControlSystem_Small>();
+                        tempLargeShip = ship.GetComponent<FlightControlSystem_Large>();
 
                         if (ship.activeSelf == true & tempShip != null)
                         {
-                            bool isHostile = GetHostility(targetingSystem.ship, tempShip.allegiance);
+                            bool isHostile = GetHostility(targetingSystem.ship, tempShip.ship.allegiance);
 
-                            if (isHostile == true & tempShip.damageSystem.isDisabled == false & tempShip.flightControlSystem_Small.docking == false)
+                            if (isHostile == true & tempShip.ship.damageSystem.isDisabled == false & tempShip.ship.flightControlSystem_Small.docking == false)
                             {
                                 float tempDistance = Vector3.Distance(ship.transform.position, targetingSystem.gameObject.transform.position);
 
                                 if (tempDistance < distance)
                                 {
-                                    float numberTargetting = tempShip.targetingSystem.numberTargeting;
+                                    float numberTargetting = tempShip.ship.targetingSystem.numberTargeting;
 
                                     if (targetingSystem.ship.isAI == true & targetingSystem.targetNumber <= 1)
                                     {
@@ -347,12 +347,12 @@ public static class TargetingSystemFunctions
                     {
                         if (ship != null)
                         {
-                            tempShip = ship.GetComponent<Ship>();
-                            tempLargeShip = ship.GetComponent<LargeShip>();
+                            tempShip = ship.GetComponent<FlightControlSystem_Small>();
+                            tempLargeShip = ship.GetComponent<FlightControlSystem_Large>();
 
                             if (ship.activeSelf == true & tempLargeShip != null)
                             {
-                                bool isHostile = GetHostility(targetingSystem.ship, tempLargeShip.allegiance);
+                                bool isHostile = GetHostility(targetingSystem.ship, tempLargeShip.ship.allegiance);
 
                                 if (isHostile == true & tempLargeShip.isDisabled == false & tempLargeShip.docking == false)
                                 {
@@ -377,12 +377,12 @@ public static class TargetingSystemFunctions
                     {
                         if (ship != null)
                         {
-                            tempShip = ship.GetComponent<Ship>();
-                            tempLargeShip = ship.GetComponent<LargeShip>();
+                            tempShip = ship.GetComponent<FlightControlSystem_Small>();
+                            tempLargeShip = ship.GetComponent<FlightControlSystem_Large>();
 
                             if (ship.activeSelf == true & tempShip != null)
                             {
-                                bool isHostile = GetHostility(targetingSystem.ship, tempShip.allegiance);
+                                bool isHostile = GetHostility(targetingSystem.ship, tempShip.ship.allegiance);
 
                                 if (isHostile == true)
                                 {
@@ -390,7 +390,7 @@ public static class TargetingSystemFunctions
 
                                     if (tempDistance < distance)
                                     {
-                                        float numberTargetting = tempShip.targetingSystem.numberTargeting;
+                                        float numberTargetting = tempShip.ship.targetingSystem.numberTargeting;
 
                                         if (targetingSystem.ship.isAI == true & targetingSystem.targetNumber <= 1)
                                         {
@@ -419,12 +419,12 @@ public static class TargetingSystemFunctions
                     {
                         if (ship != null)
                         {
-                            tempShip = ship.GetComponent<Ship>();
-                            tempLargeShip = ship.GetComponent<LargeShip>();
+                            tempShip = ship.GetComponent<FlightControlSystem_Small>();
+                            tempLargeShip = ship.GetComponent<FlightControlSystem_Large>();
 
                             if (ship.activeSelf == true & tempLargeShip != null)
                             {
-                                bool isHostile = GetHostility(targetingSystem.ship, tempLargeShip.allegiance);
+                                bool isHostile = GetHostility(targetingSystem.ship, tempLargeShip.ship.allegiance);
 
                                 if (isHostile == true)
                                 {
@@ -450,21 +450,21 @@ public static class TargetingSystemFunctions
 
                     if (targetShip != null)
                     {
-                        targetingSystem.targetShip = targetShip;
+                        targetingSystem.targetShip = targetShip.ship;
                         targetingSystem.targetLargeShip = null;
-                        targetingSystem.targetPrefabName = targetShip.prefab;
+                        targetingSystem.targetPrefabName = targetShip.ship.prefab;
 
                         if (targetingSystem.ship.isAI == true)
                         {
-                            targetShip.targetingSystem.numberTargeting += 1;
+                            targetShip.ship.targetingSystem.numberTargeting += 1;
                         }
 
                     }
                     else if (targetLargeShip != null)
                     {
                         targetingSystem.targetShip = null;
-                        targetingSystem.targetLargeShip = targetLargeShip;
-                        targetingSystem.targetPrefabName = targetLargeShip.prefabName;
+                        targetingSystem.targetLargeShip = targetLargeShip.ship;
+                        targetingSystem.targetPrefabName = targetLargeShip.ship.prefab;
                     }
 
                     targetingSystem.targetRigidbody = target.GetComponent<Rigidbody>();
@@ -492,7 +492,7 @@ public static class TargetingSystemFunctions
                 float forward = 0.9f;
                 GameObject target = null;
                 Ship targetShip = null;
-                LargeShip targetLargeShip = null;
+                FlightControlSystem_Large targetLargeShip = null;
 
                 HudFunctions.FadeInAndOutChosenCanvas("Radar", 5f, 0.3f);
 
@@ -519,7 +519,7 @@ public static class TargetingSystemFunctions
                     targetingSystem.target = target;
                     targetingSystem.targetName = target.name;
                     targetShip = target.GetComponent<Ship>();
-                    targetLargeShip = target.GetComponent<LargeShip>();
+                    targetLargeShip = target.GetComponent<FlightControlSystem_Large>();
 
                     if (targetShip != null)
                     {
@@ -530,8 +530,8 @@ public static class TargetingSystemFunctions
                     else if (targetLargeShip != null)
                     {
                         targetingSystem.targetShip = null;
-                        targetingSystem.targetLargeShip = targetLargeShip;
-                        targetingSystem.targetPrefabName = targetLargeShip.prefabName;
+                        targetingSystem.targetLargeShip = targetLargeShip.ship;
+                        targetingSystem.targetPrefabName = targetLargeShip.ship.prefab;
                     }
 
                     targetingSystem.targetRigidbody = target.GetComponent<Rigidbody>();
@@ -552,8 +552,8 @@ public static class TargetingSystemFunctions
             GameObject target = null;
             Ship tempShip = null;
             Ship targetShip = null;
-            LargeShip tempLargeShip = null;
-            LargeShip targetLargeShip = null;
+            FlightControlSystem_Large tempLargeShip = null;
+            FlightControlSystem_Large targetLargeShip = null;
 
             HudFunctions.FadeInAndOutChosenCanvas("Radar", 5f, 0.3f);
 
@@ -569,7 +569,7 @@ public static class TargetingSystemFunctions
                         {
                             target = ship;
                             tempShip = ship.GetComponent<Ship>();
-                            tempLargeShip = ship.GetComponent<LargeShip>();
+                            tempLargeShip = ship.GetComponent<FlightControlSystem_Large>();
 
                             if (tempShip != null)
                             {
@@ -600,8 +600,8 @@ public static class TargetingSystemFunctions
                 else if (targetLargeShip != null)
                 {
                     targetingSystem.targetShip = null;
-                    targetingSystem.targetLargeShip = targetLargeShip;
-                    targetingSystem.targetPrefabName = targetLargeShip.prefabName;
+                    targetingSystem.targetLargeShip = targetLargeShip.ship;
+                    targetingSystem.targetPrefabName = targetLargeShip.ship.prefab;
                 }
 
                 targetingSystem.targetRigidbody = target.GetComponent<Rigidbody>();
@@ -811,14 +811,14 @@ public static class TargetingSystemFunctions
         Scene scene = targetingSystem.ship.scene;
 
         GameObject target = null;
-        LargeShip targetLargeShip = null;
+        Ship targetLargeShip = null;
 
         float distance = Mathf.Infinity;
 
         //If the target is still null it looks for the closest large ship
         if (target == null)
         {
-            foreach (LargeShip tempLargeShip in scene.largeShips)
+            foreach (Ship tempLargeShip in scene.largeShips)
             {
                 if (tempLargeShip != null)
                 {
@@ -851,7 +851,7 @@ public static class TargetingSystemFunctions
             {
                 targetingSystem.targetShip = null;
                 targetingSystem.targetLargeShip = targetLargeShip;
-                targetingSystem.targetPrefabName = targetLargeShip.prefabName;
+                targetingSystem.targetPrefabName = targetLargeShip.prefab;
             }
 
             targetingSystem.targetRigidbody = target.GetComponent<Rigidbody>();
@@ -869,13 +869,13 @@ public static class TargetingSystemFunctions
     #region AI largeship targetting
 
     //This gets the closesd enemy target
-    public static IEnumerator GetClosestEnemyLargeShip_LargeShipAI(LargeShip largeShip)
+    public static IEnumerator GetClosestEnemyLargeShip_LargeShipAI(Ship largeShip)
     {
         Scene scene = largeShip.scene;
 
         GameObject target = null;
-        LargeShip tempLargeShip = null;
-        LargeShip targetLargeShip = null;
+        Ship tempLargeShip = null;
+        Ship targetLargeShip = null;
 
         float distance = Mathf.Infinity;
 
@@ -886,21 +886,24 @@ public static class TargetingSystemFunctions
             {
                 if (ship != null)
                 {
-                    tempLargeShip = ship.GetComponent<LargeShip>();
+                    tempLargeShip = ship.GetComponent<Ship>();
 
                     if (ship.activeSelf == true & tempLargeShip != null)
                     {
-                        bool isHostile = GetHostility_LargeShipAI(largeShip, tempLargeShip.allegiance);
-
-                        if (isHostile == true)
+                        if (tempLargeShip.scriptType == "largeship")
                         {
-                            float tempDistance = Vector3.Distance(ship.transform.position, largeShip.gameObject.transform.position);
+                            bool isHostile = GetHostility_LargeShipAI(largeShip, tempLargeShip.allegiance);
 
-                            if (tempDistance < distance)
+                            if (isHostile == true)
                             {
-                                target = ship;
-                                targetLargeShip = tempLargeShip;
-                                distance = tempDistance;
+                                float tempDistance = Vector3.Distance(ship.transform.position, largeShip.gameObject.transform.position);
+
+                                if (tempDistance < distance)
+                                {
+                                    target = ship;
+                                    targetLargeShip = tempLargeShip;
+                                    distance = tempDistance;
+                                }
                             }
                         }
                     }
@@ -910,31 +913,31 @@ public static class TargetingSystemFunctions
 
         if (target != null)
         {
-            largeShip.target = target;
-            largeShip.targetName = target.name;
+            largeShip.flightControlSystem_Large.target = target;
+            largeShip.flightControlSystem_Large.targetName = target.name;
 
             if (targetLargeShip != null)
             {
-                largeShip.targetSmallShip = null;
-                largeShip.targetLargeShip = targetLargeShip;
-                largeShip.targetPrefabName = targetLargeShip.prefabName;
+                largeShip.flightControlSystem_Large.targetSmallShip = null;
+                largeShip.flightControlSystem_Large.targetLargeShip = targetLargeShip;
+                largeShip.flightControlSystem_Large.targetPrefabName = targetLargeShip.prefab;
             }
 
-            largeShip.targetRigidbody = target.GetComponent<Rigidbody>();
+            largeShip.flightControlSystem_Large.targetRigidbody = target.GetComponent<Rigidbody>();
         }
 
         yield return null;
     }
 
     //This gets the designated target and sets it as the ships target if it can be found
-    public static void GetSpecificTarget_LargeShipAI(LargeShip largeShip = null, string targetName = "none")
+    public static void GetSpecificTarget_LargeShipAI(Ship largeShip = null, string targetName = "none")
     {
         Scene scene = largeShip.scene;
         GameObject target = null;
         Ship tempShip = null;
         Ship targetShip = null;
-        LargeShip tempLargeShip = null;
-        LargeShip targetLargeShip = null;
+        Ship tempLargeShip = null;
+        Ship targetLargeShip = null;
 
         foreach (GameObject ship in scene.objectPool)
         {
@@ -946,7 +949,7 @@ public static class TargetingSystemFunctions
                     {
                         target = ship;
                         tempShip = ship.GetComponent<Ship>();
-                        tempLargeShip = ship.GetComponent<LargeShip>();
+                        tempLargeShip = ship.GetComponent<Ship>();
 
                         if (tempShip != null)
                         {
@@ -965,101 +968,108 @@ public static class TargetingSystemFunctions
 
         if (target != null)
         {
-            largeShip.target = target;
-            largeShip.targetName = target.name;
+            FlightControlSystem_Large flightControl = largeShip.flightControlSystem_Large;
 
-            if (targetShip != null)
+            if (flightControl != null)
             {
-                largeShip.targetSmallShip = targetShip;
-                largeShip.targetLargeShip = null;
-                largeShip.targetPrefabName = targetShip.prefab;
-            }
-            else if (targetLargeShip != null)
-            {
-                largeShip.targetSmallShip = null;
-                largeShip.targetLargeShip = targetLargeShip;
-                largeShip.targetPrefabName = targetLargeShip.prefabName;
-            }
+                flightControl.target = target;
+                flightControl.targetName = target.name;
 
-            largeShip.targetRigidbody = target.GetComponent<Rigidbody>();
+                if (targetShip != null)
+                {
+                    flightControl.targetSmallShip = targetShip;
+                    flightControl.targetLargeShip = null;
+                    flightControl.targetPrefabName = targetShip.prefab;
+                }
+                else if (targetLargeShip != null)
+                {
+                    flightControl.targetSmallShip = null;
+                    flightControl.targetLargeShip = targetLargeShip;
+                    flightControl.targetPrefabName = targetLargeShip.prefab;
+                }
+
+                flightControl.targetRigidbody = target.GetComponent<Rigidbody>();
+            }
         }
     }
 
     //This draws key data/info from the target including relative position, distance, and hostility
-    public static void GetTargetInfo_LargeShipAI(LargeShip largeShip = null)
+    public static void GetTargetInfo_LargeShipAI(Ship largeShip = null)
     {
         Transform shipTransform = largeShip.gameObject.transform;
         Vector3 shipPosition = shipTransform.position;
 
-        if (largeShip.target != null)
+        FlightControlSystem_Large flightControl = largeShip.flightControlSystem_Large;
+
+        if (flightControl.target != null)
         {
-            if (largeShip.target.activeSelf == true)
+            if (flightControl.target.activeSelf == true)
             {
-                if (largeShip.targetSmallShip != null)
+                if (flightControl.targetSmallShip != null)
                 {
-                    largeShip.targetAllegiance = largeShip.targetSmallShip.allegiance;
-                    largeShip.targetSpeed = largeShip.targetSmallShip.flightControlSystem_Small.thrustSpeed;
-                    largeShip.targetHull = largeShip.targetSmallShip.energyManagementSystem.hullLevel;
-                    largeShip.targetShield = largeShip.targetSmallShip.energyManagementSystem.shieldLevel;
-                    largeShip.targetType = largeShip.targetSmallShip.type;
-                    largeShip.targetPrefabName = largeShip.targetSmallShip.prefab;
+                    flightControl.targetAllegiance = flightControl.targetSmallShip.allegiance;
+                    flightControl.targetSpeed = flightControl.targetSmallShip.flightControlSystem_Small.thrustSpeed;
+                    flightControl.targetHull = flightControl.targetSmallShip.energyManagementSystem.hullLevel;
+                    flightControl.targetShield = flightControl.targetSmallShip.energyManagementSystem.shieldLevel;
+                    flightControl.targetType = flightControl.targetSmallShip.type;
+                    flightControl.targetPrefabName = flightControl.targetSmallShip.prefab;
                 }
 
-                if (largeShip.targetLargeShip != null)
+                if (flightControl.targetLargeShip != null)
                 {
-                    largeShip.targetAllegiance = largeShip.targetLargeShip.allegiance;
-                    largeShip.targetSpeed = largeShip.targetLargeShip.thrustSpeed;
-                    largeShip.targetHull = largeShip.targetLargeShip.hullLevel;
-                    largeShip.targetShield = largeShip.targetLargeShip.shieldLevel;
-                    largeShip.targetType = largeShip.targetLargeShip.type;
-                    largeShip.targetPrefabName = largeShip.targetLargeShip.prefabName;
+                    flightControl.targetAllegiance = flightControl.targetLargeShip.allegiance;
+                    flightControl.targetSpeed = flightControl.targetLargeShip.flightControlSystem_Large.thrustSpeed;
+                    flightControl.targetHull = flightControl.targetLargeShip.flightControlSystem_Large.hullLevel;
+                    flightControl.targetShield = flightControl.targetLargeShip.flightControlSystem_Large.shieldLevel;
+                    flightControl.targetType = flightControl.targetLargeShip.type;
+                    flightControl.targetPrefabName = flightControl.targetLargeShip.prefab;
                 }
 
-                Transform targetTransform = largeShip.target.transform;
+                Transform targetTransform = largeShip.flightControlSystem_Large.target.transform;
                 Vector3 targetPosition = targetTransform.position;
                 Vector3 targetVelocity = new Vector3(0, 0, 0);
 
-                if (largeShip.targetRigidbody != null)
+                if (largeShip.flightControlSystem_Large.targetRigidbody != null)
                 {
-                    targetVelocity = largeShip.targetRigidbody.linearVelocity;
+                    targetVelocity = largeShip.flightControlSystem_Large.targetRigidbody.linearVelocity;
                 }
 
                 Vector3 targetRelativePosition = targetPosition - shipPosition;
 
-                largeShip.targetDistance = Vector3.Distance(shipPosition, targetPosition);
-                largeShip.targetForward = Vector3.Dot(shipTransform.forward, targetRelativePosition.normalized);
-                largeShip.targetRight = Vector3.Dot(shipTransform.right, targetRelativePosition.normalized);
-                largeShip.targetUp = Vector3.Dot(shipTransform.up, targetRelativePosition.normalized);
+                largeShip.flightControlSystem_Large.targetDistance = Vector3.Distance(shipPosition, targetPosition);
+                largeShip.flightControlSystem_Large.targetForward = Vector3.Dot(shipTransform.forward, targetRelativePosition.normalized);
+                largeShip.flightControlSystem_Large.targetRight = Vector3.Dot(shipTransform.right, targetRelativePosition.normalized);
+                largeShip.flightControlSystem_Large.targetUp = Vector3.Dot(shipTransform.up, targetRelativePosition.normalized);
             }
         }
 
-        if (largeShip.waypoint != null)
+        if (largeShip.flightControlSystem_Large.waypoint != null)
         {
-            Vector3 waypointPosition = largeShip.waypoint.transform.position;
+            Vector3 waypointPosition = largeShip.flightControlSystem_Large.waypoint.transform.position;
             Vector3 waypointRelativePosition = waypointPosition - shipPosition;
 
-            largeShip.waypointDistance = Vector3.Distance(shipPosition, waypointPosition);
-            largeShip.waypointForward = Vector3.Dot(shipTransform.forward, waypointRelativePosition.normalized);
-            largeShip.waypointRight = Vector3.Dot(shipTransform.right, waypointRelativePosition.normalized);
-            largeShip.waypointUp = Vector3.Dot(shipTransform.up, waypointRelativePosition.normalized);
+            largeShip.flightControlSystem_Large.waypointDistance = Vector3.Distance(shipPosition, waypointPosition);
+            largeShip.flightControlSystem_Large.waypointForward = Vector3.Dot(shipTransform.forward, waypointRelativePosition.normalized);
+            largeShip.flightControlSystem_Large.waypointRight = Vector3.Dot(shipTransform.right, waypointRelativePosition.normalized);
+            largeShip.flightControlSystem_Large.waypointUp = Vector3.Dot(shipTransform.up, waypointRelativePosition.normalized);
         }
 
     }
 
     //This creates the ship waypoint
-    public static void CreateWaypoint_LargeShipAI(LargeShip largeShip = null)
+    public static void CreateWaypoint_LargeShipAI(Ship largeShip = null)
     {
-        if (largeShip.waypoint == null)
+        if (largeShip.flightControlSystem_Large.waypoint == null)
         {
             Scene scene = SceneFunctions.GetScene();
-            largeShip.waypoint = new GameObject();
-            largeShip.waypoint.name = "waypoint_" + largeShip.name;
-            largeShip.waypoint.transform.SetParent(scene.transform);
+            largeShip.flightControlSystem_Large.waypoint = new GameObject();
+            largeShip.flightControlSystem_Large.waypoint.name = "waypoint_" + largeShip.name;
+            largeShip.flightControlSystem_Large.waypoint.transform.SetParent(scene.transform);
         }
     }
 
     //This checks whether a target is hostile or not
-    public static bool GetHostility_LargeShipAI(LargeShip largeShip = null, string targetAllegiance = "none")
+    public static bool GetHostility_LargeShipAI(Ship largeShip = null, string targetAllegiance = "none")
     {
         bool isHostile = false;
 
@@ -1138,7 +1148,7 @@ public static class TargetingSystemFunctions
         Scene scene = SceneFunctions.GetScene();
 
         GameObject target = null;
-        LargeShip tempLargeShip = null;
+        FlightControlSystem_Large tempLargeShip = null;
 
         float distance = Mathf.Infinity;
 
@@ -1149,11 +1159,11 @@ public static class TargetingSystemFunctions
             {
                 if (ship != null)
                 {
-                    tempLargeShip = ship.GetComponent<LargeShip>();
+                    tempLargeShip = ship.GetComponent<FlightControlSystem_Large>();
 
                     if (ship.activeSelf == true & tempLargeShip != null)
                     {
-                        bool isHostile = GetHostility_Turret(scene, allegiance, tempLargeShip.allegiance);
+                        bool isHostile = GetHostility_Turret(scene, allegiance, tempLargeShip.ship.allegiance);
 
                         if (isHostile == true)
                         {
@@ -1344,24 +1354,24 @@ public static class TargetingSystemFunctions
         //This selects targets for largeships
         if (scene.largeShips == null)
         {
-            scene.largeShips = new List<LargeShip>();
+            scene.largeShips = new List<Ship>();
         }
 
-        foreach (LargeShip largeShip in scene.largeShips.ToArray())
+        foreach (Ship largeShip in scene.largeShips.ToArray())
         {
             if (largeShip != null)
             {
-                if (largeShip.gameObject.activeSelf == true & largeShip.requestingTarget == true)
+                if (largeShip.gameObject.activeSelf == true & largeShip.flightControlSystem_Large.requestingTarget == true)
                 {
-                    if (largeShip.target == null)
+                    if (largeShip.flightControlSystem_Large.target == null)
                     {
                         Task a = new Task(TargetingSystemFunctions.GetClosestEnemyLargeShip_LargeShipAI(largeShip));
                         while (a.Running == true) { yield return null; }
 
                     }
-                    else if (largeShip.target != null)
+                    else if (largeShip.flightControlSystem_Large.target != null)
                     {
-                        if (largeShip.target.activeSelf == false)
+                        if (largeShip.flightControlSystem_Large.target.activeSelf == false)
                         {
                             Task a = new Task(TargetingSystemFunctions.GetClosestEnemyLargeShip_LargeShipAI(largeShip));
                             while (a.Running == true) { yield return null; }

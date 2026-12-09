@@ -6,13 +6,13 @@ using UnityEngine;
 public static class DockingFunctions
 {
     //This finds and adds the docking points to the smallship
-    public static void AddDockingPointsSmallShip(Ship smallShip)
+    public static void AddDockingPointsSmallShip(Ship ship)
     {
-        Transform dockingPoint = GameObjectUtils.FindFirstChildTransformContaining(smallShip.transform, "docking");
+        Transform dockingPoint = GameObjectUtils.FindFirstChildTransformContaining(ship.transform, "docking");
             
         if (dockingPoint != null)
         {
-            smallShip.flightControlSystem_Small.dockingPoint = dockingPoint.gameObject.AddComponent<DockingPoint>();
+            ship.flightControlSystem_Small.dockingPoint = dockingPoint.gameObject.AddComponent<DockingPoint>();
         }
         else
         {
@@ -20,19 +20,19 @@ public static class DockingFunctions
             dockingPointGO.name = "dockingpoint";
 
             dockingPoint = dockingPointGO.transform;
-            dockingPoint.SetParent(smallShip.transform);
+            dockingPoint.SetParent(ship.transform);
 
-            dockingPoint.localPosition = new Vector3(0, -(smallShip.shipLength/2), 0);
+            dockingPoint.localPosition = new Vector3(0, -(ship.shipLength/2), 0);
 
-            smallShip.flightControlSystem_Small.dockingPoint = dockingPointGO.AddComponent<DockingPoint>();
+            ship.flightControlSystem_Small.dockingPoint = dockingPointGO.AddComponent<DockingPoint>();
         }
 
     }
 
     //This finds and adds the docking points to the large ship
-    public static void AddDockingPointsLargeShip(LargeShip largeShip)
+    public static void AddDockingPointsLargeShip(Ship ship)
     {
-        Transform[] dockingPointTransforms = GameObjectUtils.FindAllChildTransformsContaining(largeShip.transform, "docking");
+        Transform[] dockingPointTransforms = GameObjectUtils.FindAllChildTransformsContaining(ship.transform, "docking");
 
         List<DockingPoint> dockingPointGameObjects = new List<DockingPoint>();
 
@@ -44,8 +44,7 @@ public static class DockingFunctions
             if (dockingPointTransform.name.Contains("down"))
             {
                 dockPoint.releaseDown = true;
-            }
-            
+            } 
         }
 
         if (dockingPointGameObjects.Count < 1)
@@ -55,9 +54,9 @@ public static class DockingFunctions
             dockingPointGO.name = "dockingpoint";
 
             Transform dockingPoint = dockingPointGO.transform;
-            dockingPoint.SetParent(largeShip.transform);
+            dockingPoint.SetParent(ship.transform);
 
-            dockingPoint.localPosition = new Vector3(0, -(largeShip.shipLength/2), 0);
+            dockingPoint.localPosition = new Vector3(0, -(ship.shipLength/2), 0);
 
             DockingPoint dockPoint = dockingPointGO.AddComponent<DockingPoint>();
             dockingPointGameObjects.Add(dockPoint);
@@ -67,15 +66,15 @@ public static class DockingFunctions
             dockingPointlsGO.name = "dockingpoint_ls";
 
             Transform dockingPointls = dockingPointlsGO.transform;
-            dockingPointls.SetParent(largeShip.transform);
+            dockingPointls.SetParent(ship.transform);
 
-            dockingPointls.localPosition = new Vector3(0, -(largeShip.shipLength / 2), 0);
+            dockingPointls.localPosition = new Vector3(0, -(ship.shipLength / 2), 0);
 
             DockingPoint dockPointls = dockingPointlsGO.AddComponent<DockingPoint>();
             dockingPointGameObjects.Add(dockPointls);
         }
 
-        largeShip.dockingPoints = dockingPointGameObjects.ToArray();
+        ship.flightControlSystem_Large.dockingPoints = dockingPointGameObjects.ToArray();
     }
 
     //This gets the docking point on the designated ship
@@ -84,7 +83,7 @@ public static class DockingFunctions
         DockingPoint dockingPoint = null;
 
         FlightControlSystem_Small smallShip = ship.GetComponent<FlightControlSystem_Small>();
-        LargeShip largeShip = ship.GetComponent<LargeShip>();
+        FlightControlSystem_Large largeShip = ship.GetComponent<FlightControlSystem_Large>();
 
         if (smallShip != null)
         {
@@ -133,7 +132,7 @@ public static class DockingFunctions
         Scene scene = SceneFunctions.GetScene();
         bool dockingPointFound = false;
 
-        LargeShip largeShip = ship.GetComponent<LargeShip>();
+        FlightControlSystem_Large largeShip = ship.GetComponent<FlightControlSystem_Large>();
 
         //This searches for the docking point on a smallship
         if (largeShip == null)
@@ -158,7 +157,7 @@ public static class DockingFunctions
         //This searches for a docking point on a large ship
         if (dockingPointFound == false)
         {
-            foreach (LargeShip tempLargeShip in scene.largeShips)
+            foreach (Ship tempLargeShip in scene.largeShips)
             {
                 if (tempLargeShip != null)
                 {
@@ -166,7 +165,7 @@ public static class DockingFunctions
                     {
                         float distance = Mathf.Infinity;
 
-                        foreach (DockingPoint tempDockingPoint in tempLargeShip.dockingPoints)
+                        foreach (DockingPoint tempDockingPoint in tempLargeShip.flightControlSystem_Large.dockingPoints)
                         {
          
                             if (tempDockingPoint != null)
@@ -213,10 +212,10 @@ public static class DockingFunctions
         bool largeshipDockingOnly = false;
         
         Ship ship = shipTransform.GetComponent<Ship>();
-        LargeShip largeShip = shipTransform.GetComponent<LargeShip>();
+        FlightControlSystem_Large largeShip = shipTransform.GetComponent<FlightControlSystem_Large>();
 
         Ship targetShip = targetDockingPoint.GetComponentInParent<Ship>();
-        LargeShip targetLargeShip = targetDockingPoint.GetComponentInParent<LargeShip>();
+        FlightControlSystem_Large targetLargeShip = targetDockingPoint.GetComponentInParent<FlightControlSystem_Large>();
 
         if (largeShip != null & targetLargeShip != null)
         {
@@ -339,10 +338,10 @@ public static class DockingFunctions
     public static IEnumerator EndDocking(Transform shipTransform, DockingPoint shipDockingPoint, DockingPoint targetDockingPoint, float speed)
     {
         Ship ship = shipTransform.GetComponent<Ship>();
-        LargeShip largeShip = shipTransform.GetComponent<LargeShip>();
+        FlightControlSystem_Large largeShip = shipTransform.GetComponent<FlightControlSystem_Large>();
 
         Ship targetShip = targetDockingPoint.GetComponentInParent<Ship>();
-        LargeShip targetLargeShip = targetDockingPoint.GetComponentInParent<LargeShip>();
+        FlightControlSystem_Large targetLargeShip = targetDockingPoint.GetComponentInParent<FlightControlSystem_Large>();
 
         HudFunctions.AddToMissionLog(shipTransform.name.ToUpper() + " commencing exit dock sequence with " + targetDockingPoint.transform.parent.name.ToUpper());
 
@@ -428,13 +427,13 @@ public static class DockingFunctions
     }
 
     //This cancels the docking if the ship has been deactivated or destroyed
-    public static void CancelDocking (Ship ship = null, LargeShip largeShip = null)
+    public static void CancelDocking (Ship ship = null, FlightControlSystem_Large flightControl = null)
     {
         if (ship != null)
         {
             if (ship.flightControlSystem_Small.targetDockingPoint != null)
             {
-                LargeShip otherLargeShip = ship.flightControlSystem_Small.targetDockingPoint.GetComponentInParent<LargeShip>();
+                FlightControlSystem_Large otherLargeShip = ship.flightControlSystem_Small.targetDockingPoint.GetComponentInParent<FlightControlSystem_Large>();
 
                 if (otherLargeShip != null)
                 {
@@ -456,25 +455,25 @@ public static class DockingFunctions
                 }
             }
         }
-        else if (largeShip != null)
+        else if (flightControl != null)
         {
-            if (largeShip.targetDockingPoint != null)
+            if (flightControl.targetDockingPoint != null)
             {
-                LargeShip otherLargeShip = largeShip.targetDockingPoint.GetComponentInParent<LargeShip>();
+                FlightControlSystem_Large otherLargeShip = flightControl.targetDockingPoint.GetComponentInParent<FlightControlSystem_Large>();
 
                 if (otherLargeShip != null)
                 {
                     otherLargeShip.docking = false;
                 }
 
-                FlightControlSystem_Small otherSmallShip = largeShip.targetDockingPoint.GetComponentInParent<FlightControlSystem_Small>();
+                FlightControlSystem_Small otherSmallShip = flightControl.targetDockingPoint.GetComponentInParent<FlightControlSystem_Small>();
 
                 if (otherSmallShip != null)
                 {
                     otherSmallShip.docking = false;
                 }
 
-                DockingPoint targetDockingPoint = largeShip.targetDockingPoint.GetComponent<DockingPoint>();
+                DockingPoint targetDockingPoint = flightControl.targetDockingPoint.GetComponent<DockingPoint>();
 
                 if (targetDockingPoint != null)
                 {

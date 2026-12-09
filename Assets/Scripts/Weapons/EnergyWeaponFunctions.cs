@@ -902,7 +902,7 @@ public static class EnergyWeaponFunctions
                     string shieldType = objectHitDetails.shieldType;
 
                     //This instantiates an explosion
-                    InstantiateLaserExplosion(hitPosition, forward, shieldFront, shieldBack, ship.energyWeapon.laserColour, shieldType, audioManager);
+                    InstantiateLaserExplosion(hitPosition, forward, shieldFront, shieldBack, ship.laserColour, shieldType, audioManager);
 
                     //This makes the screen flash
                     if (objectHitDetails.isAI == false)
@@ -924,7 +924,7 @@ public static class EnergyWeaponFunctions
         GameObject parent = objectHit; //This assumes the object his is the parent unless another is found
 
         FlightControlSystem_Small smallShip = objectHit.gameObject.GetComponentInParent<FlightControlSystem_Small>();
-        LargeShip largeShip = objectHit.gameObject.GetComponentInParent<LargeShip>();
+        FlightControlSystem_Large largeShip = objectHit.gameObject.GetComponentInParent<FlightControlSystem_Large>();
 
         if (smallShip != null)
         {
@@ -947,30 +947,30 @@ public static class EnergyWeaponFunctions
         string shieldType = "default";
         bool isAI = true;
 
-        Ship ship = objectHit.gameObject.GetComponentInParent<Ship>(); //This gets the smallship function if avaiblible
-        LargeShip largeShip = objectHit.gameObject.GetComponentInParent<LargeShip>();
+        FlightControlSystem_Small flightControlSmall = objectHit.gameObject.GetComponentInParent<FlightControlSystem_Small > (); //This gets the smallship function if avaiblible
+        FlightControlSystem_Large flightControlLarge = objectHit.gameObject.GetComponentInParent<FlightControlSystem_Large>();
 
-        if (ship != null)
+        if (flightControlSmall != null)
         {
-            shieldType = ship.shieldType;
+            shieldType = flightControlSmall.ship.shieldType;
 
-            shieldFront = ship.energyManagementSystem.frontShieldLevel;
-            shieldBack = ship.energyManagementSystem.rearShieldLevel;
+            shieldFront = flightControlSmall.ship.energyManagementSystem.frontShieldLevel;
+            shieldBack = flightControlSmall.ship.energyManagementSystem.rearShieldLevel;
 
-            Vector3 relativePosition = ship.gameObject.transform.position - hitPosition;
-            forward = -Vector3.Dot(ship.gameObject.transform.position, relativePosition.normalized);
+            Vector3 relativePosition = flightControlSmall.gameObject.transform.position - hitPosition;
+            forward = -Vector3.Dot(flightControlSmall.gameObject.transform.position, relativePosition.normalized);
 
-            isAI = ship.isAI;
+            isAI = flightControlSmall.ship.isAI;
         }
-        else if (largeShip != null)
+        else if (flightControlLarge != null)
         {
-            shieldType = largeShip.shieldType;
+            shieldType = flightControlLarge.ship.shieldType;
 
-            shieldFront = largeShip.frontShieldLevel;
-            shieldBack = largeShip.rearShieldLevel;
+            shieldFront = flightControlLarge.frontShieldLevel;
+            shieldBack = flightControlLarge.rearShieldLevel;
 
-            Vector3 relativePosition = largeShip.gameObject.transform.position - hitPosition;
-            forward = -Vector3.Dot(largeShip.gameObject.transform.position, relativePosition.normalized);
+            Vector3 relativePosition = flightControlLarge.gameObject.transform.position - hitPosition;
+            forward = -Vector3.Dot(flightControlLarge.gameObject.transform.position, relativePosition.normalized);
         }
 
         return (shieldFront, shieldBack, forward, shieldType, isAI);

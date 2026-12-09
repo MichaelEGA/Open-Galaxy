@@ -8,7 +8,7 @@ public class TargetingSystem : MonoBehaviour
     [Header("Target Information")]
     public GameObject target;
     public Ship targetShip;
-    public LargeShip targetLargeShip;
+    public Ship targetLargeShip;
     public Rigidbody targetRigidbody;
     public string targetAllegiance;
     public string targetName;

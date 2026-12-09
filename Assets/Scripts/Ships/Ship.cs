@@ -41,6 +41,7 @@ public class Ship : MonoBehaviour
     public bool exitingHyperspace;
     public bool loaded;
     public float loadTime;
+    public string laserColour;
 
     //Key References
     public Scene scene;
@@ -59,7 +60,9 @@ public class Ship : MonoBehaviour
     public WingSystems wingSystems;
 
     //LargeShip Systems
-
+    public FlightControlSystem_Large flightControlSystem_Large;
+    public FlightControlAI_Large flightControlAI_Large;
+    public LaserTurret laserTurret;
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
@@ -80,6 +83,9 @@ public class Ship : MonoBehaviour
         wingSystems = GetComponent<WingSystems>();
 
         //Find largeship systems
+        flightControlSystem_Large = GetComponent<FlightControlSystem_Large>();
+        flightControlAI_Large = GetComponent<FlightControlAI_Large>();
+        laserTurret = GetComponent<LaserTurret>();
     }
 
     // Update is called once per frame

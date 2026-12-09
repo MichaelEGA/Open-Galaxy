@@ -2,9 +2,6 @@ using System.Collections;
 using System.Collections.Generic;
 using Unity.VisualScripting;
 using UnityEngine;
-using UnityEngine.Rendering;
-using UnityEngine.Rendering.VirtualTexturing;
-using UnityEngine.UIElements;
 
 public static class DamageSystemFunctions
 {
@@ -13,101 +10,104 @@ public static class DamageSystemFunctions
     //This causes the ship to take damage from lasers and torpedoes
     public static void TakeDamage_SmallShip(DamageSystem damageSystem, float damage, Vector3 hitPosition, bool isRapidFire = false)
     {
-        EnergyManagementSystem energyManagementSystem = damageSystem.ship.energyManagementSystem;
-
-        if (damageSystem.ship.isAI == false)
+        if (damageSystem != null)
         {
-            damage = CalculateDamage_SmallShip(damage);
-        }
+            EnergyManagementSystem energyManagementSystem = damageSystem.ship.energyManagementSystem;
 
-        if (Time.time - damageSystem.ship.loadTime > 10)
-        {
-            Vector3 relativePosition = damageSystem.gameObject.transform.position - hitPosition;
-            float forward = -Vector3.Dot(damageSystem.gameObject.transform.position, relativePosition.normalized);
-
-            if (damageSystem.ship.energyManagementSystem.hullLevel > 0)
+            if (damageSystem.ship.isAI == false)
             {
-                if (forward > 0)
+                damage = CalculateDamage_SmallShip(damage);
+            }
+
+            if (Time.time - damageSystem.ship.loadTime > 10)
+            {
+                Vector3 relativePosition = damageSystem.gameObject.transform.position - hitPosition;
+                float forward = -Vector3.Dot(damageSystem.gameObject.transform.position, relativePosition.normalized);
+
+                if (damageSystem.ship.energyManagementSystem.hullLevel > 0)
                 {
-                    //This calculates the damage
-                    if (energyManagementSystem.frontShieldLevel > 0)
+                    if (forward > 0)
                     {
-                        if (damageSystem.shieldType == "blackhole" & isRapidFire == false) //This minimises the damage on ships with black hole shields
+                        //This calculates the damage
+                        if (energyManagementSystem.frontShieldLevel > 0)
                         {
-                            damage = (damage / 100f) * 10;
-                        }
+                            if (damageSystem.shieldType == "blackhole" & isRapidFire == false) //This minimises the damage on ships with black hole shields
+                            {
+                                damage = (damage / 100f) * 10;
+                            }
 
-                        energyManagementSystem.frontShieldLevel = energyManagementSystem.frontShieldLevel - damage;
-                        energyManagementSystem.shieldLevel = energyManagementSystem.shieldLevel - damage;
-                    }
-                    else
-                    {
-                        if (isRapidFire == true) //This minimises the damage when the ship is using rapid fire
-                        {
-                            damage = (damage / 100f) * 2;
-                        }
-
-                        if (energyManagementSystem.hullLevel - damage < 5 & damageSystem.invincible == true)
-                        {
-                            energyManagementSystem.hullLevel = 5;
+                            energyManagementSystem.frontShieldLevel = energyManagementSystem.frontShieldLevel - damage;
+                            energyManagementSystem.shieldLevel = energyManagementSystem.shieldLevel - damage;
                         }
                         else
                         {
-                            energyManagementSystem.hullLevel = energyManagementSystem.hullLevel - damage;
-                        }
-                    }
-                }
-                else
-                {
-                    //This calculates the damage
-                    if (energyManagementSystem.rearShieldLevel > 0)
-                    {
-                        if (damageSystem.shieldType == "blackhole" & isRapidFire == false) //This minimises the damage on ships with black hole shields
-                        {
-                            damage = (damage / 100f) * 10;
-                        }
+                            if (isRapidFire == true) //This minimises the damage when the ship is using rapid fire
+                            {
+                                damage = (damage / 100f) * 2;
+                            }
 
-                        energyManagementSystem.rearShieldLevel = energyManagementSystem.rearShieldLevel - damage;
-                        energyManagementSystem.shieldLevel = energyManagementSystem.shieldLevel - damage;
+                            if (energyManagementSystem.hullLevel - damage < 5 & damageSystem.invincible == true)
+                            {
+                                energyManagementSystem.hullLevel = 5;
+                            }
+                            else
+                            {
+                                energyManagementSystem.hullLevel = energyManagementSystem.hullLevel - damage;
+                            }
+                        }
                     }
                     else
                     {
-                        if (isRapidFire == true) //This minimises the damage when the ship is using rapid fire
+                        //This calculates the damage
+                        if (energyManagementSystem.rearShieldLevel > 0)
                         {
-                            damage = (damage / 100f) * 2;
-                        }
+                            if (damageSystem.shieldType == "blackhole" & isRapidFire == false) //This minimises the damage on ships with black hole shields
+                            {
+                                damage = (damage / 100f) * 10;
+                            }
 
-                        if (energyManagementSystem.hullLevel - damage < 5 & damageSystem.invincible == true)
-                        {
-                            energyManagementSystem.hullLevel = 5;
+                            energyManagementSystem.rearShieldLevel = energyManagementSystem.rearShieldLevel - damage;
+                            energyManagementSystem.shieldLevel = energyManagementSystem.shieldLevel - damage;
                         }
                         else
                         {
-                            energyManagementSystem.hullLevel = energyManagementSystem.hullLevel - damage;
+                            if (isRapidFire == true) //This minimises the damage when the ship is using rapid fire
+                            {
+                                damage = (damage / 100f) * 2;
+                            }
+
+                            if (energyManagementSystem.hullLevel - damage < 5 & damageSystem.invincible == true)
+                            {
+                                energyManagementSystem.hullLevel = 5;
+                            }
+                            else
+                            {
+                                energyManagementSystem.hullLevel = energyManagementSystem.hullLevel - damage;
+                            }
                         }
                     }
-                }
 
-                if (energyManagementSystem.frontShieldLevel < 0) { energyManagementSystem.frontShieldLevel = 0; }
-                if (energyManagementSystem.rearShieldLevel < 0) { energyManagementSystem.rearShieldLevel = 0; }
-                if (energyManagementSystem.shieldLevel < 0) { energyManagementSystem.shieldLevel = 0; }
+                    if (energyManagementSystem.frontShieldLevel < 0) { energyManagementSystem.frontShieldLevel = 0; }
+                    if (energyManagementSystem.rearShieldLevel < 0) { energyManagementSystem.rearShieldLevel = 0; }
+                    if (energyManagementSystem.shieldLevel < 0) { energyManagementSystem.shieldLevel = 0; }
 
-                if (damageSystem.ship.isAI == false)
-                {
-                    //This shakes the cockpit camera
-                    damageSystem.ship.scene.ogCamera.shipHit = true;
+                    if (damageSystem.ship.isAI == false)
+                    {
+                        //This shakes the cockpit camera
+                        damageSystem.ship.scene.ogCamera.shipHit = true;
 
-                    
-                }
 
-                if (damageSystem.ship.ogInput == null)
-                {
-                    damageSystem.ship.ogInput = OGInputFunctions.GetOGInput();
-                }
+                    }
 
-                if (damageSystem.ship.isAI == false & damageSystem.ship.ogInput.keyboardAndMouse == false)
-                {
-                    Task b = new Task(OGInputFunctions.ShakeControllerForSetTime(0.25f, 0.65f, 0.65f));
+                    if (damageSystem.ship.ogInput == null)
+                    {
+                        damageSystem.ship.ogInput = OGInputFunctions.GetOGInput();
+                    }
+
+                    if (damageSystem.ship.isAI == false & damageSystem.ship.ogInput.keyboardAndMouse == false)
+                    {
+                        Task b = new Task(OGInputFunctions.ShakeControllerForSetTime(0.25f, 0.65f, 0.65f));
+                    }
                 }
             }
         }
@@ -557,7 +557,10 @@ public static class DamageSystemFunctions
             {
                 if (damageSystem.ship.targetingSystem.targetShip != null)
                 {
-                    damageSystem.ship.targetingSystem.targetShip.targetingSystem.numberTargeting -= 1;
+                    if (damageSystem.ship.targetingSystem.targetShip.targetingSystem != null)
+                    {
+                        damageSystem.ship.targetingSystem.targetShip.targetingSystem.numberTargeting -= 1;
+                    }
                 }
             }
 
@@ -608,153 +611,153 @@ public static class DamageSystemFunctions
     #region largeship damage functions
 
     //This causes the ship to take damage from lasers
-    public static void TakeDamage_LargeShip(LargeShip largeShip, float damage, Vector3 hitPosition)
+    public static void TakeDamage_LargeShip(FlightControlSystem_Large flightControl, float damage, Vector3 hitPosition)
     {
-        if (Time.time - largeShip.loadTime > 10)
+        if (Time.time - flightControl.ship.loadTime > 10)
         {
-            Vector3 relativePosition = largeShip.gameObject.transform.position - hitPosition;
-            float forward = -Vector3.Dot(largeShip.gameObject.transform.position, relativePosition.normalized);
+            Vector3 relativePosition = flightControl.gameObject.transform.position - hitPosition;
+            float forward = -Vector3.Dot(flightControl.gameObject.transform.position, relativePosition.normalized);
 
-            if (largeShip.hullLevel > 0)
+            if (flightControl.hullLevel > 0)
             {
 
                 if (forward > 0)
                 {
-                    if (largeShip.frontShieldLevel > 0)
+                    if (flightControl.frontShieldLevel > 0)
                     {
-                        largeShip.frontShieldLevel = largeShip.frontShieldLevel - damage;
-                        largeShip.shieldLevel = largeShip.shieldLevel - damage;
+                        flightControl.frontShieldLevel = flightControl.frontShieldLevel - damage;
+                        flightControl.shieldLevel = flightControl.shieldLevel - damage;
                     }
                     else
                     {
-                        if (largeShip.hullLevel - damage < 5 & largeShip.invincible == true)
+                        if (flightControl.hullLevel - damage < 5 & flightControl.invincible == true)
                         {
-                            largeShip.hullLevel = 5;
+                            flightControl.hullLevel = 5;
                         }
                         else
                         {
-                            largeShip.hullLevel = largeShip.hullLevel - damage;
+                            flightControl.hullLevel = flightControl.hullLevel - damage;
                         }
                     }
                 }
                 else
                 {
-                    if (largeShip.rearShieldLevel > 0)
+                    if (flightControl.rearShieldLevel > 0)
                     {
-                        largeShip.rearShieldLevel = largeShip.rearShieldLevel - damage;
-                        largeShip.shieldLevel = largeShip.shieldLevel - damage;
+                        flightControl.rearShieldLevel = flightControl.rearShieldLevel - damage;
+                        flightControl.shieldLevel = flightControl.shieldLevel - damage;
                     }
                     else
                     {
-                        if (largeShip.hullLevel - damage < 5 & largeShip.invincible == true)
+                        if (flightControl.hullLevel - damage < 5 & flightControl.invincible == true)
                         {
-                            largeShip.hullLevel = 5;
+                            flightControl.hullLevel = 5;
                         }
                         else
                         {
-                            largeShip.hullLevel = largeShip.hullLevel - damage;
+                            flightControl.hullLevel = flightControl.hullLevel - damage;
                         }
                     }
                 }
 
-                if (largeShip.frontShieldLevel < 0) { largeShip.frontShieldLevel = 0; }
-                if (largeShip.rearShieldLevel < 0) { largeShip.rearShieldLevel = 0; }
-                if (largeShip.shieldLevel < 0) { largeShip.shieldLevel = 0; }
+                if (flightControl.frontShieldLevel < 0) { flightControl.frontShieldLevel = 0; }
+                if (flightControl.rearShieldLevel < 0) { flightControl.rearShieldLevel = 0; }
+                if (flightControl.shieldLevel < 0) { flightControl.shieldLevel = 0; }
             }
         }
     }
 
     //This causes the ship to take damage from lasers
-    public static void TakeSystemDamage_LargeShip(LargeShip largeShip, float damage, Vector3 hitPosition)
+    public static void TakeSystemDamage_LargeShip(FlightControlSystem_Large flightControl, float damage, Vector3 hitPosition)
     {
-        if (Time.time - largeShip.loadTime > 10)
+        if (Time.time - flightControl.ship.loadTime > 10)
         {
-            Vector3 relativePosition = largeShip.gameObject.transform.position - hitPosition;
-            float forward = -Vector3.Dot(largeShip.gameObject.transform.position, relativePosition.normalized);
+            Vector3 relativePosition = flightControl.gameObject.transform.position - hitPosition;
+            float forward = -Vector3.Dot(flightControl.gameObject.transform.position, relativePosition.normalized);
 
-            if (largeShip.systemsLevel > 0)
+            if (flightControl.systemsLevel > 0)
             {
                 if (forward > 0)
                 {
-                    if (largeShip.frontShieldLevel > 0)
+                    if (flightControl.frontShieldLevel > 0)
                     {
-                        largeShip.frontShieldLevel = largeShip.frontShieldLevel - damage;
-                        largeShip.shieldLevel = largeShip.shieldLevel - damage;
+                        flightControl.frontShieldLevel = flightControl.frontShieldLevel - damage;
+                        flightControl.shieldLevel = flightControl.shieldLevel - damage;
                     }
                     else
                     {
-                        if (largeShip.systemsLevel - damage < 5 & largeShip.invincible == true)
+                        if (flightControl.systemsLevel - damage < 5 & flightControl.invincible == true)
                         {
-                            largeShip.systemsLevel = 5;
+                            flightControl.systemsLevel = 5;
                         }
                         else
                         {
-                            largeShip.systemsLevel = largeShip.systemsLevel - damage;
+                            flightControl.systemsLevel = flightControl.systemsLevel - damage;
                         }
                     }
                 }
                 else
                 {
-                    if (largeShip.rearShieldLevel > 0)
+                    if (flightControl.rearShieldLevel > 0)
                     {
-                        largeShip.rearShieldLevel = largeShip.rearShieldLevel - damage;
-                        largeShip.shieldLevel = largeShip.shieldLevel - damage;
+                        flightControl.rearShieldLevel = flightControl.rearShieldLevel - damage;
+                        flightControl.shieldLevel = flightControl.shieldLevel - damage;
                     }
                     else
                     {
-                        if (largeShip.systemsLevel - damage < 5 & largeShip.cannotbedisabled == true)
+                        if (flightControl.systemsLevel - damage < 5 & flightControl.cannotbedisabled == true)
                         {
-                            largeShip.systemsLevel = 5;
+                            flightControl.systemsLevel = 5;
                         }
                         else
                         {
-                            largeShip.systemsLevel = largeShip.systemsLevel - damage;
+                            flightControl.systemsLevel = flightControl.systemsLevel - damage;
                         }
                     }
                 }
 
-                if (largeShip.frontShieldLevel < 0) { largeShip.frontShieldLevel = 0; }
-                if (largeShip.rearShieldLevel < 0) { largeShip.rearShieldLevel = 0; }
-                if (largeShip.shieldLevel < 0) { largeShip.shieldLevel = 0; }
+                if (flightControl.frontShieldLevel < 0) { flightControl.frontShieldLevel = 0; }
+                if (flightControl.rearShieldLevel < 0) { flightControl.rearShieldLevel = 0; }
+                if (flightControl.shieldLevel < 0) { flightControl.shieldLevel = 0; }
             }
         }
 
-        if (largeShip.isDisabled == false & largeShip.systemsLevel <= 0)
+        if (flightControl.isDisabled == false & flightControl.systemsLevel <= 0)
         {
             //This tells the player that the ship has been destroyed
-            HudFunctions.AddToMissionLog(largeShip.name.ToUpper() + " was disabled");
-            largeShip.isDisabled = true;
+            HudFunctions.AddToMissionLog(flightControl.name.ToUpper() + " was disabled");
+            flightControl.isDisabled = true;
         }
 
     }
 
     //This restores a ships systems to the desired level
-    public static void RestoreShipsSystems_LargeShip(LargeShip largeShip)
+    public static void RestoreShipsSystems_LargeShip(FlightControlSystem_Large flightControl)
     {
-        if (largeShip.isDisabled == true & largeShip.systemsLevel > 0)
+        if (flightControl.isDisabled == true & flightControl.systemsLevel > 0)
         {
-            HudFunctions.AddToMissionLog(largeShip.name.ToUpper() + " has restored systems");
-            largeShip.isDisabled = false;
+            HudFunctions.AddToMissionLog(flightControl.name.ToUpper() + " has restored systems");
+            flightControl.isDisabled = false;
         }
     }
 
     //This selects and runs the appropriate explosion type
-    public static void Explode_LargeShip(LargeShip largeShip)
+    public static void Explode_LargeShip(FlightControlSystem_Large flightControl)
     {
-        if (largeShip.hullLevel <= 0 & largeShip.explode == false)
+        if (flightControl.hullLevel <= 0 & flightControl.explode == false)
         {
-            Task a = new Task(Explosion_LargeShip(largeShip));
-            LargeShipFunctions.AddTaskToPool(largeShip, a);
-            largeShip.explode = true;
+            Task a = new Task(Explosion_LargeShip(flightControl));
+            FlightControlSystem_LargeFunctions.AddTaskToPool(flightControl, a);
+            flightControl.explode = true;
         }
     }
 
     //Multiple small explosions before ship blows up
-    public static IEnumerator Explosion_LargeShip(LargeShip largeShip)
+    public static IEnumerator Explosion_LargeShip(FlightControlSystem_Large flightControl)
     {
-        largeShip.spinShip = true;
+        flightControl.spinShip = true;
 
-        var largest = GameObjectUtils.FindLargestMeshByLength(largeShip.GameObject());
+        var largest = GameObjectUtils.FindLargestMeshByLength(flightControl.GameObject());
 
         MeshFilter largestMeshFilter = null;
         SkinnedMeshRenderer largestSkinnedMeshRenderer = null;
@@ -778,7 +781,7 @@ public static class DamageSystemFunctions
 
         if (mainShipMesh != null)
         {
-            int explosionsNumber = (int)Mathf.Abs((largeShip.shipLength / 100f) * 10f);
+            int explosionsNumber = (int)Mathf.Abs((flightControl.ship.shipLength / 100f) * 10f);
 
             List<Vector3> explosionPoints = GameObjectUtils.GetRandomPointsOnMesh(mainShipMesh, meshTransform, explosionsNumber);
             List<ParticleSystem> explosions = new List<ParticleSystem>();
@@ -787,15 +790,15 @@ public static class DamageSystemFunctions
             {
                 if (explosionPoint != null)
                 {
-                    if (largeShip != null)
+                    if (flightControl != null)
                     {
-                        if (largeShip.scene != null)
+                        if (flightControl.ship.scene != null)
                         {
-                            float explosionsScale = (largeShip.shipLength / 100f) * Random.Range(0.10f, 0.15f); ///15-30 
+                            float explosionsScale = (flightControl.ship.shipLength / 100f) * Random.Range(0.10f, 0.15f); ///15-30 
 
                             Vector3 worldPoint = meshTransform.TransformPoint(explosionPoint);
 
-                            ParticleSystem explosion = ParticleFunctions.InstantiateExplosion(worldPoint, "explosion_largeship", explosionsScale, largeShip.audioManager, "proton_explosion1", 1500, "Explosions");
+                            ParticleSystem explosion = ParticleFunctions.InstantiateExplosion(worldPoint, "explosion_largeship", explosionsScale, flightControl.audioManager, "proton_explosion1", 1500, "Explosions");
 
                             explosions.Add(explosion);
 
@@ -807,13 +810,13 @@ public static class DamageSystemFunctions
                 }
             }
 
-            if (largeShip != null)
+            if (flightControl != null)
             {
-                if (largeShip.scene != null)
+                if (flightControl.ship.scene != null)
                 {
-                    float explosionsScale2 = largeShip.shipLength / 25;
+                    float explosionsScale2 = flightControl.ship.shipLength / 25;
 
-                    ParticleFunctions.InstantiateExplosion(largeShip.gameObject.transform.position, "explosion_largeship", explosionsScale2, largeShip.audioManager, "proton_explosion2", 3000, "Explosions");
+                    ParticleFunctions.InstantiateExplosion(flightControl.gameObject.transform.position, "explosion_largeship", explosionsScale2, flightControl.audioManager, "proton_explosion2", 3000, "Explosions");
 
                     yield return new WaitForSeconds(1.5f);
 
@@ -832,58 +835,58 @@ public static class DamageSystemFunctions
                         }
                     }
 
-                    int scaleNumber = (int)Mathf.Abs(largeShip.shipLength / 100f);
+                    int scaleNumber = (int)Mathf.Abs(flightControl.ship.shipLength / 100f);
 
-                    TriggerDebrisExplosion_LargeShip(largeShip.gameObject.transform.position, 50 * scaleNumber);
+                    TriggerDebrisExplosion_LargeShip(flightControl.gameObject.transform.position, 50 * scaleNumber);
 
-                    HudFunctions.AddToMissionLog(largeShip.name.ToUpper() + " was destroyed");
+                    HudFunctions.AddToMissionLog(flightControl.name.ToUpper() + " was destroyed");
 
                     yield return new WaitForSeconds(0.75f);
 
-                    DeactivateShip_LargeShip(largeShip);
+                    DeactivateShip_LargeShip(flightControl);
                 }
             }
         }
         else
         {
-            if (largeShip != null)
+            if (flightControl != null)
             {
-                if (largeShip.scene != null)
+                if (flightControl.ship.scene != null)
                 {
-                    float explosionsScale = largeShip.shipLength / 25;
+                    float explosionsScale = flightControl.ship.shipLength / 25;
 
-                    ParticleFunctions.InstantiateExplosion(largeShip.gameObject.transform.position, "explosion_largeship", explosionsScale, largeShip.audioManager, "proton_explosion2", 3000, "Explosions");
+                    ParticleFunctions.InstantiateExplosion(flightControl.gameObject.transform.position, "explosion_largeship", explosionsScale, flightControl.audioManager, "proton_explosion2", 3000, "Explosions");
 
                     yield return new WaitForSeconds(1f);
 
-                    int scaleNumber = (int)Mathf.Abs(largeShip.shipLength / 100f);
+                    int scaleNumber = (int)Mathf.Abs(flightControl.ship.shipLength / 100f);
 
-                    TriggerDebrisExplosion_LargeShip(largeShip.gameObject.transform.position, 50 * scaleNumber);
+                    TriggerDebrisExplosion_LargeShip(flightControl.gameObject.transform.position, 50 * scaleNumber);
 
-                    HudFunctions.AddToMissionLog(largeShip.name.ToUpper() + " was destroyed");
+                    HudFunctions.AddToMissionLog(flightControl.name.ToUpper() + " was destroyed");
 
-                    DeactivateShip_LargeShip(largeShip);
+                    DeactivateShip_LargeShip(flightControl);
                 }
             }
         }
     }
 
     //This deactivates the ship so that it no longer appears in the scene
-    public static void DeactivateShip_LargeShip(LargeShip largeShip)
+    public static void DeactivateShip_LargeShip(FlightControlSystem_Large flightControl)
     {
         //This gets the scene reference
-        Scene scene = largeShip.scene;
+        Scene scene = flightControl.ship.scene;
 
-        LargeShipFunctions.EndAllTasks(largeShip);
+        FlightControlSystem_LargeFunctions.EndAllTasks(flightControl);
 
-        DockingFunctions.CancelDocking(null, largeShip);
+        DockingFunctions.CancelDocking(null, flightControl);
 
         //This sets the ship up for the next time it is loaded from the pool
-        largeShip.spinShip = false;
-        largeShip.explode = false;
+        flightControl.spinShip = false;
+        flightControl.explode = false;
 
-        GameObject.Destroy(largeShip.waypoint);
-        GameObject.Destroy(largeShip.gameObject);
+        GameObject.Destroy(flightControl.waypoint);
+        GameObject.Destroy(flightControl.gameObject);
 
         //This removes null objects from the pool
         scene.objectPool.RemoveAll(item => item == null);

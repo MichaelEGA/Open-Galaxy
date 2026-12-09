@@ -49,7 +49,7 @@ public class Scene : MonoBehaviour
     [Header("Script Pools")]
     public bool allocatingTargets;
     [HideInInspector] public List<Ship> smallShips;
-    [HideInInspector] public List<LargeShip> largeShips;
+    [HideInInspector] public List<Ship> largeShips;
     [HideInInspector] public List<LaserTurret> turrets;
 
     [Header("Collision Avoidance")]

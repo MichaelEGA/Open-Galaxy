@@ -22,14 +22,14 @@ public static class LaserTurretFunctions
             //This sets key values on the turret script
             if (turret.largeShip == null & turret.ship == null)
             {
-                turret.largeShip = turret.shipGO.GetComponent<LargeShip>();
+                turret.largeShip = turret.shipGO.GetComponent<Ship>();
                 turret.ship = turret.shipGO.GetComponent<Ship>();
 
                 if (turret.largeShip != null)
                 {
                     turret.allegiance = turret.largeShip.allegiance;
-                    turret.largeTurretAccuracy = turret.largeShip.aiTargetingMode;
-                    turret.laserColor = turret.largeShip.laserColor;
+                    turret.largeTurretAccuracy = turret.largeShip.flightControlAI_Large.aiTargetingMode;
+                    turret.laserColor = turret.largeShip.laserTurret.laserColor;
                 }
                 else if (turret.ship != null)
                 {
@@ -577,7 +577,7 @@ public static class LaserTurretFunctions
             }
             else if (turret.largeShip != null)
             {
-                target = turret.largeShip.target;
+                target = turret.largeShip.flightControlSystem_Large.target;
                 turret.largeTargetGO = target;
             }
         }
@@ -654,7 +654,7 @@ public static class LaserTurretFunctions
             }
             else if (turret.largeShip != null)
             {
-                target = turret.largeShip.target;
+                target = turret.largeShip.flightControlSystem_Large.target;
                 turret.smallTargetGO = target;
             }
         }
@@ -917,7 +917,7 @@ public static class LaserTurretFunctions
         GameObject parent = objectHit; //This assumes the object his is the parent unless another is found
 
         FlightControlSystem_Small smallShip = objectHit.gameObject.GetComponentInParent<FlightControlSystem_Small>();
-        LargeShip largeShip = objectHit.gameObject.GetComponentInParent<LargeShip>();
+        FlightControlSystem_Large largeShip = objectHit.gameObject.GetComponentInParent<FlightControlSystem_Large>();
 
         if (smallShip != null)
         {
@@ -940,31 +940,31 @@ public static class LaserTurretFunctions
         string shieldType = "default";
         bool isAI = true;
 
-        Ship ship = objectHit.gameObject.GetComponentInParent<Ship>(); //This gets the smallship function if avaiblible
-        LargeShip largeShip = objectHit.gameObject.GetComponentInParent<LargeShip>();
+        FlightControlSystem_Small flightControlSmall = objectHit.gameObject.GetComponentInParent<FlightControlSystem_Small>(); //This gets the smallship function if avaiblible
+        FlightControlSystem_Large flightControlLarge = objectHit.gameObject.GetComponentInParent<FlightControlSystem_Large>();
 
-        if (ship != null)
+        if (flightControlSmall != null)
         {
-            shieldType = ship.shieldType;
+            shieldType = flightControlSmall.ship.shieldType;
 
-            shieldFront = ship.energyManagementSystem.frontShieldLevel;
-            shieldBack = ship.energyManagementSystem.rearShieldLevel;
+            shieldFront = flightControlSmall.ship.energyManagementSystem.frontShieldLevel;
+            shieldBack = flightControlSmall.ship.energyManagementSystem.rearShieldLevel;
 
-            Vector3 relativePosition = ship.gameObject.transform.position - hitPosition;
-            forward = -Vector3.Dot(ship.gameObject.transform.position, relativePosition.normalized);
+            Vector3 relativePosition = flightControlSmall.gameObject.transform.position - hitPosition;
+            forward = -Vector3.Dot(flightControlSmall.gameObject.transform.position, relativePosition.normalized);
 
-            isAI = ship.isAI;
+            isAI = flightControlSmall.ship.isAI;
         }
 
-        if (largeShip != null)
+        if (flightControlLarge != null)
         {
-            shieldType = largeShip.shieldType;
+            shieldType = flightControlLarge.ship.shieldType;
 
-            shieldFront = largeShip.frontShieldLevel;
-            shieldBack = largeShip.rearShieldLevel;
+            shieldFront = flightControlLarge.frontShieldLevel;
+            shieldBack = flightControlLarge.rearShieldLevel;
 
-            Vector3 relativePosition = largeShip.gameObject.transform.position - hitPosition;
-            forward = -Vector3.Dot(largeShip.gameObject.transform.position, relativePosition.normalized);
+            Vector3 relativePosition = flightControlLarge.gameObject.transform.position - hitPosition;
+            forward = -Vector3.Dot(flightControlLarge.gameObject.transform.position, relativePosition.normalized);
         }
 
         return (shieldFront, shieldBack, forward, shieldType, isAI);
@@ -1014,8 +1014,8 @@ public static class LaserTurretFunctions
     //This calculates and applies damage to the 
     public static void ApplyDamage(LaserTurret laserTurret, GameObject objectHit, Vector3 hitPosition, GameObject childObject = null)
     {
-        Ship ship = objectHit.gameObject.GetComponentInParent<Ship>();
-        LargeShip largeShip = objectHit.gameObject.GetComponentInParent<LargeShip>();
+        FlightControlSystem_Small flightControl_Small = objectHit.gameObject.GetComponentInParent<FlightControlSystem_Small>();
+        FlightControlSystem_Large flightControl_Large = objectHit.gameObject.GetComponentInParent<FlightControlSystem_Large>();
         ShipSystem shipSystem = null;
 
         if (childObject != null)
@@ -1034,14 +1034,14 @@ public static class LaserTurretFunctions
             damage = laserTurret.smallTurretDamage;
         }
 
-        if (ship != null)
+        if (flightControl_Small != null)
         {
-            DamageSystemFunctions.TakeDamage_SmallShip(ship.damageSystem, damage, hitPosition, ship.weaponManagement.hasRapidFire);
+            DamageSystemFunctions.TakeDamage_SmallShip(flightControl_Small.ship.damageSystem, damage, hitPosition, flightControl_Small.ship.weaponManagement.hasRapidFire);
         }
 
-        if (largeShip != null)
+        if (flightControl_Large != null)
         {
-            DamageSystemFunctions.TakeDamage_LargeShip(largeShip, damage, hitPosition);
+            DamageSystemFunctions.TakeDamage_LargeShip(flightControl_Large, damage, hitPosition);
         }
 
         if (shipSystem != null)

@@ -1743,14 +1743,17 @@ public static class FlightControlAI_SmallFunctions
             }
             else if (targetingSystem.targetShip != null)
             {
-                if (targetingSystem.targetShip.damageSystem.isDisabled == true)
+                if (targetingSystem.targetShip.damageSystem != null)
                 {
-                    targetingSystem.target = null;
+                    if (targetingSystem.targetShip.damageSystem.isDisabled == true)
+                    {
+                        targetingSystem.target = null;
+                    }
                 }
             }
             else if (targetingSystem.targetLargeShip != null)
             {
-                if (targetingSystem.targetLargeShip.isDisabled == true)
+                if (targetingSystem.targetLargeShip.flightControlSystem_Large.isDisabled == true)
                 {
                     targetingSystem.target = null;
                 }

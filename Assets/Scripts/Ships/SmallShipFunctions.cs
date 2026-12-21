@@ -628,9 +628,14 @@ public static class SmallShipFunctions
 
         if (smallShip.shipRigidbody != null & smallShip.jumpingToHyperspace == false & smallShip.exitingHyperspace == false & smallShip.docking == false & smallShip.isDisabled == false)
         {
-            //This adds makes the ship move forward
-            smallShip.shipRigidbody.AddForce(smallShip.gameObject.transform.position + smallShip.gameObject.transform.forward * Time.fixedDeltaTime * smallShip.thrustSpeed * 60000);
+            // Calculate how hard the ship is pitching or yawing (0 to 1)
+            float turnIntensity = Mathf.Clamp01(Mathf.Abs(smallShip.pitchInput) + Mathf.Abs(smallShip.turnInput));
 
+            // Reduce thrust by up to 25% when turning hard (adjust 0.25f to increase/decrease the drag)
+            float turnDragMultiplier = 1f - (turnIntensity * 0.25f);
+
+            //This adds makes the ship move forward (with turn drag applied)
+            smallShip.shipRigidbody.AddForce(smallShip.gameObject.transform.position + smallShip.gameObject.transform.forward * Time.fixedDeltaTime * smallShip.thrustSpeed * 60000 * turnDragMultiplier);
             //This rotates the ship
             Vector3 x = Vector3.right * smallShip.pitchSpeed * smallShip.pitchInput;
             Vector3 y = Vector3.up * smallShip.turnSpeed * smallShip.turnInput;

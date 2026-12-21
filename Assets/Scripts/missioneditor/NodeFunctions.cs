@@ -7,13 +7,6 @@ public class NodeFunctions : MonoBehaviour
 {
     #region select node functions
 
-    //Intialise node
-    public static void IntialiseNode(Node node)
-    {
-        NodeFunctions.SelectNodeToDraw(node);
-        NodeFunctions.GetUniqueNodeID(node);
-    }
-
     //This selects and draws the chosen node type
     public static void SelectNodeToDraw(Node node)
     {
@@ -75,10 +68,6 @@ public class NodeFunctions : MonoBehaviour
         else if (node.nodeType == "displaychoice")
         {
             NodeTypes.Draw_DisplayChoice(node);
-        }
-        else if (node.nodeType == "displayhangarlaunch")
-        {
-            NodeTypes.Draw_DisplayHangarLaunch(node);
         }
         else if (node.nodeType == "displayhint")
         {
@@ -247,14 +236,6 @@ public class NodeFunctions : MonoBehaviour
         else if (node.nodeType == "preload_loadsingleshipaswreck")
         {
             NodeTypes.Draw_PreLoad_LoadSingleShipAsWreck(node);
-        }
-        else if (node.nodeType == "preload_loadterrain")
-        {
-            NodeTypes.Draw_PreLoad_LoadTerrain(node);
-        }
-        else if (node.nodeType == "preload_loadtiles")
-        {
-            NodeTypes.Draw_PreLoad_LoadTiles(node);
         }
         else if (node.nodeType == "preload_setfogdistanceandcolor")
         {
@@ -536,9 +517,9 @@ public class NodeFunctions : MonoBehaviour
         if (node != null)
         {
             if (node.gameObject != null)
-            {            
+            {
                 node.rectTransform = node.gameObject.AddComponent<RectTransform>();
-                
+
                 node.name = "Node";
 
                 node.rectTransform.sizeDelta = new Vector2(node.sizeX, node.sizeZ);
@@ -1141,8 +1122,6 @@ public class NodeFunctions : MonoBehaviour
         NodeLink nodeLink = nodeLinkGO.AddComponent<NodeLink>();
         nodeLink.node = node;
         nodeLink.mode = mode;
-        nodeLink.IntialiseLink();
-
         
         if (mode == "male")
         {
@@ -1211,7 +1190,7 @@ public class NodeFunctions : MonoBehaviour
 
             textbox = text2;
             nodeLink.textbox = text2;
-        }
+        }    
 
         return textbox;
     }

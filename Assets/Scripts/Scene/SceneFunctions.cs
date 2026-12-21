@@ -869,7 +869,7 @@ public static class SceneFunctions
     public static void LoadSingleShip(Vector3 position, Quaternion rotation, string type, string name, string allegiance, string cargo, bool exitingHyperspace, bool isAI, bool dontModifyPosition, string laserColor, bool singleCall = false)
     {
         //Key reference
-        GameObject shipGO = null;
+        GameObject ship = null;
 
         //Get scene script reference
         Scene scene = GetScene();
@@ -897,7 +897,7 @@ public static class SceneFunctions
         //Look for ship model in prefabs and load;
         if (shipType != null)
         {
-            shipGO = InstantiateShipPrefab(shipType.prefab);
+            ship = InstantiateShipPrefab(shipType.prefab);
 
             if (cargo.ToLower().Contains("random") || cargo.ToLower().Contains("randomise"))
             {
@@ -908,237 +908,173 @@ public static class SceneFunctions
             }
         }
 
-        bool addEnergyWeapons = false;
-        bool addMissiles = false;
-
-        //Check what type of weapon system to add
-        if (shipGO != null)
-        {
-           Transform laser = GameObjectUtils.FindChildTransformContaining(shipGO.transform, "gunbank");
-           Transform ion = GameObjectUtils.FindChildTransformContaining(shipGO.transform, "ionbank");
-           Transform plasma = GameObjectUtils.FindChildTransformContaining(shipGO.transform, "plasmabank");
-
-           if (laser != null)
-           {
-               addEnergyWeapons = true;
-           }
-
-           if (ion != null)
-           {
-                addEnergyWeapons = true;
-           }
-
-           if (plasma != null)
-           {
-                addEnergyWeapons = true;
-           }
-
-           Transform missile = GameObjectUtils.FindChildTransformContaining(shipGO.transform, "missilebank");
-
-           if (missile != null)
-           {
-                addMissiles = true;
-           }
-
-        }
-
-        if (shipGO != null)
+        if (ship != null)
         {
             if (shipType.scriptType == "smallship")
             {
                 //Add appropriate ship script
-                Ship ship = shipGO.AddComponent<Ship>();
-                FlightControlSystem_Small flightControlSystem_Small = shipGO.AddComponent<FlightControlSystem_Small>();
-                FlightControlAI_Small flightControlAI_Small = shipGO.AddComponent<FlightControlAI_Small>();
-                EnergyManagementSystem energyManagementSystem = shipGO.AddComponent<EnergyManagementSystem>();
-                EnergyWeaponHit energyWeaponHit = shipGO.AddComponent<EnergyWeaponHit>();
-                DamageSystem damageSystem = shipGO.AddComponent<DamageSystem>();
-                TargetingSystem targetingSystem = shipGO.AddComponent<TargetingSystem>();
-                WingSystems wingSystem = shipGO.AddComponent<WingSystems>();
-                WeaponManagement weaponManagement = null;
-                EnergyWeapon energyWeapon = null;
-                TorpedoSystem torpedoSystem = null;
-
-                if (addEnergyWeapons == true) { energyWeapon = shipGO.AddComponent<EnergyWeapon>();}
-                if (addMissiles == true) { torpedoSystem = shipGO.AddComponent<TorpedoSystem>(); }
-
-                if (addMissiles == true || addEnergyWeapons == true)
-                {
-                    weaponManagement = shipGO.AddComponent<WeaponManagement>();
-                }
+                SmallShip smallShip = ship.AddComponent<SmallShip>();
 
                 if (scene.smallShips == null)
                 {
-                    scene.smallShips = new List<Ship>();
+                    scene.smallShips = new List<SmallShip>();
                 }
 
-                scene.smallShips.Add(ship);
+                scene.smallShips.Add(smallShip);
 
                 //Load ship data into script
-                ship.accelerationRating = shipType.accelerationRating;
+                smallShip.accelerationRating = shipType.accelerationRating;
 
                 if (name == "none")
                 {
-                    ship.name = shipType.callsign + "- Alpha " + Random.Range(1, 99).ToString("00");
+                    smallShip.name = shipType.callsign + "- Alpha " + Random.Range(1, 99).ToString("00");
                 }
                 else
                 {
-                    ship.name = shipType.callsign + "-" + name;
+                    smallShip.name = shipType.callsign + "-" + name;
                 }
 
-                ship.allegiance = allegiance;
-                ship.wepRating = shipType.wepRating;
-                ship.hullRating = shipType.hullRating;      
-                ship.systemsRating = shipType.hullRating;
-                ship.laserFireRating = shipType.laserFireRating;
-                ship.laserRating = shipType.laserRating;
-                ship.maneuverabilityRating = shipType.maneuverabilityRating;
-                ship.shieldRating = shipType.shieldRating;
-                ship.systemsRating = shipType.systemsRating;
-                ship.speedRating = shipType.speedRating;
-                ship.type = type;
-                ship.thrustType = shipType.thrustType;
-                ship.prefab = shipType.prefab;
-                ship.shipClass = shipType.shipClass;
-                ship.laserAudio = shipType.laserAudio;
-                ship.engineAudio = shipType.engineAudio;
-                ship.cockpitPrefab = shipType.cockpitPrefab;
-                ship.scene = scene;
-                ship.audioManager = audioManager;
-                ship.loadTime = Time.time;
-                ship.cargo = cargo;
-                ship.explosionType = shipType.explosionType;
-                ship.shipLength = shipType.shipLength;
-                ship.shieldType = shipType.shieldType;
-                ship.laserColour = laserColor;
-                shipGO.name = ship.name;
+                smallShip.allegiance = allegiance;
+                smallShip.wepRating = shipType.wepRating;
+                smallShip.hullRating = shipType.hullRating;
+                smallShip.hullLevel = shipType.hullRating;
+                smallShip.systemsRating = shipType.hullRating;
+                smallShip.systemsLevel = shipType.hullRating;
+                smallShip.laserFireRating = shipType.laserFireRating;
+                smallShip.laserRating = shipType.laserRating;
+                smallShip.maneuverabilityRating = shipType.maneuverabilityRating;
+                smallShip.shieldRating = shipType.shieldRating;
+                smallShip.shieldLevel = shipType.shieldRating;
+                smallShip.systemsRating = shipType.systemsRating;
+                smallShip.systemsLevel = shipType.systemsRating;
+                smallShip.frontShieldLevel = shipType.shieldRating / 2f;
+                smallShip.rearShieldLevel = shipType.shieldRating / 2f;
+                smallShip.speedRating = shipType.speedRating;
+                smallShip.laserColor = laserColor;
+                smallShip.healthSave = shipType.shieldRating + shipType.hullRating;  
+                smallShip.type = type;
+                smallShip.thrustType = shipType.thrustType;
+                smallShip.prefabName = shipType.prefab;
+                smallShip.shipClass = shipType.shipClass;
+                smallShip.laserAudio = shipType.laserAudio;
+                smallShip.engineAudio = shipType.engineAudio;
+                smallShip.torpedoNumber = shipType.torpedoRating;
+                smallShip.torpedoType = shipType.torpedoType;
+                smallShip.cockpitName = shipType.cockpitPrefab;
+                smallShip.scene = scene;
+                smallShip.audioManager = audioManager;
+                smallShip.loadTime = Time.time;
+                smallShip.cargo = cargo;
+                smallShip.explosionType = shipType.explosionType;
+                smallShip.shipLength = shipType.shipLength;
+                smallShip.shieldType = shipType.shieldType;
+                ship.name = smallShip.name;
 
-                flightControlAI_Small.healthSave = shipType.shieldRating + shipType.hullRating;
-
-                energyManagementSystem.hullLevel = shipType.hullRating;
-                energyManagementSystem.systemsLevel = shipType.hullRating;
-                energyManagementSystem.shieldLevel = shipType.shieldRating;
-                energyManagementSystem.systemsLevel = shipType.systemsRating;
-                energyManagementSystem.frontShieldLevel = shipType.shieldRating / 2f;
-                energyManagementSystem.rearShieldLevel = shipType.shieldRating / 2f;
-
-                if (energyWeapon != null)
+                if (smallShip.torpedoNumber == 0)
                 {
-                    energyWeapon.laserColour = laserColor;
+                    smallShip.hasTorpedos = false;
                 }
-
-                if (torpedoSystem != null & weaponManagement != null)
-                {
-                    torpedoSystem.torpedoNumber = shipType.torpedoRating;
-                    torpedoSystem.torpedoType = shipType.torpedoType;
-
-                    if (torpedoSystem.torpedoNumber == 0)
-                    {
-                        weaponManagement.hasTorpedos = false;
-                    }
-                }
-
 
                 //Marks whether the ship is the player or AI
-                ship.isAI = isAI;
+                smallShip.isAI = isAI;
 
                 if (isAI == false)
                 {
                     OGSettings settings = OGSettingsFunctions.GetSettings();
 
-                    flightControlSystem_Small.invertUpDown = settings.invertY;
-                    flightControlSystem_Small.invertLeftRight = settings.invertX;
-                    targetingSystem.autoaim = settings.autoaim;
+                    smallShip.invertUpDown = settings.invertY;
+                    smallShip.invertLeftRight = settings.invertX;
+                    smallShip.autoaim = settings.autoaim;
 
-                    scene.mainShip = flightControlSystem_Small.gameObject;
+                    scene.mainShip = smallShip.gameObject;
                 }
             }
 
             if (shipType.scriptType == "largeship")
             {
                 //Add appropriate ship script
-                Ship ship = shipGO.AddComponent<Ship>();
-                FlightControlSystem_Large flightControl_Large = shipGO.AddComponent<FlightControlSystem_Large>();
-                FlightControlAI_Large flightControlAI_Large = shipGO.AddComponent<FlightControlAI_Large>();
-                EnergyWeaponHit energyWeaponHit = shipGO.AddComponent<EnergyWeaponHit>();
+                LargeShip largeShip = ship.AddComponent<LargeShip>();
 
                 if (scene.largeShips == null)
                 {
-                    scene.largeShips = new List<Ship>();
+                    scene.largeShips = new List<LargeShip>();
                 }
 
-                scene.largeShips.Add(ship);
+                scene.largeShips.Add(largeShip);
 
                 //Load ship data into script
-                ship.accelerationRating = shipType.accelerationRating;
+                largeShip.accelerationRating = shipType.accelerationRating;
 
                 if (name == "none")
                 {
-                    ship.name = shipType.callsign + "- Alpha " + Random.Range(1, 99).ToString("00");
+                    largeShip.name = shipType.callsign + "- Alpha " + Random.Range(1, 99).ToString("00");
                 }
                 else
                 {
-                    ship.name = shipType.callsign + "-" + name;
+                    largeShip.name = shipType.callsign + "-" + name;
                 }
 
-                ship.allegiance = allegiance;
-                ship.wepRating = shipType.wepRating;
-                ship.hullRating = shipType.hullRating;
-                flightControl_Large.hullLevel = shipType.hullRating;
-                ship.systemsRating = shipType.hullRating;
-                flightControl_Large.systemsLevel = shipType.hullRating;
-                ship.laserFireRating = shipType.laserFireRating;
-                ship.laserRating = shipType.laserRating;
-                ship.maneuverabilityRating = shipType.maneuverabilityRating;
-                ship.shieldRating = shipType.shieldRating;
-                flightControl_Large.shieldLevel = shipType.shieldRating;
-                ship.systemsRating = shipType.systemsRating;
-                flightControl_Large.systemsLevel = shipType.systemsRating;
-                flightControl_Large.frontShieldLevel = shipType.shieldRating / 2f;
-                flightControl_Large.rearShieldLevel = shipType.shieldRating / 2f;
-                ship.speedRating = shipType.speedRating;
-                ship.engineAudio = "engine_largeship";
-                ship.type = type;
-                ship.prefab = shipType.prefab;
-                ship.thrustType = shipType.thrustType;
-                ship.scene = scene;
-                ship.audioManager = audioManager;
-                ship.shipClass = shipType.shipClass;
-                ship.loadTime = Time.time;
-                ship.cargo = cargo;
-                ship.explosionType = shipType.explosionType;
-                ship.shipLength = shipType.shipLength;
-                ship.shieldType = shipType.shieldType;
-                ship.laserColour = laserColor;
-                shipGO.name = ship.name;
+                largeShip.allegiance = allegiance;
+                largeShip.wepRating = shipType.wepRating;
+                largeShip.hullRating = shipType.hullRating;
+                largeShip.hullLevel = shipType.hullRating;
+                largeShip.systemsRating = shipType.hullRating;
+                largeShip.systemsLevel = shipType.hullRating;
+                largeShip.laserFireRating = shipType.laserFireRating;
+                largeShip.laserRating = shipType.laserRating;
+                largeShip.maneuverabilityRating = shipType.maneuverabilityRating;
+                largeShip.shieldRating = shipType.shieldRating;
+                largeShip.shieldLevel = shipType.shieldRating;
+                largeShip.systemsRating = shipType.systemsRating;
+                largeShip.systemsLevel = shipType.systemsRating;
+                largeShip.frontShieldLevel = shipType.shieldRating / 2f;
+                largeShip.rearShieldLevel = shipType.shieldRating / 2f;
+                largeShip.speedRating = shipType.speedRating;
+                largeShip.laserColor = laserColor;
+                largeShip.engineAudio = "engine_largeship";
+                largeShip.type = type;
+                largeShip.prefabName = shipType.prefab;
+                largeShip.thrustType = shipType.thrustType;
+                largeShip.scene = scene;
+                largeShip.audioManager = audioManager;
+                largeShip.shipClass = shipType.shipClass;
+                largeShip.loadTime = Time.time;
+                largeShip.cargo = cargo;
+                largeShip.explosionType = shipType.explosionType;
+                largeShip.shipLength = shipType.shipLength;
+                largeShip.shieldType = shipType.shieldType;
+                ship.name = largeShip.name;
 
                 //THE SCRIPT NEEDS TO VERIFY THAT THE TURRETS ARE PRESENT BEFORE ADDING THE SCRIPT
-                LaserTurret laserTurret = shipGO.AddComponent<LaserTurret>();
+                LaserTurret laserTurret = ship.AddComponent<LaserTurret>();
                 laserTurret.largeTurretDamage = shipType.largeturret;
                 laserTurret.smallTurretDamage = shipType.smallturret;
-                laserTurret.laserColor = laserColor;
+
+                PlasmaTurret plasmaTurret = ship.AddComponent<PlasmaTurret>();
+                plasmaTurret.largeTurretDamage = shipType.largeturret;
+                plasmaTurret.smallTurretDamage = shipType.smallturret;
             }
 
             //Set ship position, rotation and scale
 
-            ScaleGameObjectByZAxis(shipGO, shipType.shipLength); //The scale must be applied before the ship is position and rotated otherwise the scaling will be inaccurate
+            ScaleGameObjectByZAxis(ship, shipType.shipLength); //The scale must be applied before the ship is position and rotated otherwise the scaling will be inaccurate
 
             if (dontModifyPosition == false)
             {
-                shipGO.transform.position = scene.transform.position + position;
+                ship.transform.position = scene.transform.position + position;
             }
             else
             {
-                shipGO.transform.position = position;
+                ship.transform.position = position;
             }          
 
-            shipGO.transform.rotation = rotation;
+            ship.transform.rotation = rotation;
 
             //Add ship to the object pool
-            scene.objectPool = PoolUtils.AddToPool(scene.objectPool, shipGO);
+            scene.objectPool = PoolUtils.AddToPool(scene.objectPool, ship);
 
             //parent it to the scene
-            shipGO.transform.SetParent(scene.transform);
+            ship.transform.SetParent(scene.transform);
 
             //This sets the layer of the ship
             if (isAI == true || shipType.scriptType == "largeship")
@@ -1160,16 +1096,16 @@ public static class SceneFunctions
                     i++;
                 }
 
-                shipGO.layer = i + 8;
+                ship.layer = i + 8;
 
-                GameObjectUtils.SetLayerAllChildren(shipGO.transform, i + 8);
+                GameObjectUtils.SetLayerAllChildren(ship.transform, i + 8);
 
             }
             else
             {
-                shipGO.layer = LayerMask.NameToLayer("collision_player");
+                ship.layer = LayerMask.NameToLayer("collision_player");
 
-                GameObjectUtils.SetLayerAllChildren(shipGO.transform, LayerMask.NameToLayer("collision_player"));
+                GameObjectUtils.SetLayerAllChildren(ship.transform, LayerMask.NameToLayer("collision_player"));
             }
 
             //This causes the ship to come out of hyperspace on loading
@@ -1177,28 +1113,29 @@ public static class SceneFunctions
             {
                 if (shipType.scriptType == "largeship")
                 {
-                    shipGO.transform.localPosition = shipGO.transform.localPosition + (-shipGO.transform.forward * 30000);
+                    ship.transform.localPosition = ship.transform.localPosition + (-ship.transform.forward * 30000);
 
-                    FlightControlSystem_Large largeShip = shipGO.GetComponent<FlightControlSystem_Large>();
-                    Task a = new Task(FlightControlSystem_LargeFunctions.ExitHyperspace(largeShip));
-                    FlightControlSystem_LargeFunctions.AddTaskToPool(largeShip, a);
+                    LargeShip largeShip = ship.GetComponent<LargeShip>();
+                    Task a = new Task(LargeShipFunctions.ExitHyperspace(largeShip));
+                    LargeShipFunctions.AddTaskToPool(largeShip, a);
                 }
                 else if (shipType.scriptType == "smallship")
                 {
-                    shipGO.transform.localPosition = shipGO.transform.localPosition + (-shipGO.transform.forward * 5000);
+                    ship.transform.localPosition = ship.transform.localPosition + (-ship.transform.forward * 5000);
 
-                    FlightControlSystem_Small smallShip = shipGO.GetComponent<FlightControlSystem_Small>();
-                    Task a = new Task(FlightControlSystem_SmallFunctions.ExitHyperspace(smallShip));
+                    SmallShip smallShip = ship.GetComponent<SmallShip>();
+                    Task a = new Task(SmallShipFunctions.ExitHyperspace(smallShip));
+                    SmallShipFunctions.AddTaskToPool(smallShip, a);
                 }
             }
 
             //This allows you to toggle materials on and off in the ship
-            shipGO.AddComponent<MaterialEmissionManager>();
+            ship.AddComponent<MaterialEmissionManager>();
         }
 
         if (singleCall == true & exitingHyperspace != true)
         {
-            HudFunctions.AddToMissionLog(type.ToUpper() + " just entered the area");
+            HudFunctions.AddToShipLog(type.ToUpper() + " just entered the area");
         }
     }
 
@@ -1210,7 +1147,7 @@ public static class SceneFunctions
         GameObject shipPrefab = null;
         GameObject tempPrefab = null;
 
-        //This gets the ship prefab from the pool
+        //This gets a backup prefab from another pool if the selected pool doesn't have the requested prefab
         foreach (GameObject objectPrefab in scene.shipsPrefabPool)
         {
             if (objectPrefab.name == name)
@@ -1284,7 +1221,7 @@ public static class SceneFunctions
 
         if (exitingHyperspace == false)
         {
-            HudFunctions.AddToMissionLog(number + " " + type.ToUpper() + "S just entered the area");
+            HudFunctions.AddToShipLog(number + " " + type.ToUpper() + "S just entered the area");
         }
     }
 
@@ -1333,7 +1270,7 @@ public static class SceneFunctions
             LoadSingleShip(newPosition, rotation, type, name, allegiance, cargo, false, isAI, true, laserColor);
         }
 
-        HudFunctions.AddToMissionLog(type.ToUpper() + " just entered the area");
+        HudFunctions.AddToShipLog(type.ToUpper() + " just entered the area");
     }
 
     //A wrapper functions for load single ships that loads multiple ships on the ground
@@ -1392,7 +1329,7 @@ public static class SceneFunctions
             yield return null;
         }
 
-        HudFunctions.AddToMissionLog(number + " " + type.ToUpper() + "S just entered the area");
+        HudFunctions.AddToShipLog(number + " " + type.ToUpper() + "S just entered the area");
     }
 
     //A wrapper functions for load single ship that loads multiple ships from another ships hangar
@@ -1441,8 +1378,8 @@ public static class SceneFunctions
 
             if (hangars == null || hangars.Length < 1)
             {
-                FlightControlSystem_Large largeShip = launchShipGO.GetComponent<FlightControlSystem_Large>();
-                Ship ship = launchShipGO.GetComponent<Ship>();
+                LargeShip largeShip = launchShipGO.GetComponent<LargeShip>();
+                SmallShip smallShip = launchShipGO.GetComponent<SmallShip>();
 
                 GameObject hangarLaunchGO = new GameObject();
                 hangarLaunchGO.name = "hangarlaunch";
@@ -1452,12 +1389,12 @@ public static class SceneFunctions
 
                 if (largeShip != null)
                 {
-                    shipLength = largeShip.ship.shipLength;
+                    shipLength = largeShip.shipLength;
                 }
 
-                if (ship != null)
+                if (smallShip != null)
                 {
-                    shipLength = ship.shipLength;
+                    shipLength = smallShip.shipLength;
                 }
 
                 hangarLaunchGO.transform.localPosition = new Vector3(0, -shipLength, 0);
@@ -1485,7 +1422,7 @@ public static class SceneFunctions
         //This loads the ship if the hangar launch is found
         if (hangarLaunch != null)
         {
-            HudFunctions.AddToMissionLog(number + " " + type.ToUpper() + "S are exiting the " + launchship.ToUpper() + "'S hangar");
+            HudFunctions.AddToShipLog(number + " " + type.ToUpper() + "S are exiting the " + launchship.ToUpper() + "'S hangar");
 
             for (int i = 0; i < number; i++)
             {
@@ -1547,8 +1484,8 @@ public static class SceneFunctions
 
             if (hangars == null || hangars.Length < 1)
             {
-                FlightControlSystem_Large largeShip = launchShipGO.GetComponent<FlightControlSystem_Large>();
-                Ship ship = launchShipGO.GetComponent<Ship>();
+                LargeShip largeShip = launchShipGO.GetComponent<LargeShip>();
+                SmallShip smallShip = launchShipGO.GetComponent<SmallShip>();
 
                 GameObject hangarLaunchGO = new GameObject();
                 hangarLaunchGO.name = "hangarlaunch";
@@ -1558,12 +1495,12 @@ public static class SceneFunctions
 
                 if (largeShip != null)
                 {
-                    shipLength = largeShip.ship.shipLength;
+                    shipLength = largeShip.shipLength;
                 }
 
-                if (ship != null)
+                if (smallShip != null)
                 {
-                    shipLength = ship.shipLength;
+                    shipLength = smallShip.shipLength;
                 }
 
                 hangarLaunchGO.transform.localPosition = new Vector3(0, -shipLength, 0);
@@ -1591,7 +1528,7 @@ public static class SceneFunctions
         //This loads the ship if the hangar launch is found
         if (hangarLaunch != null)
         {
-            HudFunctions.AddToMissionLog(type.ToUpper() + "is exiting the " + launchship.ToUpper() + "'S hangar");
+            HudFunctions.AddToShipLog(type.ToUpper() + "is exiting the " + launchship.ToUpper() + "'S hangar");
 
             LoadSingleShip(hangarLaunch.position, hangarLaunch.rotation, type, name, allegiance, cargo, false, true, true, laserColor);
         }
@@ -2530,14 +2467,14 @@ public static class SceneFunctions
                 if (gameobject != null)
                 {
                     //This destroys the waypoint object
-                    Ship ship = gameobject.GetComponent<Ship>();
-                    FlightControlSystem_Large largeShip = gameobject.GetComponent<FlightControlSystem_Large>();
+                    SmallShip smallShip = gameobject.GetComponent<SmallShip>();
+                    LargeShip largeShip = gameobject.GetComponent<LargeShip>();
 
-                    if (ship != null)
+                    if (smallShip != null)
                     {
-                        if (ship.targetingSystem.waypoint != null)
+                        if (smallShip.waypoint != null)
                         {
-                            GameObject.Destroy(ship.targetingSystem.waypoint);
+                            GameObject.Destroy(smallShip.waypoint);
                         }
                     }
 
@@ -2658,14 +2595,14 @@ public static class SceneFunctions
                     if (scene.mainShip != gameobject) // This prevents the player ship from being destroyed
                     {
                         //This destroys the waypoint object
-                        Ship ship = gameobject.GetComponent<Ship>();
-                        FlightControlSystem_Large largeShip = gameobject.GetComponent<FlightControlSystem_Large>();
+                        SmallShip smallShip = gameobject.GetComponent<SmallShip>();
+                        LargeShip largeShip = gameobject.GetComponent<LargeShip>();
 
-                        if (ship != null)
+                        if (smallShip != null)
                         {
-                            if (ship.targetingSystem.waypoint != null)
+                            if (smallShip.waypoint != null)
                             {
-                                GameObject.Destroy(ship.targetingSystem.waypoint);
+                                GameObject.Destroy(smallShip.waypoint);
                             }
                         }
 
@@ -2703,11 +2640,11 @@ public static class SceneFunctions
         {
             scene.smallShips.Clear();
 
-            Ship ship = scene.mainShip.GetComponent<Ship>();
+            SmallShip smallShip = scene.mainShip.GetComponent<SmallShip>();
 
-            if (ship != null)
+            if (smallShip != null)
             {
-                scene.smallShips.Add(ship);
+                scene.smallShips.Add(smallShip);
             }
         }
 
@@ -2788,7 +2725,7 @@ public static class SceneFunctions
     #region misc functions and utils
 
     //Allows the player ship or AI to declare itself to the scene as the main ship
-    public static void IdentifyAsMainShip(FlightControlSystem_Small smallShip)
+    public static void IdentifyAsMainShip(SmallShip smallShip)
     {
         Scene scene = GameObject.FindObjectOfType<Scene>();  //This gets the scene reference
 

@@ -1,8 +1,7 @@
-using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
-
+using System.Collections;
+using System.Collections.Generic;
 
 public static class OGInputFunctions
 {
@@ -33,8 +32,46 @@ public static class OGInputFunctions
     //This gets the keyboard input
     public static void GetKeyboardAndMouseInput(OGInput ogInput)
     {
+        //Mouse Input
+        //var mouse = Mouse.current;
+        //float x = 0;
+        //float y = 0;
+        //float radiusWidth = Screen.width / 2;
+        //float radiusHeight = Screen.height / 2;
 
-        // Mouse Input function
+        //if (mouse != null)
+        //{
+        //    x = mouse.position.x.ReadValue() - radiusWidth;
+        //    y = mouse.position.y.ReadValue() - radiusHeight;
+        //}
+
+        //x = x / radiusWidth;
+        //y = y / radiusHeight;
+
+        //float pitchInput = -Mathf.Clamp(y, -1.0f, 1.0f);
+        //ogInput.rollInput = -Input.GetAxis("LeftHorizontal");
+        //float turnInput = Mathf.Clamp(x, -1.0f, 1.0f);
+        //ogInput.thrustInput = Input.GetAxis("LeftVertical");
+
+        //if (ogInput.invertUpDown == true)
+        //{
+        //    ogInput.pitchInput = -pitchInput;
+        //}
+        //else
+        //{
+        //    ogInput.pitchInput = pitchInput;
+        //}
+
+        //if (ogInput.invertLeftRight == true)
+        //{
+        //    ogInput.turnInput = -turnInput;
+        //}
+        //else
+        //{
+        //    ogInput.turnInput = turnInput;
+        //}
+
+        // Then in your input update function:
         var mouse = Mouse.current;
         float x = 0;
         float y = 0;
@@ -100,106 +137,76 @@ public static class OGInputFunctions
     //This gets the controller input
     public static void GetControllerInput(OGInput ogInput)
     {
-        // Parameters (tweak these in inspector or as constants)
-        float deadzone = 0.12f;
-        float inputCurveExponent = 3f;    // pitch/turn exponent
-        float smoothingSpeed = 3f;        // pitch/turn smoothing (units/sec)
-        float thrustAccel = 2.5f;         // throttle change speed (units/sec)
-        float instantStickThreshold = 0.95f; // full-stick snaps to 1/-1
-
-        // Roll-specific tuning (make roll snappier)
-        float rollSmoothingSpeed = 8f;          // higher = snappier roll
-        float rollInputCurveExponent = 1.8f;    // closer to 1 = more linear/instant near center
-        float rollSensitivityMultiplier = 1.2f; // optional extra roll sensitivity
-
-        // Helper: applies deadzone and an odd power curve, preserving sign
-        float ApplyResponseCurve(float v)
-        {
-            if (Mathf.Abs(v) <= deadzone) return 0f;
-            float sign = Mathf.Sign(v);
-            float norm = (Mathf.Abs(v) - deadzone) / (1f - deadzone); // 0..1
-            return sign * Mathf.Pow(norm, inputCurveExponent);
-        }
-
-        // Overload for roll to allow a different exponent
-        float ApplyResponseCurveRoll(float v, float exponent)
-        {
-            if (Mathf.Abs(v) <= deadzone) return 0f;
-            float sign = Mathf.Sign(v);
-            float norm = (Mathf.Abs(v) - deadzone) / (1f - deadzone); // 0..1
-            return sign * Mathf.Pow(norm, exponent);
-        }
-
-        // Frame-rate independent smoothing factor
-        float SmoothingAlpha(float speed)
-        {
-            // speed in units/sec. Convert to per-frame alpha: 1 - exp(-speed * dt)
-            return 1f - Mathf.Exp(-speed * Time.deltaTime);
-        }
-
-        // In Update() or input method:
         var gamepad = Gamepad.current;
-        if (gamepad == null) return;
 
-        // Read raw sticks
-        Vector2 left = gamepad.leftStick.ReadValue();
-        Vector2 right = gamepad.rightStick.ReadValue();
+        float pitchInput = ApplyInputCurve(gamepad.rightStick.y.ReadValue());
+        float rollInput = -ApplyInputCurve(gamepad.leftStick.x.ReadValue());
+        float turnInput = ApplyInputCurve(gamepad.rightStick.x.ReadValue());
 
-        // Raw -> deadzone -> curve
-        float pitchInputRaw = ApplyResponseCurve(right.y);
-        float rollInputRaw = -ApplyResponseCurveRoll(left.x, rollInputCurveExponent); // roll uses custom exponent and original sign convention
-        float turnInputRaw = ApplyResponseCurve(right.x);
+        float smoothSpeed = 0.15f; // Smooth damping for bounce
+        ogInput.smoothedPitch = Mathf.Lerp(ogInput.smoothedPitch, pitchInput, smoothSpeed);
+        ogInput.smoothedRoll = Mathf.Lerp(ogInput.smoothedRoll, rollInput, smoothSpeed);
+        ogInput.smoothedTurn = Mathf.Lerp(ogInput.smoothedTurn, turnInput, smoothSpeed);
 
-        // Smooth (frame-rate independent) for pitch/turn
-        float alpha = SmoothingAlpha(smoothingSpeed);
-        ogInput.smoothedPitch = Mathf.Lerp(ogInput.smoothedPitch, pitchInputRaw, alpha);
-        ogInput.smoothedTurn = Mathf.Lerp(ogInput.smoothedTurn, turnInputRaw, alpha);
-
-        // Roll: use its own alpha for snappier response
-        float alphaRoll = SmoothingAlpha(rollSmoothingSpeed);
-        ogInput.smoothedRoll = Mathf.Lerp(ogInput.smoothedRoll, rollInputRaw, alphaRoll);
-
-        // Optional: instant full-stick snap for roll (keeps snappy feel when player hits full deflection)
-        if (Mathf.Abs(left.x) >= instantStickThreshold)
-        {
-            // preserve the processed roll sign (rollInputRaw already includes sign)
-            ogInput.smoothedRoll = Mathf.Sign(rollInputRaw);
-        }
-
-        // Map to controller outputs (sensitivity still applies). Roll gets its multiplier.
         ogInput.controllerPitch = ogInput.smoothedPitch * ogInput.controllerSensitivity;
-        ogInput.controllerRoll = ogInput.smoothedRoll * ogInput.controllerSensitivity * rollSensitivityMultiplier;
+        ogInput.controllerRoll = ogInput.smoothedRoll * ogInput.controllerSensitivity;
         ogInput.controllerTurn = ogInput.smoothedTurn * ogInput.controllerSensitivity;
 
-        // Throttle: use analog smoothing and instant-snap at full stick
-        float rawThrottle = left.y; // -1..1
-        float targetThrottle;
-        if (rawThrottle >= instantStickThreshold) targetThrottle = 1f;
-        else if (rawThrottle <= -instantStickThreshold) targetThrottle = -1f;
-        else targetThrottle = Mathf.Abs(rawThrottle) > deadzone ? rawThrottle : 0f;
+        //Thrust input and smoothing
+        if (gamepad.leftStick.y.ReadValue() > 0.95f & ogInput.controllerThrust < 1)
+        {
+            ogInput.controllerThrust = 1;
+        }
+        else if (gamepad.leftStick.y.ReadValue() < -0.95f & ogInput.controllerThrust > -1)
+        {
+            ogInput.controllerThrust = -1;
+        }
+        else if (gamepad.leftStick.y.ReadValue() > -0.95f & gamepad.leftStick.y.ReadValue() < 0.95f)
+        {
+            ogInput.controllerThrust = 0;
+        }
 
-        // Smooth throttle with acceleration (frame-rate independent)
-        ogInput.controllerThrust = Mathf.MoveTowards(ogInput.controllerThrust, targetThrottle, thrustAccel * Time.deltaTime);
+        //Actual ship inputs
+        if (ogInput.invertUpDown == true)
+        {
+            ogInput.pitchInput = ogInput.controllerPitch;
+        }
+        else
+        {
+            ogInput.pitchInput = -ogInput.controllerPitch;
+        }
 
-        // Map to final ship inputs (with inversion)
-        ogInput.pitchInput = ogInput.invertUpDown ? ogInput.controllerPitch : -ogInput.controllerPitch;
-        ogInput.turnInput = ogInput.invertLeftRight ? -ogInput.controllerTurn : ogInput.controllerTurn;
+        if (ogInput.invertLeftRight == true)
+        {
+            ogInput.turnInput = -ogInput.controllerTurn;
+        }
+        else
+        {
+            ogInput.turnInput = ogInput.controllerTurn;
+        }
+
         ogInput.thrustInput = ogInput.controllerThrust;
         ogInput.rollInput = ogInput.controllerRoll;
 
-        // Button inputs (unchanged)
+        //Button inputs
         if (ogInput.missionManager == null)
-            ogInput.missionManager = MissionFunctions.GetMissionManager();
-
-        if (ogInput.missionManager != null && ogInput.missionManager.controlsReleased)
         {
-            ogInput.powerToShields = gamepad.dpad.left.isPressed;
-            ogInput.powerToEngine = gamepad.dpad.up.isPressed;
-            ogInput.powerToLasers = gamepad.dpad.right.isPressed;
-            ogInput.resetPowerLevels = gamepad.dpad.down.isPressed;
+            ogInput.missionManager = MissionFunctions.GetMissionManager();
+        }
+
+        if (ogInput.missionManager != null)
+        {
+            if (ogInput.missionManager.controlsReleased == true) //This checks that the controls aren't being used by the choice node
+            {
+                ogInput.powerToShields = gamepad.dpad.left.isPressed;
+                ogInput.powerToEngine = gamepad.dpad.up.isPressed;
+                ogInput.powerToLasers = gamepad.dpad.right.isPressed;
+                ogInput.resetPowerLevels = gamepad.dpad.down.isPressed;
+            }
         }
 
         ogInput.getNextTarget = gamepad.leftShoulder.isPressed;
+        //ogInput.getNextEnemy = gamepad.xButton.isPressed;
         ogInput.getClosestEnemy = gamepad.xButton.isPressed;
         ogInput.selectTargetInFront = gamepad.yButton.isPressed;
         ogInput.fireWeapon = gamepad.rightTrigger.isPressed;
@@ -222,17 +229,11 @@ public static class OGInputFunctions
     //This starts shaking the controller
     public static void StartShakeController(float leftMotorSpeed, float rightMotorSpeed)
     {
-        OGSettings settings = OGSettingsFunctions.GetSettings();
-        OGInput ogInput = OGInputFunctions.GetOGInput();
+        var gamepad = Gamepad.current;
 
-        if (settings.vibrationfeedback == true & ogInput.keyboardAndMouse == false)
+        if (gamepad != null)
         {
-            var gamepad = Gamepad.current;
-
-            if (gamepad != null)
-            {
-                gamepad.SetMotorSpeeds(leftMotorSpeed, rightMotorSpeed);
-            }
+            gamepad.SetMotorSpeeds(leftMotorSpeed, rightMotorSpeed);
         }
     }
 
@@ -251,28 +252,22 @@ public static class OGInputFunctions
     //This shakes the controller
     public static IEnumerator ShakeControllerForSetTime(float duration, float leftMotorSpeed, float rightMotorSpeed)
     {
-        OGSettings settings = OGSettingsFunctions.GetSettings();
-        OGInput ogInput = OGInputFunctions.GetOGInput();
+        var gamepad = Gamepad.current;
 
-        if (settings.vibrationfeedback == true & ogInput.keyboardAndMouse == false)
+        if (gamepad != null)
         {
-            var gamepad = Gamepad.current;
+            float elapsed = 0f;
 
-            if (gamepad != null)
+            while (elapsed < duration)
             {
-                float elapsed = 0f;
-
-                while (elapsed < duration)
-                {
-                    gamepad.SetMotorSpeeds(leftMotorSpeed, rightMotorSpeed);
-                    elapsed += Time.unscaledDeltaTime;
-                    yield return null; // Wait for the next frame
-                }
-
-                // Stop the motors after the duration
-                gamepad.SetMotorSpeeds(0f, 0f);
+                gamepad.SetMotorSpeeds(leftMotorSpeed, rightMotorSpeed);
+                elapsed += Time.unscaledDeltaTime;
+                yield return null; // Wait for the next frame
             }
-        } 
+
+            // Stop the motors after the duration
+            gamepad.SetMotorSpeeds(0f, 0f);
+        }
     }
 
     //This swaps the input depending on what the player is using

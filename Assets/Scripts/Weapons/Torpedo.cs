@@ -5,9 +5,9 @@ using UnityEngine;
 public class Torpedo : MonoBehaviour
 {
     [Header("Key References")]
-    public Ship attackingShip;
-    public Ship targetSmallShip;
-    public Ship targetLargeShip;
+    public SmallShip attackingShip;
+    public SmallShip targetSmallShip;
+    public LargeShip targetLargeShip;
     [HideInInspector] public Rigidbody torpedoRigidbody;
     [HideInInspector] public Audio audioManager;
 
@@ -40,26 +40,26 @@ public class Torpedo : MonoBehaviour
     [Header("Counter Measures")]
     public bool targetWarned;
     public float pressedTime;
-    public Hud_Old hud;
+    public Hud hud;
 
     private void Start()
     {
-        TorpedoSystemFunctions.IgnoreColliders(this);
+        TorpedoFunctions.IgnoreColliders(this);
     }
 
     // Update is called once per frame
     void FixedUpdate()
     {
-        TorpedoSystemFunctions.GetTargetInfo(this);
-        TorpedoSystemFunctions.AngleTowardsTarget(this);
-        TorpedoSystemFunctions.TorpedoMove(this);
-        TorpedoSystemFunctions.DestroyCloseToTarget(this);
-        TorpedoSystemFunctions.DestroyAfterTime(this);
-        TorpedoSystemFunctions.CounterMeasures(this);
+        TorpedoFunctions.GetTargetInfo(this);
+        TorpedoFunctions.AngleTowardsTarget(this);
+        TorpedoFunctions.TorpedoMove(this);
+        TorpedoFunctions.DestroyCloseToTarget(this);
+        TorpedoFunctions.DestroyAfterTime(this);
+        TorpedoFunctions.CounterMeasures(this);
     }
 
     void OnCollisionEnter(Collision collision)
     {
-        TorpedoSystemFunctions.RunCollisionEvent(this, collision);
+        TorpedoFunctions.RunCollisionEvent(this, collision);
     }
 }

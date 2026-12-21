@@ -3,7 +3,7 @@
 Gameplay
 <img width="1491" height="831" alt="Screenshot 2025-11-25 101813" src="https://github.com/user-attachments/assets/4eaaa4bd-c0e6-455c-a1f7-55c9da69f3f2" />
 
-<img width="1492" height="832" alt="Screenshot 2026-09-26 095403" src="https://github.com/user-attachments/assets/0cf8e50e-aeb2-4bb6-8dac-d0d76341a229" />
+![Screenshot 2025-06-24 142541](https://github.com/user-attachments/assets/482729b3-fdd5-4fcd-8f80-5b0a160e024b)
 
 Mission Editor
 ![Screenshot 2025-06-24 142933](https://github.com/user-attachments/assets/3fc87dc7-f60d-46ec-8716-fe9d89b9d4b0)
@@ -11,7 +11,7 @@ Mission Editor
 Open Galaxy is a X-Wing and Tie Fighter inspired space sim designed to be a platform for single player custom missions. 
 
 **Discord** 
-  - https://discord.gg/KawtvHPyHG
+  - https://discord.gg/VY9KknXvQ
 
 **Main Features**
 
@@ -63,13 +63,13 @@ Open Galaxy is a X-Wing and Tie Fighter inspired space sim designed to be a plat
   - Left Thumbstick Button  changes between first and third person viewpoint
   - Scan a target by selecting it and then flying close
     
-**Latest Development Release:** 11.6.80 (Bugfix Release)
+**Latest Development Release:** 11.6.76 (Season Release)
 
-  - https://github.com/MichaelEGA/Open-Galaxy/releases/download/v.11.6.80/Open.Galaxy.11.6.80.zip
+  - https://github.com/MichaelEGA/Open-Galaxy/releases/download/v.11.6.76/Open.Galaxy.11.6.76.zip
     
-**Latest Stable Release:** 11.6.80
+**Latest Milestone Release:** 11.6.76
 
-  - https://github.com/MichaelEGA/Open-Galaxy/releases/download/v.11.6.80/Open.Galaxy.11.6.80.zip
+  - https://github.com/MichaelEGA/Open-Galaxy/releases/download/v.11.6.76/Open.Galaxy.11.6.76.zip
 
 **Roadmap**
 
@@ -101,7 +101,7 @@ Assets have only been used when permission has been given or implied by the auth
 
 **AI Disclosure**  
 
-AI is used to generate voices of pilots in missions, AI is also occasionally consulted when solving programming problems, and has been used to generate textures. AI has not used to create 3d objects, text, music or missions.
+AI is used to generate voices of pilots in missions, AI is also occasionally consulted when solving programming problems. AI is not used to create images, 3d objects, text, music or missions.
 
 **Licence**  
 

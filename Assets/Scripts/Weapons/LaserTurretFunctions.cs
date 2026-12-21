@@ -20,22 +20,22 @@ public static class LaserTurretFunctions
             }
 
             //This sets key values on the turret script
-            if (turret.largeShip == null & turret.ship == null)
+            if (turret.largeShip == null & turret.smallShip == null)
             {
-                turret.largeShip = turret.shipGO.GetComponent<Ship>();
-                turret.ship = turret.shipGO.GetComponent<Ship>();
+                turret.largeShip = turret.shipGO.GetComponent<LargeShip>();
+                turret.smallShip = turret.shipGO.GetComponent<SmallShip>();
 
                 if (turret.largeShip != null)
                 {
                     turret.allegiance = turret.largeShip.allegiance;
-                    turret.largeTurretAccuracy = turret.largeShip.flightControlAI_Large.aiTargetingMode;
-                    turret.laserColor = turret.largeShip.laserTurret.laserColor;
+                    turret.largeTurretAccuracy = turret.largeShip.aiTargetingMode;
+                    turret.laserColor = turret.largeShip.laserColor;
                 }
-                else if (turret.ship != null)
+                else if (turret.smallShip != null)
                 {
-                    turret.allegiance = turret.ship.allegiance;
-                    turret.largeTurretAccuracy = turret.ship.flightControlAI_Small.aiTargetingMode;
-                    turret.laserColor = turret.ship.energyWeapon.laserColour;
+                    turret.allegiance = turret.smallShip.allegiance;
+                    turret.largeTurretAccuracy = turret.smallShip.aiTargetingMode;
+                    turret.laserColor = turret.smallShip.laserColor;
                 }
             }
 
@@ -517,7 +517,7 @@ public static class LaserTurretFunctions
         {
             if (turret.largeTargetGO == null)
             {
-                target = TargetingSystemFunctions.GetClosestEnemyLargeShip_Turret(turretPosition, turret.allegiance);
+                target = TargetingFunctions.GetClosestEnemyLargeShip_Turret(turretPosition, turret.allegiance);
                 turret.largeTargetGO = target;
             }
             else
@@ -529,7 +529,7 @@ public static class LaserTurretFunctions
         {
             if (turret.largeTargetGO == null)
             {
-                target = TargetingSystemFunctions.GetClosestEnemySmallShip_Turret(turretPosition, turret.allegiance);
+                target = TargetingFunctions.GetClosestEnemySmallShip_Turret(turretPosition, turret.allegiance);
                 turret.largeTargetGO = target;
             }
             else
@@ -541,43 +541,43 @@ public static class LaserTurretFunctions
         {
             if (turret.largeTargetGO == null)
             {
-                target = TargetingSystemFunctions.GetClosestEnemyLargeShip_Turret(turretPosition, turret.allegiance);
+                target = TargetingFunctions.GetClosestEnemyLargeShip_Turret(turretPosition, turret.allegiance);
                 turret.largeTargetGO = target;
 
                 if (target == null)
                 {
-                    target = TargetingSystemFunctions.GetClosestEnemySmallShip_Turret(turretPosition, turret.allegiance);
+                    target = TargetingFunctions.GetClosestEnemySmallShip_Turret(turretPosition, turret.allegiance);
                     turret.largeTargetGO = target;
                 }
             }
         }
         else if (turret.largeTargetingMode == "large_multipletargets_largeship")
         {
-            target = TargetingSystemFunctions.GetClosestEnemyLargeShip_Turret(turretPosition, turret.allegiance);
+            target = TargetingFunctions.GetClosestEnemyLargeShip_Turret(turretPosition, turret.allegiance);
         }
         else if (turret.largeTargetingMode == "large_multipletargets_smallship")
         {
-            target = TargetingSystemFunctions.GetClosestEnemySmallShip_Turret(turretPosition, turret.allegiance);
+            target = TargetingFunctions.GetClosestEnemySmallShip_Turret(turretPosition, turret.allegiance);
         }
         else if (turret.largeTargetingMode == "large_multipletargets_all")
         {
-            target = TargetingSystemFunctions.GetClosestEnemyLargeShip_Turret(turretPosition, turret.allegiance);
+            target = TargetingFunctions.GetClosestEnemyLargeShip_Turret(turretPosition, turret.allegiance);
 
             if (target == null)
             {
-                target = TargetingSystemFunctions.GetClosestEnemySmallShip_Turret(turretPosition, turret.allegiance);
+                target = TargetingFunctions.GetClosestEnemySmallShip_Turret(turretPosition, turret.allegiance);
             }
         }
         else if (turret.largeTargetingMode == "large_shiptarget")
         {
-            if (turret.ship != null)
+            if (turret.smallShip != null)
             {
-                target = turret.ship.targetingSystem.target;
+                target = turret.smallShip.target;
                 turret.largeTargetGO = target;
             }
             else if (turret.largeShip != null)
             {
-                target = turret.largeShip.flightControlSystem_Large.target;
+                target = turret.largeShip.target;
                 turret.largeTargetGO = target;
             }
         }
@@ -594,7 +594,7 @@ public static class LaserTurretFunctions
         {
             if (turret.smallTargetGO == null)
             {
-                target = TargetingSystemFunctions.GetClosestEnemyLargeShip_Turret(turretPosition, turret.allegiance);
+                target = TargetingFunctions.GetClosestEnemyLargeShip_Turret(turretPosition, turret.allegiance);
                 turret.smallTargetGO = target;
             }
             else
@@ -606,7 +606,7 @@ public static class LaserTurretFunctions
         {
             if (turret.smallTargetGO == null)
             {
-                target = TargetingSystemFunctions.GetClosestEnemySmallShip_Turret(turretPosition, turret.allegiance);
+                target = TargetingFunctions.GetClosestEnemySmallShip_Turret(turretPosition, turret.allegiance);
                 target = turret.smallTargetGO;
             }
             else
@@ -618,43 +618,43 @@ public static class LaserTurretFunctions
         {
             if (turret.smallTargetGO == null)
             {
-                target = TargetingSystemFunctions.GetClosestEnemyLargeShip_Turret(turretPosition, turret.allegiance);
+                target = TargetingFunctions.GetClosestEnemyLargeShip_Turret(turretPosition, turret.allegiance);
                 turret.smallTargetGO = target;
 
                 if (target == null)
                 {
-                    target = TargetingSystemFunctions.GetClosestEnemySmallShip_Turret(turretPosition, turret.allegiance);
+                    target = TargetingFunctions.GetClosestEnemySmallShip_Turret(turretPosition, turret.allegiance);
                     turret.smallTargetGO = target;
                 }
             }
         }
         else if (turret.smallTargetingMode == "small_multipletargets_largeship")
         {
-            target = TargetingSystemFunctions.GetClosestEnemyLargeShip_Turret(turretPosition, turret.allegiance);
+            target = TargetingFunctions.GetClosestEnemyLargeShip_Turret(turretPosition, turret.allegiance);
         }
         else if (turret.smallTargetingMode == "small_multipletargets_smallship")
         {
-            target = TargetingSystemFunctions.GetClosestEnemySmallShip_Turret(turretPosition, turret.allegiance);
+            target = TargetingFunctions.GetClosestEnemySmallShip_Turret(turretPosition, turret.allegiance);
         }
         else if (turret.smallTargetingMode == "small_multipletargets_all")
         {
-            target = TargetingSystemFunctions.GetClosestEnemyLargeShip_Turret(turretPosition, turret.allegiance);
+            target = TargetingFunctions.GetClosestEnemyLargeShip_Turret(turretPosition, turret.allegiance);
 
             if (target == null)
             {
-                target = TargetingSystemFunctions.GetClosestEnemySmallShip_Turret(turretPosition, turret.allegiance);
+                target = TargetingFunctions.GetClosestEnemySmallShip_Turret(turretPosition, turret.allegiance);
             }
         }
         else if (turret.smallTargetingMode == "small_shiptarget")
         {
-            if (turret.ship != null)
+            if (turret.smallShip != null)
             {
-                target = turret.ship.targetingSystem.target;
+                target = turret.smallShip.target;
                 turret.smallTargetGO = target;
             }
             else if (turret.largeShip != null)
             {
-                target = turret.largeShip.flightControlSystem_Large.target;
+                target = turret.largeShip.target;
                 turret.smallTargetGO = target;
             }
         }
@@ -916,8 +916,8 @@ public static class LaserTurretFunctions
     {
         GameObject parent = objectHit; //This assumes the object his is the parent unless another is found
 
-        FlightControlSystem_Small smallShip = objectHit.gameObject.GetComponentInParent<FlightControlSystem_Small>();
-        FlightControlSystem_Large largeShip = objectHit.gameObject.GetComponentInParent<FlightControlSystem_Large>();
+        SmallShip smallShip = objectHit.gameObject.GetComponentInParent<SmallShip>();
+        LargeShip largeShip = objectHit.gameObject.GetComponentInParent<LargeShip>();
 
         if (smallShip != null)
         {
@@ -940,31 +940,31 @@ public static class LaserTurretFunctions
         string shieldType = "default";
         bool isAI = true;
 
-        FlightControlSystem_Small flightControlSmall = objectHit.gameObject.GetComponentInParent<FlightControlSystem_Small>(); //This gets the smallship function if avaiblible
-        FlightControlSystem_Large flightControlLarge = objectHit.gameObject.GetComponentInParent<FlightControlSystem_Large>();
+        SmallShip smallShip = objectHit.gameObject.GetComponentInParent<SmallShip>(); //This gets the smallship function if avaiblible
+        LargeShip largeShip = objectHit.gameObject.GetComponentInParent<LargeShip>();
 
-        if (flightControlSmall != null)
+        if (smallShip != null)
         {
-            shieldType = flightControlSmall.ship.shieldType;
+            shieldType = smallShip.shieldType;
 
-            shieldFront = flightControlSmall.ship.energyManagementSystem.frontShieldLevel;
-            shieldBack = flightControlSmall.ship.energyManagementSystem.rearShieldLevel;
+            shieldFront = smallShip.frontShieldLevel;
+            shieldBack = smallShip.rearShieldLevel;
 
-            Vector3 relativePosition = flightControlSmall.gameObject.transform.position - hitPosition;
-            forward = -Vector3.Dot(flightControlSmall.gameObject.transform.position, relativePosition.normalized);
+            Vector3 relativePosition = smallShip.gameObject.transform.position - hitPosition;
+            forward = -Vector3.Dot(smallShip.gameObject.transform.position, relativePosition.normalized);
 
-            isAI = flightControlSmall.ship.isAI;
+            isAI = smallShip.isAI;
         }
 
-        if (flightControlLarge != null)
+        if (largeShip != null)
         {
-            shieldType = flightControlLarge.ship.shieldType;
+            shieldType = largeShip.shieldType;
 
-            shieldFront = flightControlLarge.frontShieldLevel;
-            shieldBack = flightControlLarge.rearShieldLevel;
+            shieldFront = largeShip.frontShieldLevel;
+            shieldBack = largeShip.rearShieldLevel;
 
-            Vector3 relativePosition = flightControlLarge.gameObject.transform.position - hitPosition;
-            forward = -Vector3.Dot(flightControlLarge.gameObject.transform.position, relativePosition.normalized);
+            Vector3 relativePosition = largeShip.gameObject.transform.position - hitPosition;
+            forward = -Vector3.Dot(largeShip.gameObject.transform.position, relativePosition.normalized);
         }
 
         return (shieldFront, shieldBack, forward, shieldType, isAI);
@@ -1014,8 +1014,8 @@ public static class LaserTurretFunctions
     //This calculates and applies damage to the 
     public static void ApplyDamage(LaserTurret laserTurret, GameObject objectHit, Vector3 hitPosition, GameObject childObject = null)
     {
-        FlightControlSystem_Small flightControl_Small = objectHit.gameObject.GetComponentInParent<FlightControlSystem_Small>();
-        FlightControlSystem_Large flightControl_Large = objectHit.gameObject.GetComponentInParent<FlightControlSystem_Large>();
+        SmallShip smallShip = objectHit.gameObject.GetComponentInParent<SmallShip>();
+        LargeShip largeShip = objectHit.gameObject.GetComponentInParent<LargeShip>();
         ShipSystem shipSystem = null;
 
         if (childObject != null)
@@ -1034,19 +1034,19 @@ public static class LaserTurretFunctions
             damage = laserTurret.smallTurretDamage;
         }
 
-        if (flightControl_Small != null)
+        if (smallShip != null)
         {
-            DamageSystemFunctions.TakeDamage_SmallShip(flightControl_Small.ship.damageSystem, damage, hitPosition, flightControl_Small.ship.weaponManagement.hasRapidFire);
+            DamageFunctions.TakeDamage_SmallShip(smallShip, damage, hitPosition, smallShip.hasRapidFire);
         }
 
-        if (flightControl_Large != null)
+        if (largeShip != null)
         {
-            DamageSystemFunctions.TakeDamage_LargeShip(flightControl_Large, damage, hitPosition);
+            DamageFunctions.TakeDamage_LargeShip(largeShip, damage, hitPosition);
         }
 
         if (shipSystem != null)
         {
-            DamageSystemFunctions.TakeShipSystemDamage(shipSystem, damage);
+            DamageFunctions.TakeShipSystemDamage(shipSystem, damage);
         }
     }
 

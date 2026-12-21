@@ -13,36 +13,6 @@ public static class ShipSystemFunctions
             //This activates the transforms
             Transform[] systemTransforms = GetSystemTransforms(ship);
 
-            FlightControlSystem_Large flightControlLarge = ship.GetComponent<FlightControlSystem_Large>();
-
-            float hullLevel = 100;
-            float systemLevel = 100;
-            float shieldLevel = 100;
-
-            if (flightControlLarge != null)
-            {
-                shieldLevel = (flightControlLarge.shieldLevel / 10);
-
-                if (shieldLevel > 500)
-                {
-                    shieldLevel = 500;
-                }
-
-                hullLevel = (flightControlLarge.hullLevel / 10);
-
-                if (hullLevel > 500)
-                {
-                    hullLevel = 500;
-                }
-
-                systemLevel = (flightControlLarge.systemsLevel / 10);
-
-                if (systemLevel > 500)
-                {
-                    systemLevel = 500;
-                }
-            }
-
             if (systemTransforms != null)
             {
                 foreach (Transform systemTransform in systemTransforms)
@@ -53,10 +23,8 @@ public static class ShipSystemFunctions
 
                         if (systemTransform.GetComponent<ShipSystem>() == null)
                         {
-                            ShipSystem shipSystem = systemTransform.AddComponent<ShipSystem>();
-                            shipSystem.systems = systemLevel;
-                            shipSystem.hull = hullLevel;
-                        } 
+                            systemTransform.AddComponent<ShipSystem>();
+                        }
                     }
                     else
                     {
@@ -66,9 +34,7 @@ public static class ShipSystemFunctions
 
                             if (systemTransform.GetComponent<ShipSystem>() == null)
                             {
-                                ShipSystem shipSystem = systemTransform.AddComponent<ShipSystem>();
-                                shipSystem.systems = systemLevel;
-                                shipSystem.hull = hullLevel;
+                                systemTransform.AddComponent<ShipSystem>();
                             }
                         }
                     }
@@ -77,7 +43,7 @@ public static class ShipSystemFunctions
                 AddTransformsToPool(systemTransforms);
             }
 
-            HudFunctions.AddToMissionLog(ship.name.ToUpper() + ": critical systems marked for targeting");
+            HudFunctions.AddToShipLog(ship.name.ToUpper() + ": critical systems marked for targeting");
         }
     }
 

@@ -4,8 +4,8 @@ using UnityEngine;
 
 public class LaserTurret : MonoBehaviour
 {
-    public Ship ship;
-    public Ship largeShip;
+    public SmallShip smallShip;
+    public LargeShip largeShip;
     public Mesh smallLaserMesh;
     public Mesh largeLaserMesh;
     public Transform[] turretPositions;

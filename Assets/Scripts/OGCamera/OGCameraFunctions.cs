@@ -162,23 +162,6 @@ public class OGCameraFunctions : MonoBehaviour
 
         ogCamera.cockpitCamera = cockpitCameraGO;
 
-        GameObject hudCameraGO = GameObject.Find("Hud Camera");
-        Camera hudCamera = null;
-
-        if (hudCameraGO == null)
-        {
-            hudCameraGO = new GameObject();
-            hudCameraGO.name = "Hud Camera";
-            hudCamera = hudCameraGO.AddComponent<Camera>();
-            hudCamera.cullingMask = LayerMask.GetMask("targetingDisplay");
-            hudCamera.nearClipPlane = 0.01f;
-            var cockpitCameraData = hudCamera.GetUniversalAdditionalCameraData();
-            cockpitCameraData.renderType = CameraRenderType.Overlay;
-            cockpitCameraData.renderPostProcessing = true;
-        }
-
-        ogCamera.hudCamera = hudCameraGO;
-
         ogCamera.cockpitAnchor = GameObject.Find("cockpitanchor");
 
         if (ogCamera.cockpitAnchor == null)
@@ -197,7 +180,6 @@ public class OGCameraFunctions : MonoBehaviour
             starfieldCameraData.cameraStack.Add(planetCamera);
             starfieldCameraData.cameraStack.Add(mainCamera);
             starfieldCameraData.cameraStack.Add(cockpitCamera);
-            starfieldCameraData.cameraStack.Add(hudCamera);
         }
     }
 
@@ -306,7 +288,6 @@ public class OGCameraFunctions : MonoBehaviour
             GameObject.Destroy(ogCamera.mainCamera);
             GameObject.Destroy(ogCamera.cockpitCamera);
             GameObject.Destroy(ogCamera.starfieldCamera);
-            GameObject.Destroy(ogCamera.hudCamera);
             GameObject.Destroy(ogCamera.planetCamera);
             GameObject.Destroy(ogCamera.cockpitAnchor);
             GameObject.Destroy(ogCamera.gameObject);
@@ -428,12 +409,11 @@ public class OGCameraFunctions : MonoBehaviour
 
                 if (ogCamera.cockpitGO == null)
                 {
-                    Ship ship = ogCamera.targetShip.GetComponent<Ship>();
+                    SmallShip smallShip = ogCamera.targetShip.GetComponent<SmallShip>();
 
-                    if (ship != null)
+                    if (smallShip != null)
                     {
-                        string cockpitName = ship.cockpitPrefab
-                        ;
+                        string cockpitName = smallShip.cockpitName;
                         ogCamera.cockpitGO = SceneFunctions.ActivateCockpit(cockpitName);
                         SetTargetShipToPlayerLayer(ogCamera); //This sets the ships layer to player to prevent the ship being seen in cockpit view
                     }
@@ -441,25 +421,23 @@ public class OGCameraFunctions : MonoBehaviour
 
                 if (ogCamera.cockpitGO != null & ogCamera.cockpitCamera != null)
                 {
-                    Ship ship = ogCamera.targetShip.GetComponent<Ship>();
+                    SmallShip smallShip = ogCamera.targetShip.GetComponent<SmallShip>();
 
-                    if (ship != null)
+                    if (smallShip != null)
                     {
-                        ogCamera.cockpitAnchor.transform.position = ogCamera.targetShipCameraGO.transform.position; //THIS IS A TEST LINE
-
                         float gForceMagnitude;
 
                         //This smooth changes the thrust speed to prevent the camera lurching backwards and forwards between two values
-                        if (ogCamera.smoothThrust < ship.flightControlSystem_Small.thrustSpeed)
+                        if (ogCamera.smoothThrust < smallShip.thrustSpeed)
                         {
                             ogCamera.smoothThrust += 0.1f;
                         }
-                        else if (ogCamera.smoothThrust > ship.flightControlSystem_Small.thrustSpeed)
+                        else if (ogCamera.smoothThrust > smallShip.thrustSpeed)
                         {
                             ogCamera.smoothThrust += 0.1f;
                         }
 
-                        if (ogCamera.smoothThrust <= ship.speedRating)
+                        if (ogCamera.smoothThrust <= smallShip.speedRating)
                         {
                             gForceMagnitude = 5f / 125f * ogCamera.smoothThrust;
                         }
@@ -494,23 +472,23 @@ public class OGCameraFunctions : MonoBehaviour
 
                         float variation = 0.015f; //This makes minor adjustments to the variation according to speed
 
-                        if (ship.flightControlSystem_Small.thrustSpeed < 10)
+                        if (smallShip.thrustSpeed < 10)
                         {
                             variation = 0.005f;
                         }
-                        else if (ship.flightControlSystem_Small.thrustSpeed < 20)
+                        else if (smallShip.thrustSpeed < 20)
                         {
                             variation = 0.01f;
                         }
 
                         //This calculates the final movement
-                        float xLocation = 0 + (0.0001f * ship.flightControlSystem_Small.turnInput * 100 * gForceMagnitude) + (variation * (Mathf.PerlinNoise(ogCamera.randomisationX, ogCamera.movementTime) - 0.5f));
-                        float yLocation = 0 + (0.0001f * ship.flightControlSystem_Small.pitchInput * 100 * gForceMagnitude) + (variation * (Mathf.PerlinNoise(ogCamera.randomisationY, ogCamera.movementTime) - 0.5f));
-                        float zLocation = 0 - 0.0005f * ship.flightControlSystem_Small.thrustSpeed;
+                        float xLocation = 0 + (0.0001f * smallShip.turnInput * 100 * gForceMagnitude) + (variation * (Mathf.PerlinNoise(ogCamera.randomisationX, ogCamera.movementTime) - 0.5f));
+                        float yLocation = 0 + (0.0001f * smallShip.pitchInput * 100 * gForceMagnitude) + (variation * (Mathf.PerlinNoise(ogCamera.randomisationY, ogCamera.movementTime) - 0.5f));
+                        float zLocation = 0 - 0.0005f * smallShip.thrustSpeed;
 
-                        float xRotation = 3f * ship.flightControlSystem_Small.pitchInput;
-                        float yRotation = 3f * ship.flightControlSystem_Small.turnInput;
-                        float zRotation = 3f * ship.flightControlSystem_Small.rollInput;
+                        float xRotation = 3f * smallShip.pitchInput;
+                        float yRotation = 3f * smallShip.turnInput;
+                        float zRotation = 3f * smallShip.rollInput;
 
                         //This dampens the movement prevent eratic jumps due to changes in input
                         float currentVelocity = 0;
@@ -528,7 +506,7 @@ public class OGCameraFunctions : MonoBehaviour
                         float step = 2f * Time.deltaTime;
                         float step2 = 10f * Time.deltaTime;
 
-                        if (ship.flightControlSystem_Small.focusCamera == false)
+                        if (smallShip.focusCamera == false)
                         {
                             ogCamera.cockpitPosition = Vector3.MoveTowards(ogCamera.cockpitPosition, dynamicLocation, step);
                             ogCamera.cockpitCamera.transform.localPosition = ogCamera.cockpitPosition;
@@ -538,25 +516,9 @@ public class OGCameraFunctions : MonoBehaviour
                         }
                         else
                         {
-                            if (ogCamera.focus_screen == null)
-                            {
-                                Transform focus_screen = GameObjectUtils.FindChildTransformCalled(ogCamera.cockpitGO.transform, "focus_screen");
-                                
-                                if (focus_screen != null)
-                                {
-                                    ogCamera.focus_screen = focus_screen.gameObject;
-                                }
-                            }
-
                             Vector3 focusPosition = new Vector3(0, 0, 0.25f);
                             Quaternion focusRotation = Quaternion.Euler(0, 0, 0);
 
-                            if (ogCamera.focus_screen != null)
-                            {
-                                focusPosition = ogCamera.focus_screen.transform.localPosition;
-                                focusRotation = Quaternion.Euler(0, 0, 0);
-                            }
-                            
                             step = 10f * Time.deltaTime;
 
                             ogCamera.cockpitPosition = Vector3.MoveTowards(ogCamera.cockpitPosition, focusPosition, step);
@@ -570,7 +532,7 @@ public class OGCameraFunctions : MonoBehaviour
 
                         if (ogCamera.cockpitAnchor != null)
                         {
-                            ogCamera.cockpitAnchor.transform.rotation = ship.transform.rotation;
+                            ogCamera.cockpitAnchor.transform.rotation = smallShip.transform.rotation;
                         }
                     }
                 }
@@ -592,9 +554,9 @@ public class OGCameraFunctions : MonoBehaviour
 
         if (ogCamera.targetShip != null)
         {
-            Ship ship = ogCamera.targetShip.GetComponent<Ship>();
+            SmallShip smallShip = ogCamera.targetShip.GetComponent<SmallShip>();
 
-            if (ship != null)
+            if (smallShip != null)
             {
                 Transform target = ogCamera.targetShip.transform; // The target to follow (the ship itself);
                 GameObject followCamera = ogCamera.transform.gameObject;
@@ -603,33 +565,33 @@ public class OGCameraFunctions : MonoBehaviour
                 float rotationSpeed = 6;
 
                 //This sets the cameras primary position
-                Vector3 primaryPositionOffset = new Vector3(0, ship.shipLength / 2f, ship.shipLength * -1);
+                Vector3 primaryPositionOffset = new Vector3(0, smallShip.shipLength / 2f, smallShip.shipLength * -1);
 
                 Vector3 primaryPosition = target.TransformPoint(primaryPositionOffset);
 
-                if (ship.flightControlSystem_Small.followCameraPosition != null)
+                if (smallShip.followCameraPosition != null)
                 {
-                    primaryPosition = ship.flightControlSystem_Small.followCameraPosition.transform.position;
+                    primaryPosition = smallShip.followCameraPosition.transform.position;
                 }
 
-                primaryPosition = ship.scene.transform.InverseTransformPoint(primaryPosition);
+                primaryPosition = smallShip.scene.transform.InverseTransformPoint(primaryPosition);
 
                 //This sets the cameras secondary position
-                Vector3 secondaryPositionOffset = new Vector3(0, ship.shipLength / 4f, 0);
+                Vector3 secondaryPositionOffset = new Vector3(0, smallShip.shipLength / 4f, 0);
 
                 Vector3 secondaryPosition = target.TransformPoint(secondaryPositionOffset);
 
-                if (ship.flightControlSystem_Small.focusCameraPosition != null)
+                if (smallShip.focusCameraPosition != null)
                 {
-                    secondaryPosition = ship.flightControlSystem_Small.focusCameraPosition.transform.position;
+                    secondaryPosition = smallShip.focusCameraPosition.transform.position;
                 }
 
                 //This caluclates the dynamic position of the camera
-                if (ship.flightControlSystem_Small.inHyperspace == false & ship.flightControlSystem_Small.docking == false)
+                if (smallShip.inHyperspace == false & smallShip.docking == false)
                 {
-                    if (ship.flightControlSystem_Small.focusCamera == false)
+                    if (smallShip.focusCamera == false)
                     {
-                        followCamera.transform.SetParent(ship.scene.transform);
+                        followCamera.transform.SetParent(smallShip.scene.transform);
                         followCamera.transform.localPosition = Vector3.Lerp(followCamera.transform.localPosition, primaryPosition, followSpeed * Time.deltaTime);
 
                         //This should prevent the camera passing its designated position
@@ -641,7 +603,7 @@ public class OGCameraFunctions : MonoBehaviour
                     else
                     {
                         rotationSpeed = 12;
-                        followCamera.transform.SetParent(ship.transform);
+                        followCamera.transform.SetParent(smallShip.transform);
                         followCamera.transform.position = secondaryPosition;
                     }
 
@@ -651,7 +613,7 @@ public class OGCameraFunctions : MonoBehaviour
                 }
                 else
                 {
-                    followCamera.transform.SetParent(ship.transform);
+                    followCamera.transform.SetParent(smallShip.transform);
                 }
 
                 ShakeAndHitThirdPerson(ogCamera);
@@ -668,7 +630,7 @@ public class OGCameraFunctions : MonoBehaviour
     {
         if (ogCamera.targetShip != null & ogCamera.cockpitGO != null)
         {
-            FlightControlSystem_Small smallShip = ogCamera.targetShip.GetComponent<FlightControlSystem_Small>();
+            SmallShip smallShip = ogCamera.targetShip.GetComponent<SmallShip>();
 
             float shakeStrength = 0;
             float shakeRate = 10;
@@ -703,7 +665,7 @@ public class OGCameraFunctions : MonoBehaviour
     {
         if (ogCamera.targetShip != null)
         {
-            FlightControlSystem_Small smallShip = ogCamera.targetShip.GetComponent<FlightControlSystem_Small>();
+            SmallShip smallShip = ogCamera.targetShip.GetComponent<SmallShip>();
 
             float shakeStrength = 0;
             float shakeRate = 10;
@@ -1007,11 +969,11 @@ public class OGCameraFunctions : MonoBehaviour
 
                 if (ogCamera.cockpitGO == null)
                 {
-                    Ship ship = ogCamera.targetShip.GetComponent<Ship>();
+                    SmallShip smallShip = ogCamera.targetShip.GetComponent<SmallShip>();
 
-                    if (ship != null)
+                    if (smallShip != null)
                     {
-                        string cockpitName = ship.cockpitPrefab;
+                        string cockpitName = smallShip.cockpitName;
                         ogCamera.cockpitGO = SceneFunctions.ActivateCockpit(cockpitName);
                         SetTargetShipToPlayerLayer(ogCamera); //This sets the ships layer to player to prevent the ship being seen in cockpit view
                     }
@@ -1019,23 +981,23 @@ public class OGCameraFunctions : MonoBehaviour
 
                 if (ogCamera.cockpitGO != null & ogCamera.cockpitCamera != null)
                 {
-                    Ship ship = ogCamera.targetShip.GetComponent<Ship>();
+                    SmallShip smallShip = ogCamera.targetShip.GetComponent<SmallShip>();
 
-                    if (ship != null)
+                    if (smallShip != null)
                     {
                         float gForceMagnitude;
 
                         //This smooth changes the thrust speed to prevent the camera lurching backwards and forwards between two values
-                        if (ogCamera.smoothThrust < ship.flightControlSystem_Small.thrustSpeed)
+                        if (ogCamera.smoothThrust < smallShip.thrustSpeed)
                         {
                             ogCamera.smoothThrust += 0.1f;
                         }
-                        else if (ogCamera.smoothThrust > ship.flightControlSystem_Small.thrustSpeed)
+                        else if (ogCamera.smoothThrust > smallShip.thrustSpeed)
                         {
                             ogCamera.smoothThrust += 0.1f;
                         }
 
-                        if (ogCamera.smoothThrust <= ship.speedRating)
+                        if (ogCamera.smoothThrust <= smallShip.speedRating)
                         {
                             gForceMagnitude = 5f / 125f * ogCamera.smoothThrust;
                         }
@@ -1070,23 +1032,23 @@ public class OGCameraFunctions : MonoBehaviour
 
                         float variation = 0.015f; //This makes minor adjustments to the variation according to speed
 
-                        if (ship.flightControlSystem_Small.thrustSpeed < 10)
+                        if (smallShip.thrustSpeed < 10)
                         {
                             variation = 0.005f;
                         }
-                        else if (ship.flightControlSystem_Small.thrustSpeed < 20)
+                        else if (smallShip.thrustSpeed < 20)
                         {
                             variation = 0.01f;
                         }
 
                         //This calculates the final movement
-                        float xLocation = 0 + (0.0001f * ship.flightControlSystem_Small.turnInput * 100 * gForceMagnitude) + (variation * (Mathf.PerlinNoise(ogCamera.randomisationX, ogCamera.movementTime) - 0.5f));
-                        float yLocation = 0 + (0.0001f * ship.flightControlSystem_Small.pitchInput * 100 * gForceMagnitude) + (variation * (Mathf.PerlinNoise(ogCamera.randomisationY, ogCamera.movementTime) - 0.5f));
-                        float zLocation = 0 - 0.0005f * ship.flightControlSystem_Small.thrustSpeed;
+                        float xLocation = 0 + (0.0001f * smallShip.turnInput * 100 * gForceMagnitude) + (variation * (Mathf.PerlinNoise(ogCamera.randomisationX, ogCamera.movementTime) - 0.5f));
+                        float yLocation = 0 + (0.0001f * smallShip.pitchInput * 100 * gForceMagnitude) + (variation * (Mathf.PerlinNoise(ogCamera.randomisationY, ogCamera.movementTime) - 0.5f));
+                        float zLocation = 0 - 0.0005f * smallShip.thrustSpeed;
 
-                        float xRotation = 3f * ship.flightControlSystem_Small.pitchInput;
-                        float yRotation = 3f * ship.flightControlSystem_Small.turnInput;
-                        float zRotation = 3f * ship.flightControlSystem_Small.rollInput;
+                        float xRotation = 3f * smallShip.pitchInput;
+                        float yRotation = 3f * smallShip.turnInput;
+                        float zRotation = 3f * smallShip.rollInput;
 
                         //This dampens the input prevent eratic movement due to dramatic changes in input
                         float currentVelocity = 0;
@@ -1104,7 +1066,7 @@ public class OGCameraFunctions : MonoBehaviour
                         float step = 2f * Time.deltaTime;
                         float step2 = 10f * Time.deltaTime;
 
-                        if (ship.flightControlSystem_Small.focusCamera == false)
+                        if (smallShip.focusCamera == false)
                         {
                             ogCamera.cockpitPosition = Vector3.MoveTowards(ogCamera.cockpitPosition, dynamicLocation, step);
                             ogCamera.cockpitCamera.transform.localPosition = ogCamera.cockpitPosition;
@@ -1130,7 +1092,7 @@ public class OGCameraFunctions : MonoBehaviour
 
                         if (ogCamera.cockpitAnchor != null)
                         {
-                            ogCamera.cockpitAnchor.transform.rotation = ship.transform.rotation;
+                            ogCamera.cockpitAnchor.transform.rotation = smallShip.transform.rotation;
                         }
                     }
                 }
@@ -1256,7 +1218,7 @@ public class OGCameraFunctions : MonoBehaviour
                 {
                     if (tempShip != null)
                     {
-                        Ship smallShip = tempShip.GetComponent<Ship>();
+                        SmallShip smallShip = tempShip.GetComponent<SmallShip>();
 
                         if (smallShip != null)
                         {
@@ -1291,13 +1253,15 @@ public class OGCameraFunctions : MonoBehaviour
 
             ogCamera.targetShip.layer = LayerMask.NameToLayer("collision_player");
 
-            GameObjectUtils.SetLayerAllChildren(ogCamera.targetShip.transform, LayerMask.NameToLayer("collision_player"), "nolayerchange");
+            GameObjectUtils.SetLayerAllChildren(ogCamera.targetShip.transform, LayerMask.NameToLayer("collision_player"));
 
-            Ship ship = ogCamera.targetShip.GetComponent<Ship>();
+            SmallShip smallShip = ogCamera.targetShip.GetComponent<SmallShip>();
 
-            if (ship != null)
+            if (smallShip != null)
             {
-                EnergyWeaponFunctions.ChangeCollisionLayerToPlayer(ship);
+                LaserFunctions.ChangeCollisionLayerToPlayer(smallShip);
+                IonFunctions.ChangeCollisionLayerToPlayer(smallShip);
+                PlasmaFunctions.ChangeCollisionLayerToPlayer(smallShip);
             }
         }
     }
@@ -1309,13 +1273,15 @@ public class OGCameraFunctions : MonoBehaviour
         {
             ogCamera.targetShip.layer = ogCamera.savedLayerMask;
 
-            GameObjectUtils.SetLayerAllChildren(ogCamera.targetShip.transform, ogCamera.savedLayerMask, "nolayerchange");
+            GameObjectUtils.SetLayerAllChildren(ogCamera.targetShip.transform, ogCamera.savedLayerMask);
 
-            Ship ship = ogCamera.targetShip.GetComponent<Ship>();
+            SmallShip smallShip = ogCamera.targetShip.GetComponent<SmallShip>();
 
-            if (ship != null)
+            if (smallShip != null)
             {
-                EnergyWeaponFunctions.ResetCollisionLayers(ship);
+                LaserFunctions.ResetCollisionLayers(smallShip);
+                IonFunctions.ResetCollisionLayers(smallShip);
+                PlasmaFunctions.ResetCollisionLayers(smallShip);
             }
         }
     }

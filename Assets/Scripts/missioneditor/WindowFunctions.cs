@@ -80,7 +80,6 @@ public static class WindowFunctions
         buttonList.Add("custom_node");
         buttonList.Add("deactivateship");
         buttonList.Add("displaychoice");
-        buttonList.Add("displayhangarlaunch");
         buttonList.Add("displayhint");
         buttonList.Add("displaytitle");
         buttonList.Add("displaymessage");
@@ -132,8 +131,6 @@ public static class WindowFunctions
         buttonList.Add("preload_setlighting");
         buttonList.Add("preload_setsceneradius");
         buttonList.Add("preload_setskybox");
-        buttonList.Add("preload_loadterrain");
-        buttonList.Add("preload_loadtiles");
         buttonList.Add("savestring");
         buttonList.Add("setcamera");
         buttonList.Add("setcargo");
@@ -900,7 +897,7 @@ public static class WindowFunctions
         DrawVerticalScrollBar(baseGO.transform, scrollRect, 5);
     }
 
-    //This draws a field with scollable text
+    //This draws a field with scollable test
     public static void DrawScrollableText(Window window, float xPos, float yPos, float height, float width, int fontSize, string text, float textBoxHeight, string textBoxName = "textbox")
     {
         //This draws the scrollview

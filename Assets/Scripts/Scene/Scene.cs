@@ -48,8 +48,8 @@ public class Scene : MonoBehaviour
 
     [Header("Script Pools")]
     public bool allocatingTargets;
-    [HideInInspector] public List<Ship> smallShips;
-    [HideInInspector] public List<Ship> largeShips;
+    [HideInInspector] public List<SmallShip> smallShips;
+    [HideInInspector] public List<LargeShip> largeShips;
     [HideInInspector] public List<LaserTurret> turrets;
 
     [Header("Collision Avoidance")]
@@ -78,7 +78,6 @@ public class Scene : MonoBehaviour
     [HideInInspector] public bool runAvoidCollision = true;
 
     [Header("Menus")]
-    [HideInInspector] public GameObject hangarLaunch;
     [HideInInspector] public GameObject missionBriefing;
     [HideInInspector] public GameObject exitMenu;
     [HideInInspector] public GameObject loadingScreen;
@@ -97,7 +96,7 @@ public class Scene : MonoBehaviour
 
         if (allocatingTargets == false)
         {
-            Task a = new Task(TargetingSystemFunctions.AllocateTargets_ShipsAI(this));
+            Task a = new Task(TargetingFunctions.AllocateTargets_ShipsAI(this));
         }
 
         Shader.SetGlobalFloat("_unscaledTime", Time.unscaledTime);

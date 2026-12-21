@@ -1355,7 +1355,7 @@ public static class MainMenuFunctions
 
                 if (hudCanvasGroup != null)
                 {
-                    HudFunctions_Old.SetHudTransparency(1);
+                    HudFunctions.SetHudTransparency(1);
                 }
             }
         }

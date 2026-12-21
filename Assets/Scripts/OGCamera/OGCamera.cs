@@ -10,13 +10,9 @@ public class OGCamera : MonoBehaviour
     public GameObject cockpitCamera;
     public GameObject starfieldCamera;
     public GameObject planetCamera;
-    public GameObject hudCamera;
     public GameObject moveGO;
     public GameObject rotateGO;
     public GameObject cockpitAnchor;
-
-    //Camera positions
-    public GameObject focus_screen;
 
     //Key vaules
     public string targetName; //Target ship

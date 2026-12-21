@@ -11,7 +11,6 @@ public class OGSettings : MonoBehaviour
     public bool invertY = true;
     public bool invertX = true;
     public bool autoaim = false;
-    public bool vibrationfeedback = true;
     public string gameWindowMode = "fullscreen";
     public string editorWindowMode = "fullscreen";
     public string damage = "default";

@@ -1,11 +1,11 @@
-using SFB;
 using System.Collections;
 using System.Collections.Generic;
-using System.IO;
 using UnityEngine;
-using UnityEngine.InputSystem;
 using UnityEngine.UI;
-
+using UnityEngine.InputSystem;
+using UnityEngine.EventSystems;
+using System.IO;
+using SFB;
 
 public static class MissionEditorFunctions
 {
@@ -14,7 +14,6 @@ public static class MissionEditorFunctions
 
     public static void Draw_MissionEditor(MissionEditor missionEditor)
     {
-        Draw_NodeBar(missionEditor);
         Draw_MenuBar(missionEditor);
         Draw_InfoBar(missionEditor);
         Draw_ScaleIndicator(missionEditor);
@@ -154,70 +153,6 @@ public static class MissionEditorFunctions
         {
             image.color = color;
         }
-    }
-
-    public static void Draw_NodeBar(MissionEditor missionEditor)
-    {
-        //This draws the input label
-        GameObject baseGO = new GameObject();
-        GameObject viewportGO = new GameObject();
-        GameObject contentGO = new GameObject();
-
-        baseGO.transform.SetParent(missionEditor.transform);
-        viewportGO.transform.SetParent(baseGO.transform);
-        contentGO.transform.SetParent(viewportGO.transform);
-
-        RectTransform baseRectTransform = baseGO.AddComponent<RectTransform>();
-        RectTransform viewportRectTransform = viewportGO.AddComponent<RectTransform>();
-        RectTransform contentRectTransform = contentGO.AddComponent<RectTransform>();
-
-        baseRectTransform.name = "Node Bar";
-        viewportRectTransform.name = "Viewport";
-        contentRectTransform.name = "ContentRect";
-
-        baseRectTransform.anchorMin = new Vector2(0, 0);
-        baseRectTransform.anchorMax = new Vector2(0, 1);
-        baseRectTransform.pivot = new Vector2(0, 0.5f);
-        baseRectTransform.anchoredPosition = new Vector2(0, 0);
-        baseRectTransform.sizeDelta = new Vector2(74.63721f, 0);
-        baseRectTransform.localScale = new Vector3(1, 1, 1);
-
-        viewportRectTransform.anchorMax = new Vector2(0, 1);
-        viewportRectTransform.anchorMin = new Vector2(0, 0);
-        viewportRectTransform.pivot = new Vector2(0, 0.5f);
-        viewportRectTransform.anchoredPosition = new Vector2(0, 0);
-        viewportRectTransform.sizeDelta = new Vector2(74.63721f, 0);
-        viewportRectTransform.localScale = new Vector3(1, 1, 1);
-
-        contentRectTransform.anchorMax = new Vector2(0, 1);
-        contentRectTransform.anchorMin = new Vector2(0, 1);
-        contentRectTransform.pivot = new Vector2(0, 1);
-        contentRectTransform.anchoredPosition = new Vector2(0, 0);
-        contentRectTransform.sizeDelta = new Vector2(74.63721f, 0);
-        contentRectTransform.localScale = new Vector3(1, 1, 1);
-
-        missionEditor.nodeBarRectTransform = contentRectTransform;
-
-        Image maskImage = viewportGO.AddComponent<Image>();
-        maskImage.type = Image.Type.Sliced;
-        maskImage.pixelsPerUnitMultiplier = 30;
-
-        Color color = Color.black;
-
-        if (ColorUtility.TryParseHtmlString("#5B5A5A", out color))
-        {
-            maskImage.color = color;
-        }
-
-        Mask mask = viewportGO.AddComponent<Mask>();
-
-        ScrollRect scrollRect = baseGO.AddComponent<ScrollRect>();
-        scrollRect.content = contentRectTransform;
-        scrollRect.viewport = viewportRectTransform;
-        scrollRect.horizontal = false;
-        scrollRect.inertia = false;
-        scrollRect.elasticity = 0;
-        scrollRect.scrollSensitivity = 10;
     }
 
     public static void Draw_MainMenu(MissionEditor missionEditor)
@@ -1555,8 +1490,6 @@ public static class MissionEditorFunctions
         node.nodeType = nodeType;
         missionEditor.nodes.Add(node);
 
-        NodeFunctions.IntialiseNode(node);
-
         if (setPosition == true)
         {
             NodeFunctions.SetNodePosition(node, nodePosX, nodePosY);
@@ -1606,11 +1539,11 @@ public static class MissionEditorFunctions
         float number = mission.missionEventData.Length * 2;
         float count = 0;
 
-        yield return null;
-
         foreach (MissionEvent missionEvent in mission.missionEventData)
         {
             Node node = AddNode(missionEvent.eventType, true, missionEvent.nodePosX, missionEvent.nodePosY);
+
+            yield return null;
 
             InputData(node.eventID, missionEvent.eventID);
             InputData(node.eventType, missionEvent.eventType);
@@ -1675,9 +1608,7 @@ public static class MissionEditorFunctions
                                 firstNode.maleNodeLinks[0].connectedNode = nextEvent1.femaleNodeLink;
                             }
                         }
-
                     }
-
 
                     if (missionEvent.nextEvent2 != "none" & firstNode.maleNodeLinks.Count > 1)
                     {
@@ -1723,6 +1654,8 @@ public static class MissionEditorFunctions
             float percentage = (count / number) * 100;
             DisplayMessage("Loading " + percentage.ToString("00") + "% Complete");
             count++;
+
+            yield return null;
         }
 
         //This modifies the caret position to ensure that they display on top of the nodes and not behind them
@@ -1736,11 +1669,12 @@ public static class MissionEditorFunctions
     {
         float number = mission.missionEventData.Length * 2;
         float count = 0;
-        float pauseCount = 0;
 
         foreach (MissionEvent missionEvent in mission.missionEventData)
         {
             Node node = AddNode(missionEvent.eventType, true, missionEvent.nodePosX, missionEvent.nodePosY);
+
+            yield return null;
 
             InputData(node.eventID, missionEvent.eventID);
             InputData(node.eventType, missionEvent.eventType);
@@ -1820,14 +1754,6 @@ public static class MissionEditorFunctions
                 }
             }
 
-            pauseCount++;
-
-            if (pauseCount == 100)
-            {
-                pauseCount = 0;
-                yield return null;
-            }
-
             //This caluclates the merging completion rate
             float percentage = (count / number) * 100;
             DisplayMessage("Merging " + percentage.ToString("00") + "% Complete");
@@ -1898,17 +1824,11 @@ public static class MissionEditorFunctions
                 }
             }
 
-            pauseCount++;
-
-            if (pauseCount == 100)
-            {
-                pauseCount = 0;
-                yield return null;
-            }
-
             float percentage = (count / number) * 100;
             DisplayMessage("Merging " + percentage.ToString("00") + "% Complete");
             count++;
+
+            yield return null;
         }
 
         //This modifies the caret position to ensure that they display on top of the nodes and not behind them
@@ -1928,7 +1848,6 @@ public static class MissionEditorFunctions
 
         float number = clipBoardMissionData.missionEventData.Length * 2;
         float count = 0;
-        float pauseCount = 0;
 
         List<Node> pasteNodeList = new List<Node>();
 
@@ -1976,6 +1895,8 @@ public static class MissionEditorFunctions
 
             Node node = AddNode(missionEvent.eventType, true, position.x, position.y);
 
+            yield return null;
+
             InputData(node.eventID, missionEvent.eventID);
             InputData(node.eventType, missionEvent.eventType);
             InputData(node.conditionTime, missionEvent.conditionTime.ToString());
@@ -2014,14 +1935,6 @@ public static class MissionEditorFunctions
             node.nodePosY = position.y;
 
             pasteNodeList.Add(node);
-
-            pauseCount++;
-
-            if (pauseCount == 100)
-            {
-                pauseCount = 0;
-                yield return null;
-            }
 
             float percentage = (count / number) * 100;
             DisplayMessage("Pasting " + percentage.ToString("00") + "% Complete");
@@ -2091,17 +2004,11 @@ public static class MissionEditorFunctions
                 }
             }
 
-            pauseCount++;
-
-            if (pauseCount == 100)
-            {
-                pauseCount = 0;
-                yield return null;
-            }
-
             float percentage = (count / number) * 100;
             DisplayMessage("Pasting " + percentage.ToString("00") + "% Complete");
             count++;
+
+            yield return null;
         }
 
         //This gives the pasted nodes a new ID
@@ -2167,6 +2074,7 @@ public static class MissionEditorFunctions
     public static void ScaleGrid(MissionEditor missionEditor)
     {
         bool scalingActive = true;
+        bool scaling = false;
 
         //Checks whether mouse is in position to scale
         foreach (Window window in missionEditor.windows)
@@ -2382,244 +2290,6 @@ public static class MissionEditorFunctions
         System.Diagnostics.Process.Start("explorer.exe", "/select," + address);
 
         CloseAllMenus();
-    }
-
-    #endregion
-
-    #region node bar functions
-
-    //This keeps the node bar at the left updated with all the nodes
-    public static void UpdateNodeBar(MissionEditor missionEditor)
-    {
-        if (missionEditor.nodes != null)
-        {
-            float nodeNumber = 0;
-
-            foreach (Node node in missionEditor.nodes)
-            {
-                if (node != null)
-                {
-                    nodeNumber += 1;
-                }
-            }
-
-            if (missionEditor.nodeCount != nodeNumber)
-            {
-                ClearNodeBar(missionEditor);
-
-                float buttonDrop = -14; //Empty space above buttons 
-                float nodeCount = 0;
-
-                buttonDrop -= 9; //Space -> Add Title
-
-                LoadButton(missionEditor, "add event node", buttonDrop);
-
-                buttonDrop -= 9;
-
-                LoadButton(missionEditor, "add ship node", buttonDrop);
-
-                buttonDrop -= 9;
-
-                LoadButton(missionEditor, "add music node", buttonDrop);
-
-                buttonDrop -= 9;
-                buttonDrop -= 9; //Space -> Add Title
-
-                foreach (Node node in missionEditor.nodes)
-                {
-                    if (node != null)
-                    {
-                        LoadNodeBarButton(missionEditor, node, buttonDrop);
-
-                        buttonDrop -= 9;
-                        nodeCount += 1;
-                    }
-                }
-
-                buttonDrop -= 14; //Empty space under buttons
-
-                missionEditor.nodeBarRectTransform.sizeDelta = new Vector2(missionEditor.nodeBarRectTransform.sizeDelta.x, -buttonDrop);
-
-                missionEditor.nodeCount = nodeNumber;
-            }
-        }
-    }
-
-    public static void ClearNodeBar(MissionEditor missionEditor)
-    {
-        if (missionEditor.nodeBarButtons != null)
-        {
-            foreach (GameObject tempNodeBarButton in missionEditor.nodeBarButtons)
-            {
-                if (tempNodeBarButton != null)
-                {
-                    GameObject.Destroy(tempNodeBarButton);
-                }
-            }
-
-            missionEditor.nodeBarButtons.Clear();
-        }
-    }
-
-    public static void LoadNodeBarButton(MissionEditor missionEditor, Node node, float buttonDrop)
-    {
-        //This creates the button gameobject
-        GameObject buttonGO = new GameObject();
-        GameObject buttonTextGO = new GameObject();
-
-        string buttonName = "";
-
-        //This names the button gameobject
-        if (node.eventID != null & node.eventType != null)
-        {
-            if (node.eventID.text != null & node.eventType.text != null)
-            {
-                buttonName = node.eventID.text + " " + node.eventType.text;
-            }
-        }
-
-        if (node.eventID == null & node.eventType != null)
-        {
-            if (node.eventType.text != null)
-            {
-                buttonName = node.eventType.text;
-            }
-        }
-
-        buttonGO.name = buttonName;
-        buttonTextGO.name = buttonName + "_text";
-
-        //This adds the button to the list
-        missionEditor.nodeBarButtons.Add(buttonGO);
-
-        //This sets the parent of the gameobject
-        buttonGO.transform.SetParent(missionEditor.nodeBarRectTransform);
-        buttonTextGO.transform.SetParent(buttonGO.transform);
-
-        //This creates te recttransform for the button base
-        RectTransform rectTransform1 = buttonGO.AddComponent<RectTransform>();
-        rectTransform1.anchorMax = new Vector2(0, 1);
-        rectTransform1.anchorMin = new Vector2(0, 1);
-        rectTransform1.pivot = new Vector2(0, 1);
-        rectTransform1.anchoredPosition = new Vector2(2, buttonDrop);
-        rectTransform1.sizeDelta = new Vector2(70, 8);
-        rectTransform1.localScale = new Vector3(1, 1, 1);
-
-        //This creates the rect transform for the button text
-        RectTransform rectTransform2 = buttonTextGO.AddComponent<RectTransform>();
-        rectTransform2.anchorMax = new Vector2(0, 1);
-        rectTransform2.anchorMin = new Vector2(0, 1);
-        rectTransform2.pivot = new Vector2(0, 1);
-        rectTransform2.anchoredPosition = new Vector2(1, 0);
-        rectTransform2.sizeDelta = new Vector2(70, 8);
-        rectTransform2.localScale = new Vector3(1, 1, 1);
-
-        //This adds the text component
-        Text text = buttonTextGO.AddComponent<Text>();
-        text.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-        text.fontSize = 5;
-        text.text = buttonName;
-        text.alignment = TextAnchor.MiddleLeft;
-        text.color = Color.white;
-
-        //This sets the buton color
-        Image buttonImage = buttonGO.AddComponent<Image>();
-        buttonImage.sprite = Resources.Load<Sprite>(OGGetAddress.missioneditor + "NodeSprite_Light");
-        buttonImage.type = Image.Type.Sliced;
-        buttonImage.pixelsPerUnitMultiplier = 40; //5
-        buttonImage.color = new Color(45f / 250f, 45f / 250f, 45f / 250f);
-
-        Button button = buttonGO.AddComponent<Button>();
-        button.targetGraphic = buttonImage;
-        button.onClick.AddListener(() => { MoveToNode(node); });
-    }
-
-    public static void LoadButton(MissionEditor missionEditor, string function, float buttonDrop)
-    {
-        //This creates the button gameobject
-        GameObject buttonGO = new GameObject();
-        GameObject buttonTextGO = new GameObject();
-
-        string buttonName = function;
-        buttonGO.name = buttonName;
-        buttonTextGO.name = buttonName + "_text";
-
-        //This adds the button to the list
-        missionEditor.nodeBarButtons.Add(buttonGO);
-
-        //This sets the parent of the gameobject
-        buttonGO.transform.SetParent(missionEditor.nodeBarRectTransform);
-        buttonTextGO.transform.SetParent(buttonGO.transform);
-
-        //This creates te recttransform for the button base
-        RectTransform rectTransform1 = buttonGO.AddComponent<RectTransform>();
-        rectTransform1.anchorMax = new Vector2(0, 1);
-        rectTransform1.anchorMin = new Vector2(0, 1);
-        rectTransform1.pivot = new Vector2(0, 1);
-        rectTransform1.anchoredPosition = new Vector2(2, buttonDrop);
-        rectTransform1.sizeDelta = new Vector2(70, 8);
-        rectTransform1.localScale = new Vector3(1, 1, 1);
-
-        //This creates the rect transform for the button text
-        RectTransform rectTransform2 = buttonTextGO.AddComponent<RectTransform>();
-        rectTransform2.anchorMax = new Vector2(0, 1);
-        rectTransform2.anchorMin = new Vector2(0, 1);
-        rectTransform2.pivot = new Vector2(0, 1);
-        rectTransform2.anchoredPosition = new Vector2(1, 0);
-        rectTransform2.sizeDelta = new Vector2(70, 8);
-        rectTransform2.localScale = new Vector3(1, 1, 1);
-
-        //This adds the text component
-        Text text = buttonTextGO.AddComponent<Text>();
-        text.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-        text.fontSize = 5;
-        text.text = buttonName;
-        text.alignment = TextAnchor.MiddleLeft;
-        text.color = Color.white;
-
-        //This sets the buton color
-        Image buttonImage = buttonGO.AddComponent<Image>();
-        buttonImage.sprite = Resources.Load<Sprite>(OGGetAddress.missioneditor + "NodeSprite_Light");
-        buttonImage.type = Image.Type.Sliced;
-        buttonImage.pixelsPerUnitMultiplier = 40; //5
-        buttonImage.color = new Color(45f / 250f, 45f / 250f, 45f / 250f);
-
-        Button button = buttonGO.AddComponent<Button>();
-        button.targetGraphic = buttonImage;
-
-        if (function == "add event node")
-        {
-            button.onClick.AddListener(() => { OpenWindow("addnodes"); });
-        }
-        else if (function == "add ship node")
-        {
-            button.onClick.AddListener(() => { OpenWindow("displayshipinformation"); });
-        }
-        else if (function == "add music node")
-        {
-            button.onClick.AddListener(() => { OpenWindow("displaysoundinformation"); });
-        }
-    }
-
-    //This moves the scroll rect to the selected node
-    public static void MoveToNode(Node node)
-    {
-        MissionEditor missionEditor = GetMissionEditor();
-
-        if (node != null)
-        {
-            ScrollRect scrollRect = missionEditor.scrollRect;
-            RectTransform contentRect = missionEditor.editorContentRect;
-            RectTransform nodeRect = node.GetComponent<RectTransform>();
-
-            if (scrollRect == null || contentRect == null || nodeRect == null) return;
-
-            Canvas.ForceUpdateCanvases();
-
-            contentRect.anchoredPosition =
-                (Vector2)scrollRect.transform.InverseTransformPoint(contentRect.position)
-                - (Vector2)scrollRect.transform.InverseTransformPoint(nodeRect.position);
-        }
     }
 
     #endregion

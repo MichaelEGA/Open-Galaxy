@@ -233,6 +233,7 @@ public static class MissionFunctions
                 SetFogDistanceAndColor(missionEvent);
                 MainMenuFunctions.AddLogToLoadingScreen("Fog settings set", startTime);
             }
+
         }
 
         //Then this preloads all the none-ship objects in the scene
@@ -272,23 +273,6 @@ public static class MissionFunctions
                     LoadSingleShipAsWreck(missionEvent);
                     MainMenuFunctions.AddLogToLoadingScreen("Single ship loaded as wreck", startTime);
                 }
-            }
-        }
-
-        //This loads the tiles after the ship has been loaded so the main ship can be added
-        foreach (MissionEvent missionEvent in mission.missionEventData)
-        {
-            if (missionEvent.eventType == "preload_loadtiles" & missionEvent.conditionLocation == location)
-            {
-                MainMenuFunctions.AddLogToLoadingScreen("Loading tiles. This may take a while...", startTime);
-                LoadTiles(missionEvent);
-                MainMenuFunctions.AddLogToLoadingScreen("Tiles loaded", startTime);
-            }
-            else if (missionEvent.eventType == "preload_loadterrain" & missionEvent.conditionLocation == location)
-            {
-                MainMenuFunctions.AddLogToLoadingScreen("Loading terrain. This may take a while...", startTime);
-                LoadTerrain(missionEvent);
-                MainMenuFunctions.AddLogToLoadingScreen("Terrain loaded", startTime);
             }
         }
     }
@@ -449,11 +433,6 @@ public static class MissionFunctions
         else if (missionEvent.eventType == "displaychoice")
         {
             Task a = new Task(DisplayChoice(missionEvent));
-            FindNextEvent(missionEvent.nextEvent1, eventSeries);
-        }
-        else if (missionEvent.eventType == "displayhangarlaunch")
-        {
-            DisplayHangarLaunch(missionEvent);
             FindNextEvent(missionEvent.nextEvent1, eventSeries);
         }
         else if (missionEvent.eventType == "displayhint")
@@ -957,7 +936,7 @@ public static class MissionFunctions
 
         if (message != "none")
         {
-            HudFunctions.AddToMessageLog(message);
+            HudFunctions.AddToShipLog(message);
         }
 
         if (audio != "none" & internalAudioFile != "true")
@@ -1075,14 +1054,13 @@ public static class MissionFunctions
                     {
                         if (ship.name.Contains(shipName))
                         {
-                            Ship shipScript = ship.GetComponent<Ship>();
+                            SmallShip smallShip = ship.GetComponent<SmallShip>();
 
-                            if (shipScript != null)
+                            if (smallShip != null)
                             {
                                 if (activateDocking == true)
                                 {
                                     Quaternion rotation = Quaternion.Euler(0, 180, 180);
-                                    
                                     DockingPoint targetDockingPoint = DockingFunctions.GetTargetDockingPoint(ship.transform, targetShipName);
 
                                     if (targetDockingPoint != null)
@@ -1114,6 +1092,46 @@ public static class MissionFunctions
 
                                 break;
                             }
+
+                            LargeShip largeShip = ship.GetComponent<LargeShip>();
+
+                            if (largeShip != null)
+                            {
+                                if (activateDocking == true)
+                                {
+                                    Quaternion rotation = Quaternion.Euler(0, 180, 0);
+
+                                    DockingPoint targetDockingPoint = DockingFunctions.GetTargetDockingPoint(ship.transform, targetShipName);
+
+                                    if (targetDockingPoint != null)
+                                    {
+                                        DockingPoint dockingPoint = DockingFunctions.GetDockingPoint(ship.transform, targetDockingPoint.transform);
+
+                                        if (dockingPoint != null)
+                                        {
+                                            Task a = new Task(DockingFunctions.StartDocking(ship.transform, dockingPoint, targetDockingPoint, rotation, rotationSpeed, movementSpeed));
+                                            missionManager.missionTasks.Add(a);
+                                        }
+                                    }
+                                }
+                                else
+                                {
+                                    DockingPoint targetDockingPoint = DockingFunctions.GetTargetDockingPoint(ship.transform, targetShipName, true);
+
+                                    if (targetDockingPoint != null)
+                                    {
+                                        DockingPoint dockingPoint = DockingFunctions.GetDockingPoint(ship.transform, targetDockingPoint.transform, true);
+                                        
+                                        if (dockingPoint != null)
+                                        {
+                                            Task a = new Task(DockingFunctions.EndDocking(ship.transform, dockingPoint, targetDockingPoint, movementSpeed));
+                                            missionManager.missionTasks.Add(a);
+                                        }
+                                    }
+                                }
+
+                                break;
+                            }
                         }
                     }
                 }
@@ -1130,24 +1148,24 @@ public static class MissionFunctions
         {
             if (scene.objectPool != null)
             {
-                foreach (GameObject shipGO in scene.objectPool.ToList())
+                foreach (GameObject ship in scene.objectPool.ToList())
                 {
-                    if (shipGO != null)
+                    if (ship != null)
                     {
-                        if (shipGO.name.Contains(missionEvent.data1))
+                        if (ship.name.Contains(missionEvent.data1))
                         {
-                            FlightControlSystem_Small flightControlSmall = shipGO.GetComponent<FlightControlSystem_Small>();
+                            SmallShip smallShip = ship.GetComponent<SmallShip>();
 
-                            if (flightControlSmall != null)
+                            if (smallShip != null)
                             {
-                                Task a = new Task(FlightControlSystem_SmallFunctions.JumpToHyperspace(flightControlSmall));
+                                Task a = new Task(SmallShipFunctions.JumpToHyperspace(smallShip));
                             }
 
-                            FlightControlSystem_Large flightControlLarge = shipGO.GetComponent<FlightControlSystem_Large>();
+                            LargeShip largeShip = ship.GetComponent<LargeShip>();
 
-                            if (flightControlLarge != null)
+                            if (largeShip != null)
                             {
-                                Task a = new Task(FlightControlSystem_LargeFunctions.JumpToHyperspace(flightControlLarge));
+                                Task a = new Task(LargeShipFunctions.JumpToHyperspace(largeShip));
                             }
 
                         }
@@ -1181,11 +1199,11 @@ public static class MissionFunctions
                     {
                         if (ship.name.Contains(shipName))
                         {
-                            WeaponManagement weaponManagement = ship.GetComponent<WeaponManagement>();
+                            SmallShip smallShip = ship.GetComponent<SmallShip>();
 
-                            if (weaponManagement != null)
+                            if (smallShip != null)
                             {
-                                weaponManagement.hasRapidFire = hasRadidFire;
+                                smallShip.hasRapidFire = hasRadidFire;
                             }
                         }
                     }
@@ -1243,23 +1261,23 @@ public static class MissionFunctions
 
         if (hud != null)
         {
-            hud.waypointActive = waypointIsActive;
+            hud.waypointIsActive = waypointIsActive;
 
             if (waypointIsActive == true)
             {
-                hud.waypointTitle = waypointTitleString;
+                hud.waypointTitleString = waypointTitleString;
             }
             else
             {
-                hud.waypointTitle = "";
+                hud.waypointTitleString = "";
             }
 
-            if (hud.mainShip != null)
+            if (hud.smallShip != null)
             {
-                AudioFunctions.PlayAudioClip(hud.mainShip.audioManager, "beep01_toggle", "Cockpit", hud.mainShip.gameObject.transform.position, 0, 1, 500, 1, 100);
+                AudioFunctions.PlayAudioClip(hud.smallShip.audioManager, "beep01_toggle", "Cockpit", hud.smallShip.gameObject.transform.position, 0, 1, 500, 1, 100);
             }
 
-            HudFunctions.AddToMissionLog("Waypoint activated " + waypointTitleString);
+            HudFunctions.AddToShipLog("Waypoint activated " + waypointTitleString);
         }
     }
 
@@ -1285,38 +1303,38 @@ public static class MissionFunctions
                     {
                         if (ship.name.Contains(missionEvent.data1))
                         {
-                            FlightControlAI_Large largeShip = ship.GetComponent<FlightControlAI_Large>();
+                            LargeShip largeShip = ship.GetComponent<LargeShip>();
 
                             if (largeShip != null)
                             {
                                 if (speedControlTag != "none" & speedControlTag != "nochange")
                                 {
-                                    FlightControlAI_LargeFunctions.AddTag(largeShip, speedControlTag);
+                                    LargeShipAIFunctions.AddTag(largeShip, speedControlTag);
                                 }
 
                                 if (flightPatternsTag != "none" & flightPatternsTag != "nochange")
                                 {
-                                    FlightControlAI_LargeFunctions.AddTag(largeShip, flightPatternsTag);
+                                    LargeShipAIFunctions.AddTag(largeShip, flightPatternsTag);
                                 }
 
                                 if (largeTurretControlTag != "none" & largeTurretControlTag != "nochange")
                                 {
-                                    FlightControlAI_LargeFunctions.AddTag(largeShip, largeTurretControlTag);
+                                    LargeShipAIFunctions.AddTag(largeShip, largeTurretControlTag);
                                 }
 
                                 if (smallTurretControlTag != "none" & smallTurretControlTag != "nochange")
                                 {
-                                    FlightControlAI_LargeFunctions.AddTag(largeShip, smallTurretControlTag);
+                                    LargeShipAIFunctions.AddTag(largeShip, smallTurretControlTag);
                                 }
 
                                 if (largeTurretAccuracyControlTag != "none" & largeTurretAccuracyControlTag != "nochange")
                                 {
-                                    FlightControlAI_LargeFunctions.AddTag(largeShip, largeTurretAccuracyControlTag);
+                                    LargeShipAIFunctions.AddTag(largeShip, largeTurretAccuracyControlTag);
                                 }
 
                                 if (smallTurretAccuracyControlTag != "none" & smallTurretAccuracyControlTag != "nochange")
                                 {
-                                    FlightControlAI_LargeFunctions.AddTag(largeShip, smallTurretAccuracyControlTag);
+                                    LargeShipAIFunctions.AddTag(largeShip, smallTurretAccuracyControlTag);
                                 }
                             }
                         }
@@ -1343,51 +1361,51 @@ public static class MissionFunctions
         {
             if (scene.objectPool != null)
             {
-                foreach (GameObject shipGO in scene.objectPool.ToList())
+                foreach (GameObject ship in scene.objectPool.ToList())
                 {
-                    if (shipGO != null)
+                    if (ship != null)
                     {
-                        if (shipGO.name.Contains(missionEvent.data1))
+                        if (ship.name.Contains(missionEvent.data1))
                         {
-                            FlightControlAI_Small flightControlSystem = shipGO.GetComponent<FlightControlAI_Small>();
+                            SmallShip smallShip = ship.GetComponent<SmallShip>();
 
-                            if (flightControlSystem != null)
+                            if (smallShip != null)
                             {
-                                if (flightControlSystem.ship.isAI == true)
+                                if (smallShip.isAI == true)
                                 {
                                     if (speedControlTag != "none" & speedControlTag != "nochange")
                                     {
-                                        FlightControlAI_SmallFunctions.AddTag(flightControlSystem, speedControlTag);
+                                        SmallShipAIFunctions.AddTag(smallShip, speedControlTag);
                                     }
 
                                     if (weaponControlTag != "none" & weaponControlTag != "nochange")
                                     {
-                                        FlightControlAI_SmallFunctions.AddTag(flightControlSystem, weaponControlTag);
+                                        SmallShipAIFunctions.AddTag(smallShip, weaponControlTag);
                                     }
 
                                     if (weaponAccuracyTag != "none" & weaponAccuracyTag != "nochange")
                                     {
-                                        FlightControlAI_SmallFunctions.AddTag(flightControlSystem, weaponAccuracyTag);
+                                        SmallShipAIFunctions.AddTag(smallShip, weaponAccuracyTag);
                                     }
 
                                     if (flightPatternsTag != "none" & flightPatternsTag != "nochange")
                                     {
-                                        FlightControlAI_SmallFunctions.AddTag(flightControlSystem, flightPatternsTag);
+                                        SmallShipAIFunctions.AddTag(smallShip, flightPatternsTag);
                                     }
 
                                     if (enermyManagementTag != "none" & enermyManagementTag != "nochange")
                                     {
-                                        FlightControlAI_SmallFunctions.AddTag(flightControlSystem, enermyManagementTag);
+                                        SmallShipAIFunctions.AddTag(smallShip, enermyManagementTag);
                                     }
 
                                     if (targetingControlTag != "none" & targetingControlTag != "nochange")
                                     {
-                                        FlightControlAI_SmallFunctions.AddTag(flightControlSystem, targetingControlTag);
+                                        SmallShipAIFunctions.AddTag(smallShip, targetingControlTag);
                                     }
 
                                     if (collisionControlTag != "none" & collisionControlTag != "nochange")
                                     {
-                                        FlightControlAI_SmallFunctions.AddTag(flightControlSystem, collisionControlTag);
+                                        SmallShipAIFunctions.AddTag(smallShip, collisionControlTag);
                                     }
                                 }
                             }
@@ -1417,36 +1435,36 @@ public static class MissionFunctions
         //This gets several important references
         Scene scene = SceneFunctions.GetScene();
         OGCamera ogCamera = OGCameraFunctions.GetOGCamera();
-        Ship ship = scene.mainShip.GetComponent<Ship>();
+        SmallShip smallShip = scene.mainShip.GetComponent<SmallShip>();
         MissionManager missionManager = GetMissionManager();
         Mission mission = JsonUtility.FromJson<Mission>(missionManager.missionData);
         GameObject starfield = SceneFunctions.GetStarfield();
-        //Hud hud = HudFunctions.GetHud();
+        Hud hud = HudFunctions.GetHud();
 
         scene.hyperspace = true;
 
         missionManager.pauseEventSeries = true;
 
-        bool controlLock = ship.flightControlSystem_Small.controlLock; //This preserves the current lock position
+        bool controlLock = smallShip.controlLock; //This preserves the current lock position
 
-        ship.flightControlSystem_Small.focusCamera = false; //This prevents the ship jumping with the camera in the focus position
-        ship.flightControlSystem_Small.controlLock = true; //This locks the player ship controls so the ship remains correctly orientated to the hyperspace effect
-        ship.damageSystem.invincible = true; //This sets the ship to invincible so that any objects the ship may hit while the scene changes doesn't destroy it
+        smallShip.focusCamera = false; //This prevents the ship jumping with the camera in the focus position
+        smallShip.controlLock = true; //This locks the player ship controls so the ship remains correctly orientated to the hyperspace effect
+        smallShip.invincible = true; //This sets the ship to invincible so that any objects the ship may hit while the scene changes doesn't destroy it
 
         //This fades out the hud
-        //if (hud.mode == "hud")
-        //{
-        //    Task fadeOut = new Task(HudFunctions.FadeOutHud(1));
-        //}
+        if (hud.mode == "hud")
+        {
+            Task fadeOut = new Task(HudFunctions.FadeOutHud(1));
+        }
 
-        WingSystemFunctions.CloseWings(ship.wingSystems);
+        SmallShipFunctions.CloseWings(smallShip);
 
         yield return new WaitForSecondsRealtime(3.4f);
 
         //This plays the hyperspace entry sound
-        AudioFunctions.PlayAudioClip(ship.audioManager, "hyperspace01_entry", "Cockpit", ship.gameObject.transform.position, 0, 1, 500, 1, 100);
+        AudioFunctions.PlayAudioClip(smallShip.audioManager, "hyperspace01_entry", "Cockpit", smallShip.gameObject.transform.position, 0, 1, 500, 1, 100);
 
-        ship.flightControlSystem_Small.inHyperspace = true;
+        smallShip.inHyperspace = true;
 
         yield return new WaitForSecondsRealtime(2); //This gives the audio clip time to play
 
@@ -1465,7 +1483,7 @@ public static class MissionFunctions
         Task b = new Task(SceneFunctions.StretchStarfield());
         while(b.Running == true) { yield return null; }
 
-        //HudFunctions.ScreenFlash();
+        HudFunctions.ScreenFlash();
 
         //This activates the hyperspace tunnel
         if (scene.hyperspaceTunnel == null)
@@ -1475,12 +1493,12 @@ public static class MissionFunctions
 
         if (scene.hyperspaceTunnel != null)
         {
-            scene.hyperspaceTunnel.transform.SetParent(ship.transform);
+            scene.hyperspaceTunnel.transform.SetParent(smallShip.transform);
             scene.hyperspaceTunnel.transform.localPosition = new Vector3(0, 0, 0);
             scene.hyperspaceTunnel.transform.localRotation = Quaternion.identity;
             scene.hyperspaceTunnel.SetActive(true);
             
-            if (ship.ogInput.keyboardAndMouse == false)
+            if (smallShip.ogInput.keyboardAndMouse == false)
             {
                 Task a = new Task(OGInputFunctions.ShakeControllerForSetTime(0.15f, 0.9f, 0.9f));
             }
@@ -1489,10 +1507,10 @@ public static class MissionFunctions
         }
 
         //This sets the rotation of the ship in the new location designated in the node
-        ship.transform.rotation = Quaternion.Euler(xRotation, yRotation, zRotation);
+        smallShip.transform.rotation = Quaternion.Euler(xRotation, yRotation, zRotation);
 
         //This sets the position of the ship in the new location designated in the node
-        ship.transform.localPosition = new Vector3(x, y, z);
+        smallShip.transform.localPosition = new Vector3(x, y, z);
 
         //This resets the skybox to black
         SceneFunctions.SetSkybox("space", true);
@@ -1523,12 +1541,12 @@ public static class MissionFunctions
             yield return new WaitForSecondsRealtime(1);
 
             //This fades the scene out
-            HudFunctions_Old.FadeInBackground(0.5f, colour);
+            HudFunctions.FadeInBackground(0.5f, colour);
 
             yield return new WaitForSecondsRealtime(4);
 
             //This fades the scene back in
-            HudFunctions_Old.FadeOutBackground(0.5f, colour);
+            HudFunctions.FadeOutBackground(0.5f, colour);
 
             yield return new WaitForSecondsRealtime(4);
         }
@@ -1544,9 +1562,9 @@ public static class MissionFunctions
 
         yield return new WaitForSecondsRealtime(1); //This gives the rigidbody time to calculate the new velocity
 
-        ship.flightControlSystem_Small.inHyperspace = false;
+        smallShip.inHyperspace = false;
 
-        //HudFunctions.ScreenFlash();
+        HudFunctions.ScreenFlash();
 
         //This deactivates the hyperspace tunnel
         if (scene.hyperspaceTunnel != null)
@@ -1555,14 +1573,14 @@ public static class MissionFunctions
             scene.hyperspaceTunnel.SetActive(false);
             scene.hyperspaceTunnel.transform.SetParent(null);
 
-            if (ship.ogInput.keyboardAndMouse == false)
+            if (smallShip.ogInput.keyboardAndMouse == false)
             {
                 Task a = new Task(OGInputFunctions.ShakeControllerForSetTime(0.15f, 0.9f, 0.9f));
             }
         }
 
         //This plays the hyperspace exit
-        AudioFunctions.PlayAudioClip(ship.audioManager, "hyperspace03_exit", "Cockpit", ship.gameObject.transform.position, 0, 1, 500, 1, 100);
+        AudioFunctions.PlayAudioClip(smallShip.audioManager, "hyperspace03_exit", "Cockpit", smallShip.gameObject.transform.position, 0, 1, 500, 1, 100);
 
         scene.hyperspace = false;
 
@@ -1575,18 +1593,18 @@ public static class MissionFunctions
         ogCamera.planetCamera.GetComponent<Camera>().enabled = true;
 
         //This fades the hud back in
-        //if (hud.mode == "hud")
-        //{
-        //    Task fadeIN = new Task(HudFunctions.FadeInHud(1));
-        //}
+        if (hud.mode == "hud")
+        {
+            Task fadeIN = new Task(HudFunctions.FadeInHud(1));
+        }
 
         //This unlocks the player controls and turns off invincibility on the player ship
-        ship.flightControlSystem_Small.controlLock = controlLock; //This restores the set lock position
-        ship.damageSystem.invincible = false;
+        smallShip.controlLock = controlLock; //This restores the set lock position
+        smallShip.invincible = false;
 
         yield return new WaitForSecondsRealtime(1);
 
-        WingSystemFunctions.OpenWings(ship.wingSystems);
+        SmallShipFunctions.OpenWings(smallShip);
 
         //This unpauses the event series
         missionManager.pauseEventSeries = false;
@@ -1610,23 +1628,23 @@ public static class MissionFunctions
         //This gets several important references
         Scene scene = SceneFunctions.GetScene();
         OGCamera ogCamera = OGCameraFunctions.GetOGCamera();
-        Ship ship = scene.mainShip.GetComponent<Ship>();
+        SmallShip smallShip = scene.mainShip.GetComponent<SmallShip>();
         MissionManager missionManager = GetMissionManager();
         Mission mission = JsonUtility.FromJson<Mission>(missionManager.missionData);
         GameObject starfield = SceneFunctions.GetStarfield();
-        Hud_Old hud = HudFunctions_Old.GetHud();
+        Hud hud = HudFunctions.GetHud();
 
         missionManager.pauseEventSeries = true;
 
-        bool controlLock = ship.flightControlSystem_Small.controlLock; //This preserves the current lock position
+        bool controlLock = smallShip.controlLock; //This preserves the current lock position
 
-        ship.flightControlSystem_Small.controlLock = true; //This locks the player ship controls so the ship remains correctly orientated to the hyperspace effect
-        ship.damageSystem.invincible = true; //This sets the ship to invincible so that any objects the ship may hit while the scene changes doesn't destroy it
+        smallShip.controlLock = true; //This locks the player ship controls so the ship remains correctly orientated to the hyperspace effect
+        smallShip.invincible = true; //This sets the ship to invincible so that any objects the ship may hit while the scene changes doesn't destroy it
 
         //This fades out the hud
         if (hud.mode == "hud")
         {
-            Task a = new Task(HudFunctions_Old.FadeOutHud(1));
+            Task a = new Task(HudFunctions.FadeOutHud(1));
 
             while (a.Running == true)
             {
@@ -1635,7 +1653,7 @@ public static class MissionFunctions
         }
 
         //This fades the scene out
-        HudFunctions_Old.FadeInBackground(1, colour);
+        HudFunctions.FadeInBackground(1, colour);
 
         yield return new WaitForSeconds(1.5f);
 
@@ -1648,10 +1666,10 @@ public static class MissionFunctions
         Time.timeScale = 0;
 
         //This sets the rotation of the ship in the new location designated in the node
-        ship.transform.rotation = Quaternion.Euler(xRotation, yRotation, zRotation);
+        smallShip.transform.rotation = Quaternion.Euler(xRotation, yRotation, zRotation);
 
         //This sets the position of the ship in the new location designated in the node
-        ship.transform.localPosition = new Vector3(x, y, z);
+        smallShip.transform.localPosition = new Vector3(x, y, z);
 
         //This resets the skybox to black
         SceneFunctions.SetSkybox("space_black", true);
@@ -1685,18 +1703,18 @@ public static class MissionFunctions
         //This fades the hud back in
         if (hud.mode == "hud")
         {
-            Task fadeIN = new Task(HudFunctions_Old.FadeInHud(1));
+            Task fadeIN = new Task(HudFunctions.FadeInHud(1));
 
             yield return new WaitForSeconds(1.5f);
 
         }
 
         //This fades the scene back in
-        HudFunctions_Old.FadeOutBackground(1, colour);
+        HudFunctions.FadeOutBackground(1, colour);
 
         //This unlocks the player controls and turns off invincibility on the player ship
-        ship.flightControlSystem_Small.controlLock = controlLock; //This restores the set lock position
-        ship.damageSystem.invincible = false;
+        smallShip.controlLock = controlLock; //This restores the set lock position
+        smallShip.invincible = false;
    
         //This unpauses the event series
         missionManager.pauseEventSeries = false;
@@ -1732,24 +1750,24 @@ public static class MissionFunctions
         {
             if (scene.objectPool != null)
             {
-                foreach (GameObject shipGO in scene.objectPool.ToList())
+                foreach (GameObject ship in scene.objectPool.ToList())
                 {
-                    if (shipGO != null)
+                    if (ship != null)
                     {
-                        if (shipGO.name.Contains(missionEvent.data1))
+                        if (ship.name.Contains(missionEvent.data1))
                         {
-                            FlightControlSystem_Small flightControlSmall = shipGO.GetComponent<FlightControlSystem_Small>();
+                            SmallShip smallShip = ship.GetComponent<SmallShip>();
 
-                            if (flightControlSmall != null)
+                            if (smallShip != null)
                             {
-                                DamageSystemFunctions.DeactivateShip_SmallShip(flightControlSmall.ship.damageSystem);
+                                DamageFunctions.DeactivateShip_SmallShip(smallShip);
                             }
 
-                            FlightControlSystem_Large largeShip = shipGO.GetComponent<FlightControlSystem_Large>();
+                            LargeShip largeShip = ship.GetComponent<LargeShip>();
 
                             if (largeShip != null)
                             {
-                                DamageSystemFunctions.DeactivateShip_LargeShip(largeShip);
+                                DamageFunctions.DeactivateShip_LargeShip(largeShip);
                             }
                         }
                     }
@@ -1851,30 +1869,6 @@ public static class MissionFunctions
         yield return null;
     }
 
-    //This displays the chosen ship launching from a hangar
-    public static void DisplayHangarLaunch(MissionEvent missionEvent)
-    {
-        bool launchShip = false;
-
-        if (bool.TryParse(missionEvent.data1, out _))
-        {
-            launchShip = bool.Parse(missionEvent.data1);
-        }
-
-        string hangar = missionEvent.data2;
-        string ship = missionEvent.data3;
-        string displayShip01 = missionEvent.data4;
-        string displayShip02 = missionEvent.data5;
-        string displayShip03 = missionEvent.data6;
-        string displayShip04 = missionEvent.data7;
-        string displayShip05 = missionEvent.data8;
-        string displayShip06 = missionEvent.data9;
-        string displayShip07 = missionEvent.data10;
-        string displayShip08 = missionEvent.data11;
-
-        HangarLaunchFunctions.DisplayHangarLaunch(launchShip, hangar, ship, displayShip01, displayShip02, displayShip03, displayShip04, displayShip05, displayShip06, displayShip07, displayShip08);
-    }
-
     //This temporary displays a large print hint in the center bottom of the screen
     public static void DisplayHint(MissionEvent missionEvent)
     {
@@ -1887,7 +1881,7 @@ public static class MissionFunctions
     public static void DisplayTitle(MissionEvent missionEvent)
     {
         string title = missionEvent.data1;
-        HudFunctions_Old.DisplayTitle(title);
+        HudFunctions.DisplayTitle(title);
     }
 
     //This adds a message to the log and plays an audio file, it will wait for other messages to play before playing
@@ -1946,7 +1940,7 @@ public static class MissionFunctions
 
         if (message != "none")
         {
-            HudFunctions.AddToMessageLog(message);
+            HudFunctions.AddToShipLog(message);
         }
 
         if (audio != "none" & internalAudioFile != "true")
@@ -1982,7 +1976,7 @@ public static class MissionFunctions
 
         string model = missionEvent.data6;
 
-        Task a = new Task(MissionBriefingFunctions.DisplayMissionBriefing(message, audio, internalAudioFile, distortion, distortionLevel, model));
+        Task a = new Task(MissionBriefingFunctions.ActivateMissionBriefing(message, audio, internalAudioFile, distortion, distortionLevel, model));
     }
 
     //This checks what the player has chosen
@@ -2022,7 +2016,7 @@ public static class MissionFunctions
     {
         bool objectiveIsActive = false;
 
-        Hud_Old hud = HudFunctions_Old.GetHud();
+        Hud hud = HudFunctions.GetHud();
 
         if (hud != null)
         {
@@ -2049,11 +2043,11 @@ public static class MissionFunctions
         {
             if(scene.mainShip != null)
             {
-                Ship ship = scene.mainShip.GetComponent<Ship>();
+                SmallShip smallShip = scene.mainShip.GetComponent<SmallShip>();
 
-                if (ship != null)
+                if (smallShip != null)
                 {
-                    keyboardIsActive = ship.ogInput.keyboardAndMouse; 
+                    keyboardIsActive = smallShip.ogInput.keyboardAndMouse; 
                 }
             }
         }
@@ -2087,7 +2081,7 @@ public static class MissionFunctions
                     {
                         if (mode == "none" || mode == "smallships" || mode == "allships")
                         {
-                            FlightControlSystem_Small smallShip = ship.GetComponent<FlightControlSystem_Small>();
+                            SmallShip smallShip = ship.GetComponent<SmallShip>();
 
                             if (smallShip != null)
                             {
@@ -2100,7 +2094,7 @@ public static class MissionFunctions
 
                         if (mode == "none" || mode == "largeships" || mode == "allships")
                         {
-                            FlightControlSystem_Large largeship = ship.GetComponent<FlightControlSystem_Large>();
+                            LargeShip largeship = ship.GetComponent<LargeShip>();
 
                             if (largeship != null)
                             {
@@ -2144,17 +2138,17 @@ public static class MissionFunctions
         {
             if (scene.objectPool != null)
             {
-                foreach (GameObject shipGO in scene.objectPool.ToList())
+                foreach (GameObject ship in scene.objectPool.ToList())
                 {
-                    if (shipGO != null)
+                    if (ship != null)
                     {
                         if (mode == "none" || mode == "smallships" || mode == "allships")
                         {
-                            Ship ship = shipGO.GetComponent<Ship>();
+                            SmallShip smallShip = ship.GetComponent<SmallShip>();
 
-                            if (ship != null)
+                            if (smallShip != null)
                             {
-                                if (shipGO.activeSelf == true & ship.allegiance == allegiance)
+                                if (ship.activeSelf == true & smallShip.allegiance == allegiance)
                                 {
                                     shipCount++;
                                 }
@@ -2163,11 +2157,11 @@ public static class MissionFunctions
 
                         if (mode == "none" || mode == "largeships" || mode == "allships")
                         {
-                            FlightControlSystem_Large largeship = shipGO.GetComponent<FlightControlSystem_Large>();
+                            LargeShip largeship = ship.GetComponent<LargeShip>();
 
                             if (largeship != null)
                             {
-                                if (shipGO.activeSelf == true & largeship.ship.allegiance == allegiance)
+                                if (ship.activeSelf == true & largeship.allegiance == allegiance)
                                 {
                                     shipCount++;
                                 }
@@ -2213,7 +2207,7 @@ public static class MissionFunctions
                     {
                         if (mode == "none" || mode == "smallships" || mode == "allships")
                         {
-                            Ship smallShip = ship.GetComponent<Ship>();
+                            SmallShip smallShip = ship.GetComponent<SmallShip>();
 
                             if (smallShip != null)
                             {
@@ -2226,7 +2220,7 @@ public static class MissionFunctions
 
                         if (mode == "none" || mode == "largeships" || mode == "allships")
                         {
-                            FlightControlSystem_Large largeship = ship.GetComponent<FlightControlSystem_Large>();
+                            LargeShip largeship = ship.GetComponent<LargeShip>();
 
                             if (largeship != null)
                             {
@@ -2260,18 +2254,18 @@ public static class MissionFunctions
         {
             if (scene.objectPool != null)
             {
-                foreach (GameObject shipGO in scene.objectPool.ToList())
+                foreach (GameObject ship in scene.objectPool.ToList())
                 {
-                    if (shipGO != null)
+                    if (ship != null)
                     {
-                        if (shipGO.name.Contains(missionEvent.data1))
+                        if (ship.name.Contains(missionEvent.data1))
                         {
-                            Ship ship = shipGO.GetComponent<Ship>();
-                            FlightControlSystem_Large largeShip = shipGO.GetComponent<FlightControlSystem_Large>();
+                            SmallShip smallShip = ship.GetComponent<SmallShip>();
+                            LargeShip largeShip = ship.GetComponent<LargeShip>();
 
-                            if (ship != null)
+                            if (smallShip != null)
                             {
-                                if (ship.damageSystem.isDisabled == true)
+                                if (smallShip.isDisabled == true)
                                 {
                                     shipHasBeenDisabled = true;
                                     break;
@@ -2305,18 +2299,18 @@ public static class MissionFunctions
         {
             if (scene.objectPool != null)
             {
-                foreach (GameObject shipGO in scene.objectPool.ToList())
+                foreach (GameObject ship in scene.objectPool.ToList())
                 {
-                    if (shipGO != null)
+                    if (ship != null)
                     {
-                        if (shipGO.name.Contains(missionEvent.data1))
+                        if (ship.name.Contains(missionEvent.data1))
                         {
-                            Ship ship = shipGO.GetComponent<Ship>();
-                            FlightControlSystem_Large largeShip = shipGO.GetComponent<FlightControlSystem_Large>();
+                            SmallShip smallShip = ship.GetComponent<SmallShip>();
+                            LargeShip largeShip = ship.GetComponent<LargeShip>();
 
-                            if (ship != null)
+                            if (smallShip != null)
                             {
-                                if (ship.damageSystem.isDisabled == false)
+                                if (smallShip.isDisabled == false)
                                 {
                                     shipHasntBeenDisabled = true;
                                     break;
@@ -2356,8 +2350,8 @@ public static class MissionFunctions
                     {
                         if (ship.name.Contains(missionEvent.data1))
                         {
-                            Ship smallShip = ship.GetComponent<Ship>();
-                            FlightControlSystem_Large largeShip = ship.GetComponent<FlightControlSystem_Large>();
+                            SmallShip smallShip = ship.GetComponent<SmallShip>();
+                            LargeShip largeShip = ship.GetComponent<LargeShip>();
 
                             if (smallShip != null)
                             {
@@ -2369,7 +2363,7 @@ public static class MissionFunctions
                             }
                             else if (largeShip != null)
                             {
-                                if (largeShip.ship.scanned == true)
+                                if (largeShip.scanned == true)
                                 {
                                     shipHasBeenScanned = true;
                                     break;
@@ -2401,8 +2395,8 @@ public static class MissionFunctions
                     {
                         if (ship.name.Contains(missionEvent.data1))
                         {
-                            Ship smallShip = ship.GetComponent<Ship>();
-                            FlightControlSystem_Large largeShip = ship.GetComponent<FlightControlSystem_Large>();
+                            SmallShip smallShip = ship.GetComponent<SmallShip>();
+                            LargeShip largeShip = ship.GetComponent<LargeShip>();
 
                             if (smallShip != null)
                             {
@@ -2414,7 +2408,7 @@ public static class MissionFunctions
                             }
                             else if (largeShip != null)
                             {
-                                if (largeShip.ship.scanned == false)
+                                if (largeShip.scanned == false)
                                 {
                                     shipHasntBeenScanned = true;
                                     break;
@@ -2447,18 +2441,18 @@ public static class MissionFunctions
         {
             if (scene.objectPool != null)
             {
-                foreach (GameObject shipGO in scene.objectPool.ToList())
+                foreach (GameObject ship in scene.objectPool.ToList())
                 {
-                    if (shipGO != null)
+                    if (ship != null)
                     {
-                        if (shipGO.name.Contains(missionEvent.data1))
+                        if (ship.name.Contains(missionEvent.data1))
                         {
-                            Ship ship = shipGO.GetComponent<Ship>();
-                            FlightControlSystem_Large largeShip = shipGO.GetComponent<FlightControlSystem_Large>();
+                            SmallShip smallShip = ship.GetComponent<SmallShip>();
+                            LargeShip largeShip = ship.GetComponent<LargeShip>();
 
-                            if (ship != null)
+                            if (smallShip != null)
                             {
-                                if (ship.energyManagementSystem.hullLevel < hullLevel)
+                                if (smallShip.hullLevel < hullLevel)
                                 {
                                     islessthanamount = true;
                                     break;
@@ -2553,19 +2547,19 @@ public static class MissionFunctions
         {
             if (scene.objectPool != null)
             {
-                foreach (GameObject shipGO in scene.objectPool.ToList())
+                foreach (GameObject ship in scene.objectPool.ToList())
                 {
-                    if (shipGO != null)
+                    if (ship != null)
                     {
-                        if (shipGO.name.Contains(missionEvent.data1))
+                        if (ship.name.Contains(missionEvent.data1))
                         {
-                            FlightControlSystem_Small flightControlSmall = shipGO.GetComponent<FlightControlSystem_Small>();
+                            SmallShip smallShip = ship.GetComponent<SmallShip>();
 
-                            if (flightControlSmall != null)
+                            if (smallShip != null)
                             {
-                                if (flightControlSmall.ship.targetingSystem.waypoint != null)
+                                if (smallShip.waypoint != null)
                                 {
-                                    float tempDistance = Vector3.Distance(flightControlSmall.transform.position, flightControlSmall.ship.targetingSystem.waypoint.transform.position);
+                                    float tempDistance = Vector3.Distance(smallShip.transform.position, smallShip.waypoint.transform.position);
 
                                     if (tempDistance < distance)
                                     {
@@ -2575,13 +2569,13 @@ public static class MissionFunctions
                                 }
                             }
 
-                            FlightControlSystem_Large flightControlLarge = shipGO.GetComponent<FlightControlSystem_Large>();
+                            LargeShip largeShip = ship.GetComponent<LargeShip>();
 
-                            if (flightControlLarge != null)
+                            if (largeShip != null)
                             {
-                                if (flightControlLarge.waypoint != null)
+                                if (largeShip.waypoint != null)
                                 {
-                                    float tempDistance = Vector3.Distance(flightControlLarge.transform.position, flightControlLarge.waypoint.transform.position);
+                                    float tempDistance = Vector3.Distance(largeShip.transform.position, largeShip.waypoint.transform.position);
 
                                     if (tempDistance < distance)
                                     {
@@ -2629,11 +2623,11 @@ public static class MissionFunctions
                     {
                         if (ship.name.Contains(missionEvent.data1))
                         {
-                            Ship smallShip = ship.GetComponent<Ship>();
+                            SmallShip smallShip = ship.GetComponent<SmallShip>();
 
                             if (smallShip != null)
                             {
-                                if (smallShip.targetingSystem.waypoint != null)
+                                if (smallShip.waypoint != null)
                                 {
                                     float tempDistance = Vector3.Distance(smallShip.transform.position, locationInSpace);
 
@@ -2645,7 +2639,7 @@ public static class MissionFunctions
                                 }
                             }
 
-                            FlightControlSystem_Large largeShip = ship.GetComponent<FlightControlSystem_Large>();
+                            LargeShip largeShip = ship.GetComponent<LargeShip>();
 
                             if (largeShip != null)
                             {
@@ -2719,7 +2713,7 @@ public static class MissionFunctions
                     {
                         if (mode == "none" || mode == "smallships" || mode == "allships")
                         {
-                            Ship smallShip = ship.GetComponent<Ship>();
+                            SmallShip smallShip = ship.GetComponent<SmallShip>();
 
                             if (smallShip != null)
                             {
@@ -2733,11 +2727,11 @@ public static class MissionFunctions
 
                         if (mode == "none" || mode == "largeships" || mode == "allships")
                         {
-                            FlightControlSystem_Large largeship = ship.GetComponent<FlightControlSystem_Large>();
+                            LargeShip largeship = ship.GetComponent<LargeShip>();
 
                             if (largeship != null)
                             {
-                                if (ship.activeSelf == true & largeship.ship.allegiance == missionEvent.data1)
+                                if (ship.activeSelf == true & largeship.allegiance == missionEvent.data1)
                                 {
                                     shipTypeIsActive = true;
                                     break;
@@ -2771,18 +2765,18 @@ public static class MissionFunctions
         {
             if (scene.objectPool != null)
             {
-                foreach (GameObject shipGO in scene.objectPool.ToList())
+                foreach (GameObject ship in scene.objectPool.ToList())
                 {
-                    if (shipGO != null)
+                    if (ship != null)
                     {
-                        if (shipGO.name.Contains(shipName))
+                        if (ship.name.Contains(shipName))
                         {
-                            Ship ship = shipGO.GetComponent<Ship>();
-                            FlightControlSystem_Large largeShip = shipGO.GetComponent<FlightControlSystem_Large>();
+                            SmallShip smallShip = ship.GetComponent<SmallShip>();
+                            LargeShip largeShip = ship.GetComponent<LargeShip>();
 
-                            if (ship != null)
+                            if (smallShip != null)
                             {
-                                if (ship.energyManagementSystem.shieldLevel < shieldLevel)
+                                if (smallShip.shieldLevel < shieldLevel)
                                 {
                                     isLessThan = true;
                                     break;
@@ -2823,18 +2817,18 @@ public static class MissionFunctions
         {
             if (scene.objectPool != null)
             {
-                foreach (GameObject shipGO in scene.objectPool.ToList())
+                foreach (GameObject ship in scene.objectPool.ToList())
                 {
-                    if (shipGO != null)
+                    if (ship != null)
                     {
-                        if (shipGO.name.Contains(missionEvent.data1))
+                        if (ship.name.Contains(missionEvent.data1))
                         {
-                            Ship ship = shipGO.GetComponent<Ship>();
-                            FlightControlSystem_Large largeShip = shipGO.GetComponent<FlightControlSystem_Large>();
+                            SmallShip smallShip = ship.GetComponent<SmallShip>();
+                            LargeShip largeShip = ship.GetComponent<LargeShip>();
 
-                            if (ship != null)
+                            if (smallShip != null)
                             {
-                                if (ship.energyManagementSystem.systemsLevel < systemsLevel)
+                                if (smallShip.systemsLevel < systemsLevel)
                                 {
                                     islessthanamount = true;
                                     break;
@@ -3393,90 +3387,6 @@ public static class MissionFunctions
         SceneFunctions.LoadSingleShipAsWreck(position, rotation, type, name, fireNumber, fireScaleMin, fireScaleMax, seed);
     }
 
-    //This loads a procedural terrain
-    public static void LoadTerrain(MissionEvent missionEvent)
-    {
-        int seed = 1138;
-
-        if (int.TryParse(missionEvent.data1, out _))
-        {
-            seed = int.Parse(missionEvent.data1);
-        }
-
-        string terrainType = missionEvent.data2;
-        string cliffType = missionEvent.data3;
-
-        float plainsAmp = 50f;
-        float desertAmp = 100f;
-        float hillsAmp = 200f;
-        float mountAmp = 400f;
-
-        if (float.TryParse(missionEvent.data4, out _))
-        {
-            plainsAmp = float.Parse(missionEvent.data4);
-        }
-
-        if (float.TryParse(missionEvent.data4, out _))
-        {
-            desertAmp = float.Parse(missionEvent.data5);
-        }
-
-        if (float.TryParse(missionEvent.data4, out _))
-        {
-            hillsAmp = float.Parse(missionEvent.data6);
-        }
-
-        if (float.TryParse(missionEvent.data4, out _))
-        {
-            mountAmp = float.Parse(missionEvent.data7);
-        }
-
-        Scene scene = SceneFunctions.GetScene();
-
-        GameObject terrainGO = new GameObject();
-        terrainGO.name = "terrain";
-        terrainGO.transform.parent = scene.transform;
-        terrainGO.transform.localPosition = Vector3.zero;
-
-        TerrainStreamer terrainTileStreamer = terrainGO.AddComponent<TerrainStreamer>();
-
-        terrainTileStreamer.seed = seed;
-        terrainTileStreamer.ship = scene.mainShip.transform;
-        terrainTileStreamer.tileParent = terrainGO.transform;
-        terrainTileStreamer.terrainTextureType = terrainType;
-        terrainTileStreamer.cliffTextureType = cliffType;
-        terrainTileStreamer.plainsAmp = plainsAmp;
-        terrainTileStreamer.desertAmp = desertAmp;
-        terrainTileStreamer.hillsAmp = hillsAmp;
-        terrainTileStreamer.mountAmp = mountAmp;
-    }
-
-    //This loads tiles i.e. death star surface
-    public static void LoadTiles(MissionEvent missionEvent)
-    {
-        int seed = 1138;
-
-        if (int.TryParse(missionEvent.data1, out _))
-        {
-            seed = int.Parse(missionEvent.data1);
-        }
-
-        string tileType = missionEvent.data2;
-
-        Scene scene = SceneFunctions.GetScene();
-
-        GameObject tileGO = new GameObject();
-        tileGO.name = "tiles";
-        tileGO.transform.parent = scene.transform;
-        tileGO.transform.localPosition = Vector3.zero;
-
-        TileStreamer terrainTileStreamer = tileGO.AddComponent<TileStreamer>();
-
-        terrainTileStreamer.seed = seed;
-        terrainTileStreamer.ship = scene.mainShip.transform;
-        terrainTileStreamer.tileParent = tileGO.transform;
-    }
-
     //This changes the type of music that is playing
     public static void PlayMusicTrack(MissionEvent missionEvent)
     {
@@ -3631,18 +3541,18 @@ public static class MissionFunctions
                     {
                         if (ship.name.Contains(missionEvent.data1))
                         {
-                            Ship smallShip = ship.GetComponent<Ship>();
+                            SmallShip smallShip = ship.GetComponent<SmallShip>();
 
                             if (smallShip != null)
                             {
                                 smallShip.cargo = cargo;
                             }
 
-                            FlightControlSystem_Large largeShip = ship.GetComponent<FlightControlSystem_Large>();
+                            LargeShip largeShip = ship.GetComponent<LargeShip>();
 
                             if (largeShip != null)
                             {
-                                largeShip.ship.cargo = cargo;
+                                largeShip.cargo = cargo;
                             }
 
                         }
@@ -3668,20 +3578,20 @@ public static class MissionFunctions
         {
             if (scene.objectPool != null)
             {
-                foreach (GameObject shipGO in scene.objectPool.ToList())
+                foreach (GameObject ship in scene.objectPool.ToList())
                 {
-                    if (shipGO != null)
+                    if (ship != null)
                     {
-                        if (shipGO.name.Contains(missionEvent.data1))
+                        if (ship.name.Contains(missionEvent.data1))
                         {
-                            Ship ship = shipGO.GetComponent<Ship>();
+                            SmallShip smallShip = ship.GetComponent<SmallShip>();
 
-                            if (ship != null)
+                            if (smallShip != null)
                             {
-                                ship.flightControlSystem_Small.controlLock = isLocked;
+                                smallShip.controlLock = isLocked;
                             }
 
-                            FlightControlSystem_Large largeShip = shipGO.GetComponent<FlightControlSystem_Large>();
+                            LargeShip largeShip = ship.GetComponent<LargeShip>();
 
                             if (largeShip != null)
                             {
@@ -3711,11 +3621,11 @@ public static class MissionFunctions
                         {
                             if (ship.name.Contains(missionEvent.data1))
                             {
-                                Ship smallShip = ship.GetComponent<Ship>();
+                                SmallShip smallShip = ship.GetComponent<SmallShip>();
 
                                 if (smallShip != null)
                                 {
-                                    smallShip.targetingSystem.dontSelectLargeShips = bool.Parse(missionEvent.data2);
+                                    smallShip.dontSelectLargeShips = bool.Parse(missionEvent.data2);
                                 }
                             }
                         }
@@ -3745,7 +3655,7 @@ public static class MissionFunctions
                     {
                         if (tempShip.name.Contains(missionEvent.data2))
                         {
-                            Ship followTarget = tempShip.GetComponent<Ship>();
+                            SmallShip followTarget = tempShip.GetComponent<SmallShip>();
 
                             if (followTarget != null)
                             {
@@ -3754,11 +3664,11 @@ public static class MissionFunctions
                                 {
                                     if (tempShip2.name.Contains(missionEvent.data1))
                                     {
-                                        Ship ship = tempShip2.GetComponent<Ship>();
+                                        SmallShip smallShip = tempShip2.GetComponent<SmallShip>();
 
-                                        if (ship != null)
+                                        if (smallShip != null)
                                         {
-                                            if (ship != followTarget)
+                                            if (smallShip != followTarget)
                                             {
                                                 if (missionEvent.data3 == "arrow")
                                                 {
@@ -3782,10 +3692,10 @@ public static class MissionFunctions
                                                     zOffset = newPosition.z;
                                                 }
 
-                                                ship.flightControlAI_Small.followTarget = followTarget.flightControlSystem_Small;
-                                                ship.flightControlAI_Small.xFormationPos = xOffset;
-                                                ship.flightControlAI_Small.yFormationPos = yOffset;
-                                                ship.flightControlAI_Small.zFormationPos = zOffset;
+                                                smallShip.followTarget = followTarget;
+                                                smallShip.xFormationPos = xOffset;
+                                                smallShip.yFormationPos = yOffset;
+                                                smallShip.zFormationPos = zOffset;
                                             }
                                         }
                                     }
@@ -3805,7 +3715,7 @@ public static class MissionFunctions
     {
         string mode = missionEvent.data1;
 
-        HudFunctions_Old.SetHudMode(mode);
+        HudFunctions.SetHudMode(mode);
     }
 
     //This returns the next position in the formation based on the received values
@@ -3955,9 +3865,8 @@ public static class MissionFunctions
 
                 missionManager.objectiveList = newObjectiveList.ToArray();
 
-                HudFunctions_Old.ObjectiveIndicator(missionEvent.data2);
                 HudFunctions.UpdateObjectives(missionManager.objectiveList);
-                HudFunctions.AddToMissionLog("NEW OBJECTIVE: " + objective);
+                HudFunctions.AddToShipLog("NEW OBJECTIVE: " + objective);
             }
             else if (mode == "cancelobjective")
             {
@@ -3973,7 +3882,7 @@ public static class MissionFunctions
                     HudFunctions.UpdateObjectives(missionManager.objectiveList);               
                 }
 
-                HudFunctions.AddToMissionLog("OBJECTIVE CANCELLED: " + objective);
+                HudFunctions.AddToShipLog("OBJECTIVE CANCELLED: " + objective);
             }
             else if (mode == "completeobjective")
             {
@@ -3989,7 +3898,7 @@ public static class MissionFunctions
                     HudFunctions.UpdateObjectives(missionManager.objectiveList);                   
                 }
 
-                HudFunctions.AddToMissionLog("OBJECTIVE COMPLETED: " + objective);
+                HudFunctions.AddToShipLog("OBJECTIVE COMPLETED: " + objective);
             }
             else if (mode == "clearobjective")
             {
@@ -4043,7 +3952,7 @@ public static class MissionFunctions
                     {
                         if (ship.name.Contains(missionEvent.data1))
                         {
-                            Ship smallShip = ship.GetComponent<Ship>();
+                            SmallShip smallShip = ship.GetComponent<SmallShip>();
 
                             if (smallShip != null)
                             {
@@ -4072,20 +3981,20 @@ public static class MissionFunctions
         {
             if (scene.objectPool != null)
             {
-                foreach (GameObject shipGO in scene.objectPool.ToList())
+                foreach (GameObject ship in scene.objectPool.ToList())
                 {
-                    if (shipGO != null)
+                    if (ship != null)
                     {
-                        if (shipGO.name.Contains(missionEvent.data1))
+                        if (ship.name.Contains(missionEvent.data1))
                         {
-                            Ship ship = shipGO.GetComponent<Ship>();
+                            SmallShip smallShip = ship.GetComponent<SmallShip>();
 
-                            if (ship != null)
+                            if (smallShip != null)
                             {
-                                ship.damageSystem.cannotbedisabled = cannotBeDisabled;
+                                smallShip.cannotbedisabled = cannotBeDisabled;
                             }
 
-                            FlightControlSystem_Large largeShip = shipGO.GetComponent<FlightControlSystem_Large>();
+                            LargeShip largeShip = ship.GetComponent<LargeShip>();
 
                             if (largeShip != null)
                             {
@@ -4115,24 +4024,24 @@ public static class MissionFunctions
         {
             if (scene.objectPool != null)
             {
-                foreach (GameObject shipGO in scene.objectPool.ToList())
+                foreach (GameObject ship in scene.objectPool.ToList())
                 {
-                    if (shipGO != null)
+                    if (ship != null)
                     {
-                        if (shipGO.name.Contains(missionEvent.data1))
+                        if (ship.name.Contains(missionEvent.data1))
                         {
-                            FlightControlSystem_Small flightControl_Small = shipGO.GetComponent<FlightControlSystem_Small>();
+                            SmallShip smallShip = ship.GetComponent<SmallShip>();
 
-                            if (flightControl_Small != null)
+                            if (smallShip != null)
                             {
-                                flightControl_Small.ship.damageSystem.invincible = isInvincible;
+                                smallShip.invincible = isInvincible;
                             }
 
-                            FlightControlSystem_Large flightControl_Large = shipGO.GetComponent<FlightControlSystem_Large>();
+                            LargeShip largeShip = ship.GetComponent<LargeShip>();
 
-                            if (flightControl_Large != null)
+                            if (largeShip != null)
                             {
-                                flightControl_Large.invincible = isInvincible;
+                                largeShip.invincible = isInvincible;
                             }
 
                         }
@@ -4197,63 +4106,63 @@ public static class MissionFunctions
         {
             if (scene.objectPool != null)
             {
-                foreach (GameObject shipGO in scene.objectPool.ToList())
+                foreach (GameObject ship in scene.objectPool.ToList())
                 {
-                    if (shipGO != null)
+                    if (ship != null)
                     {
-                        if (shipGO.name.Contains(missionEvent.data1))
+                        if (ship.name.Contains(missionEvent.data1))
                         {
-                            Ship ship = shipGO.GetComponent<Ship>();
+                            SmallShip smallShip = ship.GetComponent<SmallShip>();
 
-                            if (ship != null)
+                            if (smallShip != null)
                             {
                                 //Change hull level
                                 if (noChangeHullLevel == true)
                                 {
-                                    hullLevel = ship.energyManagementSystem.hullLevel;
+                                    hullLevel = smallShip.hullLevel;
                                 }
 
-                                ship.energyManagementSystem.hullLevel = hullLevel;
+                                smallShip.hullLevel = hullLevel;
 
                                 //Change shield level
                                 if (noChangeShieldLevel == true)
                                 {
-                                    shieldLevel = ship.energyManagementSystem.shieldLevel;
+                                    shieldLevel = smallShip.shieldLevel;
                                 }
 
-                                ship.energyManagementSystem.shieldLevel = shieldLevel;
-                                ship.energyManagementSystem.frontShieldLevel = shieldLevel / 2f;
-                                ship.energyManagementSystem.rearShieldLevel = shieldLevel / 2f;
+                                smallShip.shieldLevel = shieldLevel;
+                                smallShip.frontShieldLevel = shieldLevel / 2f;
+                                smallShip.rearShieldLevel = shieldLevel / 2f;
 
                                 //Change systems level
                                 if (noChangeSystemsLevel == true)
                                 {
-                                    systemsLevel = ship.energyManagementSystem.systemsLevel;
+                                    systemsLevel = smallShip.systemsLevel;
                                 }
 
                                 if (systemsLevel <= 0)
                                 {
                                     systemsLevel = 0;
-                                    ship.damageSystem.isDisabled = true;
+                                    smallShip.isDisabled = true;
                                 }
 
                                 if (systemsLevel > 0)
                                 {
-                                    ship.damageSystem.isDisabled = false;
+                                    smallShip.isDisabled = false;
                                 }
 
-                                ship.energyManagementSystem.systemsLevel = systemsLevel;
+                                smallShip.systemsLevel = systemsLevel;
 
                                 //Change wep level
                                 if (noChangeWepLevel == true)
                                 {
-                                    wepLevel = ship.energyManagementSystem.wepLevel;
+                                    wepLevel = smallShip.wepLevel;
                                 }
 
-                                ship.energyManagementSystem.wepLevel = wepLevel;
+                                smallShip.wepLevel = wepLevel;
                             }
 
-                            FlightControlSystem_Large largeShip = shipGO.GetComponent<FlightControlSystem_Large>();
+                            LargeShip largeShip = ship.GetComponent<LargeShip>();
 
                             if (largeShip != null)
                             {
@@ -4399,24 +4308,24 @@ public static class MissionFunctions
         {
             if (scene.objectPool != null)
             {
-                foreach (GameObject shipGO in scene.objectPool.ToList())
+                foreach (GameObject ship in scene.objectPool.ToList())
                 {
-                    if (shipGO != null)
+                    if (ship != null)
                     {
-                        if (shipGO.name.Contains(missionEvent.data1))
+                        if (ship.name.Contains(missionEvent.data1))
                         {
-                            Ship ship = shipGO.GetComponent<Ship>();
+                            SmallShip smallShip = ship.GetComponent<SmallShip>();
 
-                            if (ship != null)
+                            if (smallShip != null)
                             {
-                                ship.accelerationRating = accelerationRating;
-                                ship.speedRating = speedRating;
-                                ship.maneuverabilityRating = maneuverabilityRating;
-                                ship.hullRating = hullRating;
-                                ship.shieldRating = shieldRating;
-                                ship.wepRating = WEPRating;
-                                ship.laserFireRating = laserFireRating;
-                                ship.laserRating = laserRating;
+                                smallShip.accelerationRating = accelerationRating;
+                                smallShip.speedRating = speedRating;
+                                smallShip.maneuverabilityRating = maneuverabilityRating;
+                                smallShip.hullRating = hullRating;
+                                smallShip.shieldRating = shieldRating;
+                                smallShip.laserFireRating = laserFireRating;
+                                smallShip.laserRating = laserRating;
+                                smallShip.wepRating = WEPRating;
                             }
                         }
                     }
@@ -4434,24 +4343,24 @@ public static class MissionFunctions
         {
             if (scene.objectPool != null)
             {
-                foreach (GameObject shipGO in scene.objectPool.ToList())
+                foreach (GameObject ship in scene.objectPool.ToList())
                 {
-                    if (shipGO != null)
+                    if (ship != null)
                     {
-                        if (shipGO.name.Contains(missionEvent.data1))
+                        if (ship.name.Contains(missionEvent.data1))
                         {
-                            Ship ship = shipGO.GetComponent<Ship>();
+                            SmallShip smallShip = ship.GetComponent<SmallShip>();
 
-                            if (ship != null)
+                            if (smallShip != null)
                             {
-                                TargetingSystemFunctions.GetSpecificTarget_SmallShip(ship.targetingSystem, missionEvent.data2);
+                                TargetingFunctions.GetSpecificTarget_SmallShip(smallShip, missionEvent.data2);
                             }
 
-                            FlightControlSystem_Large largeShip = shipGO.GetComponent<FlightControlSystem_Large>();
+                            LargeShip largeShip = ship.GetComponent<LargeShip>();
 
                             if (largeShip != null)
                             {
-                                TargetingSystemFunctions.GetSpecificTarget_LargeShipAI(largeShip.ship, missionEvent.data2);
+                                TargetingFunctions.GetSpecificTarget_LargeShipAI(largeShip, missionEvent.data2);
                             }
                         }
                     }
@@ -4469,17 +4378,17 @@ public static class MissionFunctions
         {
             if (scene.objectPool != null)
             {
-                foreach (GameObject shipGO in scene.objectPool.ToList())
+                foreach (GameObject ship in scene.objectPool.ToList())
                 {
-                    if (shipGO != null)
+                    if (ship != null)
                     {
-                        if (shipGO.name.Contains(missionEvent.data1))
+                        if (ship.name.Contains(missionEvent.data1))
                         {
-                            Ship ship = shipGO.GetComponent<Ship>();
+                            SmallShip smallShip = ship.GetComponent<SmallShip>();
 
-                            if (ship != null)
+                            if (smallShip != null)
                             {
-                                TargetingSystemFunctions.GetClosestEnemy_SmallShipPlayer(ship.targetingSystem, true);
+                                TargetingFunctions.GetClosestEnemy_SmallShipPlayer(smallShip, true);
                             }
                         }
                     } 
@@ -4530,18 +4439,18 @@ public static class MissionFunctions
                     {
                         if (ship.name.Contains(missionEvent.data1))
                         {
-                            TorpedoSystem torpedoSystem = ship.GetComponent<TorpedoSystem>();
+                            SmallShip smallShip = ship.GetComponent<SmallShip>();
 
-                            if (torpedoSystem != null)
+                            if (smallShip != null)
                             {
-                                torpedoSystem.torpedoType = torpedoType;
+                                smallShip.torpedoType = torpedoType;
 
                                 if (noChangeToTorpedoNo == true)
                                 {
-                                    torpedoNo = torpedoSystem.torpedoNumber;
+                                    torpedoNo = smallShip.torpedoNumber;
                                 }
 
-                                torpedoSystem.torpedoNumber = torpedoNo;
+                                smallShip.torpedoNumber = torpedoNo;
                             }
                         }
                     }
@@ -4565,33 +4474,33 @@ public static class MissionFunctions
                     {
                         if (ship.name.Contains(missionEvent.data1))
                         {
-                            FlightControlSystem_Small flightControl_Small = ship.GetComponent<FlightControlSystem_Small>();
+                            SmallShip smallShip = ship.GetComponent<SmallShip>();
 
-                            if (flightControl_Small != null)
+                            if (smallShip != null)
                             {
-                                if (flightControl_Small.ship.targetingSystem.waypoint != null)
+                                if (smallShip.waypoint != null)
                                 {
                                     float x = missionEvent.x;
                                     float y = missionEvent.y;
                                     float z = missionEvent.z;
                                     Vector3 waypoint = scene.transform.position + new Vector3(x, y, z);
 
-                                    flightControl_Small.ship.targetingSystem.waypoint.transform.position = waypoint;
+                                    smallShip.waypoint.transform.position = waypoint;
                                 }
                             }
 
-                            FlightControlSystem_Large flightControl_Large = ship.GetComponent<FlightControlSystem_Large>();
+                            LargeShip largeShip = ship.GetComponent<LargeShip>();
 
-                            if (flightControl_Large != null)
+                            if (largeShip != null)
                             {
-                                if (flightControl_Large.waypoint != null)
+                                if (largeShip.waypoint != null)
                                 {
                                     float x = missionEvent.x;
                                     float y = missionEvent.y;
                                     float z = missionEvent.z;
                                     Vector3 waypoint = scene.transform.position + new Vector3(x, y, z);
 
-                                    flightControl_Large.waypoint.transform.position = waypoint;
+                                    largeShip.waypoint.transform.position = waypoint;
                                 }
                             }
                         }
@@ -4616,11 +4525,11 @@ public static class MissionFunctions
                     {
                         if (ship.name.Contains(missionEvent.data1))
                         {
-                            Ship smallShip = ship.GetComponent<Ship>();
+                            SmallShip smallShip = ship.GetComponent<SmallShip>();
 
                             if (smallShip != null)
                             {
-                                if (smallShip.targetingSystem.waypoint != null)
+                                if (smallShip.waypoint != null)
                                 {
                                     foreach (GameObject ship2 in scene.objectPool.ToList())
                                     {
@@ -4628,14 +4537,14 @@ public static class MissionFunctions
                                         {
                                             if (ship2.name.Contains(missionEvent.data2))
                                             {
-                                                smallShip.targetingSystem.waypoint.transform.position = ship2.transform.position;
+                                                smallShip.waypoint.transform.position = ship2.transform.position;
                                             }
                                         }
                                     }
                                 }
                             }
 
-                            FlightControlSystem_Large largeShip = ship.GetComponent<FlightControlSystem_Large>();
+                            LargeShip largeShip = ship.GetComponent<LargeShip>();
 
                             if (largeShip != null)
                             {
@@ -4682,116 +4591,18 @@ public static class MissionFunctions
                 {    
                     if (ship != null)
                     {
-                        Ship smallShip = ship.GetComponent<Ship>();
-                        WeaponManagement weaponManagement = ship.GetComponent<WeaponManagement>();
+                        SmallShip smallShip = ship.GetComponent<SmallShip>();
 
-                        if (smallShip != null & weaponManagement != null)
+                        if (smallShip != null)
                         {
                             if (smallShip.isAI == false)
                             {
-                                WeaponManagementFunctions.SetWeapons(weaponManagement, weapon, mode);
-                                smallShip.weaponManagement.preventWeaponChange = preventWeaponChange;
+                                SmallShipFunctions.SetWeapons(smallShip, weapon, mode);
+                                smallShip.preventWeaponChange = preventWeaponChange;
                                 break;
                             }
                         }
                     }
-                }
-            }
-        }
-    }
-
-    #endregion
-
-    #region other functions
-
-    //This pauses the game
-    public static void PauseGame(bool lockcursor = true)
-    {
-        //This pauses the game
-        Time.timeScale = 0;
-
-        //This pauses the event series
-        MissionManager missionManager = MissionFunctions.GetMissionManager();
-        missionManager.pauseEventSeries = true;
-
-        //This unlocks the curses if requested
-        if (lockcursor == false)
-        {
-            Cursor.visible = true;
-            Cursor.lockState = CursorLockMode.None;
-        }
-
-        AudioFunctions.MuteSelectedAudio("voicevolume");
-        AudioFunctions.MuteSelectedAudio("externalvolume");
-        AudioFunctions.MuteSelectedAudio("enginevolume");
-        AudioFunctions.MuteSelectedAudio("explosionsvolume");
-        AudioFunctions.MuteSelectedAudio("cockpitvolume");
-
-        //This makes sure the controller is not vibrating
-        OGInputFunctions.StopShakeController();
-
-        LockPlayerControls();
-    }
-    
-    //This resumes the game
-    public static void ResumeGame(float unlockplayercontrolsafter = 0)
-    {
-        //This resumes the game
-        Time.timeScale = 1;
-
-        //This unpauses the event series
-        MissionManager missionManager = MissionFunctions.GetMissionManager();
-        missionManager.pauseEventSeries = false;
-
-        //This locks the mouse
-        Cursor.visible = false;
-        Cursor.lockState = CursorLockMode.Confined;
-
-        //This unmutes game sounds
-        AudioFunctions.UnmuteSelectedAudio("voicevolume");
-        AudioFunctions.UnmuteSelectedAudio("externalvolume");
-        AudioFunctions.UnmuteSelectedAudio("enginevolume");
-        AudioFunctions.UnmuteSelectedAudio("explosionsvolume");
-        AudioFunctions.UnmuteSelectedAudio("cockpitvolume");
-
-        Task a = new Task(UnlockPlayerControlsAfter(2));
-    }
-    
-    //This locks the player controls
-    public static void LockPlayerControls()
-    {
-        Scene scene = SceneFunctions.GetScene();
-
-        if (scene != null)
-        {
-            if (scene.mainShip != null)
-            {
-                FlightControlSystem_Small smallShip = scene.mainShip.GetComponent<FlightControlSystem_Small>();
-
-                if (smallShip != null)
-                {
-                    smallShip.controlLock = true;
-                }
-            }
-        }
-    }
-    
-    //This unlocks the player controls
-    public static IEnumerator UnlockPlayerControlsAfter(float time)
-    {
-        yield return new WaitForSeconds(time);
-
-        Scene scene = SceneFunctions.GetScene();
-
-        if (scene != null)
-        {
-            if (scene.mainShip != null)
-            {
-                FlightControlSystem_Small smallShip = scene.mainShip.GetComponent<FlightControlSystem_Small>();
-
-                if (smallShip != null)
-                {
-                    smallShip.controlLock = false;
                 }
             }
         }
@@ -4809,7 +4620,7 @@ public static class MissionFunctions
         if (missionManager.unloading == false)
         {
             Task a = new Task(UnloadAfter(5));
-            Task b = new Task(HudFunctions_Old.FadeOutHud(0.25f));
+            Task b = new Task(HudFunctions.FadeOutHud(0.25f));
 
             missionManager.missionTasks.Add(a);
             missionManager.missionTasks.Add(b);

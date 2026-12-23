@@ -1,6 +1,7 @@
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.InputSystem.HID;
 
 //This script controls a ship by calling the appropriate functions from: Small Ship Functions, Small Ship Laser Functions, and Small Ship AI Functions
 public class SmallShip : MonoBehaviour
@@ -190,6 +191,7 @@ public class SmallShip : MonoBehaviour
     [HideInInspector] public bool torpedoLockedOn;
 
     [Header("Ship Targetting")]
+    [HideInInspector] public bool waypointIsActive = true;
     [HideInInspector] public GameObject waypoint;
     [HideInInspector] public GameObject target;
     [HideInInspector] public bool dontSelectLargeShips;
@@ -277,6 +279,13 @@ public class SmallShip : MonoBehaviour
 
     [Header("Ship Coroutine Tasks")]
     [HideInInspector] public List<Task> tasks;
+
+    
+
+    
+
+
+
 
     // Update is called once per frame
     void Update()

@@ -1251,6 +1251,12 @@ public static class SmallShipFunctions
 
     #endregion
 
+    #region ongui
+
+
+
+    #endregion
+
     #region smallship task manager
 
     //This adds a task to the pool

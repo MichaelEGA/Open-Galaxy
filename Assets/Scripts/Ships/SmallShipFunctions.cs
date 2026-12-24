@@ -271,7 +271,9 @@ public static class SmallShipFunctions
 
                 if (smallShip.messageSent == false & smallShip.isAI == false)
                 {
-                    HudFunctions.AddToShipLog("WARNING: Too far out turning around");
+                    Hud hud = MissionFunctions.GetHud();
+
+                    hud.currentMessage = "WARNING: Too far out turning around";
                     smallShip.messageSent = true;
                 }
             }
@@ -682,7 +684,9 @@ public static class SmallShipFunctions
 
             if (smallShip != null)
             {
-                HudFunctions.AddToShipLog(smallShip.name.ToUpper() + " jumped to hyperspace");
+                Hud hud = MissionFunctions.GetHud();
+
+                hud.currentMessage = smallShip.name.ToUpper() + " jumped to hyperspace";
 
                 smallShip.jumpingToHyperspace = false;
 
@@ -722,7 +726,9 @@ public static class SmallShipFunctions
 
         AudioFunctions.PlayAudioClip(smallShip.audioManager, "hyperspace03_exit", "Explosions", smallShip.transform.position, 1, 1, 1000, 1f);
 
-        HudFunctions.AddToShipLog(smallShip.name.ToUpper() + " just exited hyperspace");
+        Hud hud = MissionFunctions.GetHud();
+
+        hud.currentMessage = smallShip.name.ToUpper() + " just exited hyperspace";
 
         OpenWings(smallShip); //Opens wings after hyperspace exit
 

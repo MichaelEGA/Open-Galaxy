@@ -834,7 +834,7 @@ public static class LaserFunctions
 
                     if (objectHitDetails.isAI == false)
                     {
-                        HudFunctions.ScreenFlash();
+                        //HudFunctions.ScreenFlash();
                     }
 
                     //This applies damage to the target

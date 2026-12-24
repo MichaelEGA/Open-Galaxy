@@ -169,7 +169,12 @@ public static class LargeShipFunctions
             yield return null;
         }
 
-        HudFunctions.AddToShipLog(largeShip.name.ToUpper() + " jumped to hyperspace");
+        Hud hud = GameObject.FindFirstObjectByType<Hud>();
+
+        if (hud != null)
+        {
+            hud.currentMessage = largeShip.name.ToUpper() + " jumped to hyperspace";
+        }
 
         largeShip.jumpingToHyperspace = false;
 
@@ -198,7 +203,12 @@ public static class LargeShipFunctions
 
         AudioFunctions.PlayAudioClip(largeShip.audioManager, "hyperspace03_exit", "Explosions", largeShip.transform.position, 1, 1, 10000, 1f);
 
-        HudFunctions.AddToShipLog(largeShip.name.ToUpper() + " just exited hyperspace");
+        Hud hud = GameObject.FindFirstObjectByType<Hud>();
+
+        if (hud != null)
+        {
+            hud.currentMessage = largeShip.name.ToUpper() + " jumped to hyperspace";
+        }
 
         largeShip.exitingHyperspace = false;
     }

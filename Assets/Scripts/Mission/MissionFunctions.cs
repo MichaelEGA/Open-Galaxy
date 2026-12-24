@@ -4,6 +4,7 @@ using System.IO;
 using System.Linq;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.HID;
 
 public static class MissionFunctions
 {
@@ -880,9 +881,13 @@ public static class MissionFunctions
     public static void LoadScene(string missionName, string missionAddress, bool addressIsExternal, float startTime)
     {
         Scene scene = SceneFunctions.GetScene();
+        MissionManager missionManager = GetMissionManager();
 
         //This creates the hud
-        HudFunctions.CreateHud();
+        GameObject hudGO = new GameObject();
+        Hud hud = hudGO.AddComponent<Hud>();
+        hudGO.name = "hud";
+
         MainMenuFunctions.AddLogToLoadingScreen("Hud created.", startTime);
 
         //This creates the scene and gets the cameras
@@ -936,7 +941,8 @@ public static class MissionFunctions
 
         if (message != "none")
         {
-            HudFunctions.AddToShipLog(message);
+            Hud hud = GetHud();
+            hud.commsMessages.Add(message);
         }
 
         if (audio != "none" & internalAudioFile != "true")
@@ -1248,7 +1254,7 @@ public static class MissionFunctions
     //This activates the players onscreen waypoint marker
     public static void ActivateWaypointMarker(MissionEvent missionEvent)
     {
-        Hud hud = HudFunctions.GetHud();
+        Hud hud = GetHud();
 
         bool waypointIsActive = false;
 
@@ -1259,25 +1265,25 @@ public static class MissionFunctions
 
         string waypointTitleString = missionEvent.data2;
 
-        if (hud != null)
+        if (hud != null & hud.smallShip != null)
         {
             hud.waypointIsActive = waypointIsActive;
 
-            if (waypointIsActive == true)
-            {
-                hud.waypointTitleString = waypointTitleString;
-            }
-            else
-            {
-                hud.waypointTitleString = "";
-            }
+            //if (waypointIsActive == true)
+            //{
+            //    hud.waypointTitleString = waypointTitleString;
+            //}
+            //else
+            //{
+            //    hud.waypointTitleString = "";
+            //}
 
             if (hud.smallShip != null)
             {
                 AudioFunctions.PlayAudioClip(hud.smallShip.audioManager, "beep01_toggle", "Cockpit", hud.smallShip.gameObject.transform.position, 0, 1, 500, 1, 100);
             }
 
-            HudFunctions.AddToShipLog("Waypoint activated " + waypointTitleString);
+            hud.currentMessage = "Waypoint activated " + waypointTitleString;
         }
     }
 
@@ -1439,7 +1445,7 @@ public static class MissionFunctions
         MissionManager missionManager = GetMissionManager();
         Mission mission = JsonUtility.FromJson<Mission>(missionManager.missionData);
         GameObject starfield = SceneFunctions.GetStarfield();
-        Hud hud = HudFunctions.GetHud();
+        Hud hud = GetHud();
 
         scene.hyperspace = true;
 
@@ -1452,10 +1458,7 @@ public static class MissionFunctions
         smallShip.invincible = true; //This sets the ship to invincible so that any objects the ship may hit while the scene changes doesn't destroy it
 
         //This fades out the hud
-        if (hud.mode == "hud")
-        {
-            Task fadeOut = new Task(HudFunctions.FadeOutHud(1));
-        }
+        hud.displayHud = false;
 
         SmallShipFunctions.CloseWings(smallShip);
 
@@ -1483,7 +1486,7 @@ public static class MissionFunctions
         Task b = new Task(SceneFunctions.StretchStarfield());
         while(b.Running == true) { yield return null; }
 
-        HudFunctions.ScreenFlash();
+        //HudFunctions.ScreenFlash();
 
         //This activates the hyperspace tunnel
         if (scene.hyperspaceTunnel == null)
@@ -1541,12 +1544,12 @@ public static class MissionFunctions
             yield return new WaitForSecondsRealtime(1);
 
             //This fades the scene out
-            HudFunctions.FadeInBackground(0.5f, colour);
+            //HudFunctions.FadeInBackground(0.5f, colour);
 
             yield return new WaitForSecondsRealtime(4);
 
             //This fades the scene back in
-            HudFunctions.FadeOutBackground(0.5f, colour);
+            //HudFunctions.FadeOutBackground(0.5f, colour);
 
             yield return new WaitForSecondsRealtime(4);
         }
@@ -1564,7 +1567,7 @@ public static class MissionFunctions
 
         smallShip.inHyperspace = false;
 
-        HudFunctions.ScreenFlash();
+        //HudFunctions.ScreenFlash();
 
         //This deactivates the hyperspace tunnel
         if (scene.hyperspaceTunnel != null)
@@ -1593,10 +1596,7 @@ public static class MissionFunctions
         ogCamera.planetCamera.GetComponent<Camera>().enabled = true;
 
         //This fades the hud back in
-        if (hud.mode == "hud")
-        {
-            Task fadeIN = new Task(HudFunctions.FadeInHud(1));
-        }
+        hud.displayHud = true;
 
         //This unlocks the player controls and turns off invincibility on the player ship
         smallShip.controlLock = controlLock; //This restores the set lock position
@@ -1632,7 +1632,7 @@ public static class MissionFunctions
         MissionManager missionManager = GetMissionManager();
         Mission mission = JsonUtility.FromJson<Mission>(missionManager.missionData);
         GameObject starfield = SceneFunctions.GetStarfield();
-        Hud hud = HudFunctions.GetHud();
+        Hud hud = GetHud();
 
         missionManager.pauseEventSeries = true;
 
@@ -1642,18 +1642,18 @@ public static class MissionFunctions
         smallShip.invincible = true; //This sets the ship to invincible so that any objects the ship may hit while the scene changes doesn't destroy it
 
         //This fades out the hud
-        if (hud.mode == "hud")
-        {
-            Task a = new Task(HudFunctions.FadeOutHud(1));
+        //if (hud.mode == "hud")
+        //{
+        //    Task a = new Task(HudFunctions.FadeOutHud(1));
 
-            while (a.Running == true)
-            {
-                yield return null;
-            }
-        }
+        //    while (a.Running == true)
+        //    {
+        //        yield return null;
+        //    }
+        //}
 
         //This fades the scene out
-        HudFunctions.FadeInBackground(1, colour);
+        //HudFunctions.FadeInBackground(1, colour);
 
         yield return new WaitForSeconds(1.5f);
 
@@ -1701,16 +1701,16 @@ public static class MissionFunctions
         ogCamera.mainCamera.GetComponent<Camera>().enabled = true;
 
         //This fades the hud back in
-        if (hud.mode == "hud")
-        {
-            Task fadeIN = new Task(HudFunctions.FadeInHud(1));
+        //if (hud.mode == "hud")
+        //{
+        //    Task fadeIN = new Task(HudFunctions.FadeInHud(1));
 
-            yield return new WaitForSeconds(1.5f);
+        //    yield return new WaitForSeconds(1.5f);
 
-        }
+        //}
 
         //This fades the scene back in
-        HudFunctions.FadeOutBackground(1, colour);
+        //HudFunctions.FadeOutBackground(1, colour);
 
         //This unlocks the player controls and turns off invincibility on the player ship
         smallShip.controlLock = controlLock; //This restores the set lock position
@@ -1804,7 +1804,7 @@ public static class MissionFunctions
 
             float savedTime = Time.time + displayTime;
 
-            HudFunctions.DisplayChoice(choiceUp, choiceDown, choiceRight, choiceLeft, displayTime);
+            //HudFunctions.DisplayChoice(choiceUp, choiceDown, choiceRight, choiceLeft, displayTime);
 
             while (Time.time < savedTime)
             {
@@ -1874,14 +1874,14 @@ public static class MissionFunctions
     {
         string hint = missionEvent.data1;
 
-        HudFunctions.DisplayHint(hint);
+        //HudFunctions.DisplayHint(hint);
     }
 
     //This temporary displays a large message in the center of the screen
     public static void DisplayTitle(MissionEvent missionEvent)
     {
         string title = missionEvent.data1;
-        HudFunctions.DisplayTitle(title);
+        //HudFunctions.DisplayTitle(title);
     }
 
     //This adds a message to the log and plays an audio file, it will wait for other messages to play before playing
@@ -1940,7 +1940,9 @@ public static class MissionFunctions
 
         if (message != "none")
         {
-            HudFunctions.AddToShipLog(message);
+            Hud hud = GetHud();
+
+            hud.commsMessages.Add(message);
         }
 
         if (audio != "none" & internalAudioFile != "true")
@@ -2016,16 +2018,22 @@ public static class MissionFunctions
     {
         bool objectiveIsActive = false;
 
-        Hud hud = HudFunctions.GetHud();
+        Hud hud = GetHud();
 
         if (hud != null)
         {
-            if (hud.objectiveLog != null)
+            if (hud.missionObjectives != null)
             {
-                if (hud.objectiveLog.text.Contains(missionEvent.data1))
+                foreach (string missionObject in hud.missionObjectives)
                 {
-                    objectiveIsActive = true;
+                    if (missionObject.Contains(missionEvent.data1))
+                    {
+                        objectiveIsActive = true;
+                        break;
+                    }
                 }
+
+                
             }
         }
 
@@ -3715,7 +3723,7 @@ public static class MissionFunctions
     {
         string mode = missionEvent.data1;
 
-        HudFunctions.SetHudMode(mode);
+        //HudFunctions.SetHudMode(mode);
     }
 
     //This returns the next position in the formation based on the received values
@@ -3847,6 +3855,8 @@ public static class MissionFunctions
         string objective = missionEvent.data2;
         List<string> newObjectiveList = new List<string>();
 
+        Hud hud = GetHud();
+
         if (missionManager.objectiveList == null)
         {
             missionManager.objectiveList = new string[0];
@@ -3865,8 +3875,9 @@ public static class MissionFunctions
 
                 missionManager.objectiveList = newObjectiveList.ToArray();
 
-                HudFunctions.UpdateObjectives(missionManager.objectiveList);
-                HudFunctions.AddToShipLog("NEW OBJECTIVE: " + objective);
+                hud.missionObjectives.AddRange(missionManager.objectiveList);
+
+                hud.currentMessage = "NEW OBJECTIVE: " + objective;
             }
             else if (mode == "cancelobjective")
             {
@@ -3879,10 +3890,10 @@ public static class MissionFunctions
 
                     missionManager.objectiveList = newObjectiveList.ToArray();
 
-                    HudFunctions.UpdateObjectives(missionManager.objectiveList);               
+                    hud.missionObjectives.AddRange(missionManager.objectiveList);
                 }
 
-                HudFunctions.AddToShipLog("OBJECTIVE CANCELLED: " + objective);
+                hud.currentMessage = "OBJECTIVE CANCELLED: " + objective;
             }
             else if (mode == "completeobjective")
             {
@@ -3894,11 +3905,9 @@ public static class MissionFunctions
                     }
 
                     missionManager.objectiveList = newObjectiveList.ToArray();
-
-                    HudFunctions.UpdateObjectives(missionManager.objectiveList);                   
                 }
 
-                HudFunctions.AddToShipLog("OBJECTIVE COMPLETED: " + objective);
+                hud.currentMessage = "OBJECTIVE COMPLETED: " + objective;
             }
             else if (mode == "clearobjective")
             {
@@ -3910,15 +3919,11 @@ public static class MissionFunctions
                     }
 
                     missionManager.objectiveList = newObjectiveList.ToArray();
-
-                    HudFunctions.UpdateObjectives(missionManager.objectiveList);
                 }
             }
             else if (mode == "clearallobjectives")
             {
                 missionManager.objectiveList = newObjectiveList.ToArray();
-
-                HudFunctions.UpdateObjectives(missionManager.objectiveList);
             }
         }
     }
@@ -4620,10 +4625,10 @@ public static class MissionFunctions
         if (missionManager.unloading == false)
         {
             Task a = new Task(UnloadAfter(5));
-            Task b = new Task(HudFunctions.FadeOutHud(0.25f));
+            //Task b = new Task(HudFunctions.FadeOutHud(0.25f));
 
             missionManager.missionTasks.Add(a);
-            missionManager.missionTasks.Add(b);
+            //missionManager.missionTasks.Add(b);
 
             Cursor.visible = true;
             Cursor.lockState = CursorLockMode.None;
@@ -4743,11 +4748,13 @@ public static class MissionFunctions
         
         //This unloads the other systems
         AudioFunctions.UnloadAudioManager();
-        HudFunctions.UnloadHud();
         MusicFunctions.UnloadMusicManager();
         OGInputFunctions.StopShakeController();
         OGCameraFunctions.UnloadOGCamera();
         OGVideoPlayerFunctions.UnloadOGVideoPlayer();
+
+        Hud hud = GetHud();
+        GameObject.Destroy(hud);
 
         //This loads the next mission if requested
         if (loadFollowingMision == true)
@@ -4844,6 +4851,13 @@ public static class MissionFunctions
         MissionManager missionManager = GameObject.FindFirstObjectByType<MissionManager>();
 
         return missionManager;
+    }
+
+    public static Hud GetHud()
+    {
+        Hud hud = GameObject.FindAnyObjectByType<Hud>();
+
+        return hud;
     }
 
     //This parses a string to a float

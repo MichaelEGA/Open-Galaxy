@@ -877,7 +877,7 @@ public static class PlasmaTurretFunctions
 
                     if (objectHitDetails.isAI == false)
                     {
-                        HudFunctions.ScreenFlash();
+                        //HudFunctions.ScreenFlash();
                     }
 
                     //This applies damage to the target

@@ -43,7 +43,12 @@ public static class ShipSystemFunctions
                 AddTransformsToPool(systemTransforms);
             }
 
-            HudFunctions.AddToShipLog(ship.name.ToUpper() + ": critical systems marked for targeting");
+            Hud hud = GameObject.FindFirstObjectByType<Hud>();
+
+            if (hud != null)
+            {
+                hud.currentMessage = ship.name.ToUpper() + ": critical systems marked for targeting";
+            }
         }
     }
 

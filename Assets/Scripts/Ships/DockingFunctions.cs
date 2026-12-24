@@ -223,7 +223,12 @@ public static class DockingFunctions
             largeshipDockingOnly = true;
         }
 
-        HudFunctions.AddToShipLog(ship.name.ToUpper() + " commencing docking sequence with " + targetDockingPoint.transform.parent.name.ToUpper());
+        Hud hud = GameObject.FindFirstObjectByType<Hud>();
+
+        if (hud != null)
+        {
+            hud.currentMessage = ship.name.ToUpper() + " commencing docking sequence with " + targetDockingPoint.transform.parent.name.ToUpper();
+        }
 
         if (smallShip != null)
         {
@@ -329,7 +334,12 @@ public static class DockingFunctions
                         }
                     }
 
-                    HudFunctions.AddToShipLog(ship.name.ToUpper() + " docked with " + targetDockingPoint.transform.parent.name.ToUpper());
+                    hud = GameObject.FindFirstObjectByType<Hud>();
+
+                    if (hud != null)
+                    {
+                        hud.currentMessage = ship.name.ToUpper() + " docked with " + targetDockingPoint.transform.parent.name.ToUpper();
+                    }
                 }
             }
         }
@@ -344,7 +354,12 @@ public static class DockingFunctions
         SmallShip targetSmallShip = targetDockingPoint.GetComponentInParent<SmallShip>();
         LargeShip targetLargeShip = targetDockingPoint.GetComponentInParent<LargeShip>();
 
-        HudFunctions.AddToShipLog(ship.name.ToUpper() + " commencing exit dock sequence with " + targetDockingPoint.transform.parent.name.ToUpper());
+        Hud hud = GameObject.FindFirstObjectByType<Hud>();
+
+        if (hud != null)
+        {
+            hud.currentMessage = ship.name.ToUpper() + " commencing exit dock sequence with " + targetDockingPoint.transform.parent.name.ToUpper();
+        }
 
         if (smallShip != null)
         {
@@ -398,7 +413,12 @@ public static class DockingFunctions
             shipDockingPoint.isActive = false;
             targetDockingPoint.isActive = false;
 
-            HudFunctions.AddToShipLog(ship.name.ToUpper() + " released from dock ");
+            hud = GameObject.FindFirstObjectByType<Hud>();
+
+            if (hud != null)
+            {
+                hud.currentMessage = ship.name.ToUpper() + " released from dock ";
+            }
 
             if (smallShip != null)
             {

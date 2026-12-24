@@ -4,7 +4,9 @@ using UnityEngine;
 
 public class MissionManager : MonoBehaviour
 {
+    //Key References
     public Scene scene;
+
     public List<int> eventNo;
     public float pressedTime;
     public bool unloading;

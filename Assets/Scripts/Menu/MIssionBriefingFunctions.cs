@@ -40,9 +40,13 @@ public static class MissionBriefingFunctions
 
         missionBriefing.gameObject.SetActive(false);
 
-        //This makes the hud visible again
-        HudFunctions.SetHudTransparency(1);
+        Hud hud = GameObject.FindFirstObjectByType<Hud>();
 
+        if (hud != null)
+        {
+            hud.displayHud = true;
+        }
+        
         Task a = new Task(UnlockPlayerControlsAfter(2));
     }
 
@@ -66,7 +70,12 @@ public static class MissionBriefingFunctions
         SceneFunctions.SetLighting("#E2EAF4", false, 1, 1, 0, 0, 0, 60, 0, 0);
 
         //This makes the hud invisible
-        HudFunctions.SetHudTransparency(0);
+        Hud hud = GameObject.FindFirstObjectByType<Hud>();
+
+        if (hud != null)
+        {
+            hud.displayHud = false;
+        }
 
         //This loads the ready room
         GameObject environmentGO = Resources.Load<GameObject>("objects/readyrooms/readyroom_white");

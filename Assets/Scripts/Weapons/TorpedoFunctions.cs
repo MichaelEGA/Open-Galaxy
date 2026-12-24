@@ -554,6 +554,8 @@ public static class TorpedoFunctions
         {
             float distance = Vector3.Distance(torpedo.gameObject.transform.position, torpedo.target.transform.position);
 
+            Hud hud = MissionFunctions.GetHud();
+
             if (torpedo.targetSmallShip != null)
             {
                 if (torpedo.targetSmallShip.isAI == false)
@@ -562,18 +564,15 @@ public static class TorpedoFunctions
                     {
                         torpedo.targetWarned = true;
 
-                        HudFunctions.AddToShipLog("Hostile torpedo locked and incoming");
+                        hud = MissionFunctions.GetHud();
+
+                        hud.currentMessage = "Hostile torpedo locked and incoming";
 
                         AudioFunctions.PlayAudioClip(torpedo.targetSmallShip.audioManager, "beep_alert", "Cockpit", torpedo.targetSmallShip.transform.position, 0, 1, 500, 0.9f);
                     }
 
                     //This displays information on the hud to warn the player
-                    if (torpedo.hud == null)
-                    {
-                        torpedo.hud = HudFunctions.GetHud();
-                    }
-
-                    HudFunctions.DisplayCounterMeasureWarning(torpedo.hud, distance);
+                    //HudFunctions.DisplayCounterMeasureWarning(torpedo.hud, distance);
                 }
 
                 if (distance > 1000 & torpedo.pressedTime + 5 < Time.time)
@@ -582,7 +581,7 @@ public static class TorpedoFunctions
                     {
                         if (torpedo.targetSmallShip.isAI == false)
                         {
-                            HudFunctions.AddToShipLog("No counter measure fired: torpedo not in range");
+                            hud.currentMessage = "No counter measure fired: torpedo not in range";
                             
                             AudioFunctions.PlayAudioClip(torpedo.targetSmallShip.audioManager, "beep05_error", "Cockpit", torpedo.targetSmallShip.transform.position, 0, 1, 500, 0.9f);
                         }
@@ -601,7 +600,7 @@ public static class TorpedoFunctions
 
                         if (torpedo.targetSmallShip.isAI == false)
                         {
-                            HudFunctions.AddToShipLog("Counter measure fire: Torpedo deactivated");
+                            hud.currentMessage = "Counter measure fire: Torpedo deactivated";
 
                             AudioFunctions.PlayAudioClip(torpedo.targetSmallShip.audioManager, "weapon_counter measure", "Cockpit", torpedo.targetSmallShip.transform.position, 0, 1, 500, 0.9f);
                         }
@@ -630,7 +629,7 @@ public static class TorpedoFunctions
             {
                 if (targetSmallShip.isAI == false)
                 {
-                    HudFunctions.ScreenFlash();
+                    //HudFunctions.ScreenFlash();
                 }
 
                 if (targetSmallShip.hasPlasma == false)
@@ -684,7 +683,7 @@ public static class TorpedoFunctions
                 {
                     if (targetSmallShip.isAI == false)
                     {
-                        HudFunctions.ScreenFlash();
+                        //HudFunctions.ScreenFlash();
                     }
 
                     if (targetSmallShip.hasPlasma == false)
@@ -763,12 +762,12 @@ public static class TorpedoFunctions
             if (torpedo.targetSmallShip.isAI == false)
             {
                 //This clears the counter measure warning on the hud
-                if (torpedo.hud == null)
-                {
-                    torpedo.hud = HudFunctions.GetHud();
-                }
+                //if (torpedo.hud == null)
+                //{
+                //    torpedo.hud = HudFunctions.GetHud();
+                //}
 
-                HudFunctions.ClearCounterMeasureWarning(torpedo.hud);
+                //HudFunctions.ClearCounterMeasureWarning(torpedo.hud);
             }
         }
     }

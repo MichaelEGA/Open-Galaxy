@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.HID;
 using UnityEngine.Rendering;
 using UnityEngine.Rendering.UI;
 using UnityEngine.Rendering.Universal;
@@ -1135,7 +1136,9 @@ public static class SceneFunctions
 
         if (singleCall == true & exitingHyperspace != true)
         {
-            HudFunctions.AddToShipLog(type.ToUpper() + " just entered the area");
+            Hud hud = MissionFunctions.GetHud();
+
+            hud.currentMessage = type.ToUpper() + " just entered the area";
         }
     }
 
@@ -1221,7 +1224,9 @@ public static class SceneFunctions
 
         if (exitingHyperspace == false)
         {
-            HudFunctions.AddToShipLog(number + " " + type.ToUpper() + "S just entered the area");
+            Hud hud = MissionFunctions.GetHud();
+
+            hud.currentMessage = number + " " + type.ToUpper() + "S just entered the area";
         }
     }
 
@@ -1270,7 +1275,9 @@ public static class SceneFunctions
             LoadSingleShip(newPosition, rotation, type, name, allegiance, cargo, false, isAI, true, laserColor);
         }
 
-        HudFunctions.AddToShipLog(type.ToUpper() + " just entered the area");
+        Hud hud = MissionFunctions.GetHud();
+
+        hud.currentMessage = type.ToUpper() + " just entered the area";
     }
 
     //A wrapper functions for load single ships that loads multiple ships on the ground
@@ -1329,7 +1336,9 @@ public static class SceneFunctions
             yield return null;
         }
 
-        HudFunctions.AddToShipLog(number + " " + type.ToUpper() + "S just entered the area");
+        Hud hud = MissionFunctions.GetHud();
+
+        hud.currentMessage = number + " " + type.ToUpper() + "S just entered the area";
     }
 
     //A wrapper functions for load single ship that loads multiple ships from another ships hangar
@@ -1422,7 +1431,9 @@ public static class SceneFunctions
         //This loads the ship if the hangar launch is found
         if (hangarLaunch != null)
         {
-            HudFunctions.AddToShipLog(number + " " + type.ToUpper() + "S are exiting the " + launchship.ToUpper() + "'S hangar");
+            Hud hud = MissionFunctions.GetHud();
+
+            hud.currentMessage = number + " " + type.ToUpper() + "S are exiting the " + launchship.ToUpper() + "'S hangar";
 
             for (int i = 0; i < number; i++)
             {
@@ -1528,7 +1539,9 @@ public static class SceneFunctions
         //This loads the ship if the hangar launch is found
         if (hangarLaunch != null)
         {
-            HudFunctions.AddToShipLog(type.ToUpper() + "is exiting the " + launchship.ToUpper() + "'S hangar");
+            Hud hud = MissionFunctions.GetHud();
+
+            hud.currentMessage = type.ToUpper() + "is exiting the " + launchship.ToUpper() + "'S hangar";
 
             LoadSingleShip(hangarLaunch.position, hangarLaunch.rotation, type, name, allegiance, cargo, false, true, true, laserColor);
         }

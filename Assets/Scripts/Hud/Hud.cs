@@ -17,6 +17,7 @@ public class Hud : MonoBehaviour
     public bool centerReticle = true;
     public bool targetBraceAndOffscreenArrow = true;
     public bool waypointAndOffscreenArrow = true;
+    public bool systemtranforms = true;
 
     //Telemetry Panel
     [HideInInspector] GUIStyle headerStyle;
@@ -85,6 +86,7 @@ public class Hud : MonoBehaviour
                 if (centerReticle == true) { CenterReticle(); }
                 if (targetBraceAndOffscreenArrow == true) { TargetBraceAndOffscreenArrow(); }
                 if (waypointAndOffscreenArrow == true) { WaypointAndOffscreenArrow(); }
+                if (systemtranforms == true) { SystemTransformsMarker(); }
             }
         }
     }
@@ -561,6 +563,50 @@ public class Hud : MonoBehaviour
 
             GUI.color = Color.white; // Reset GUI tint
         }
+    }
+
+    void SystemTransformsMarker()
+    {
+        if (scene == null || scene.systemTransformsPool == null || Camera.main == null)
+            return;
+
+        float squareSize = 12f;     // Total width and height of the square
+        float borderThickness = 1f; // Line thickness in pixels
+        float halfSize = squareSize * 0.5f;
+
+        Color previousColor = GUI.color;
+        GUI.color = Color.white;
+
+        foreach (Transform target in scene.systemTransformsPool)
+        {
+            if (target == null || !target.gameObject.activeInHierarchy)
+                continue;
+
+            Vector3 screenPos = Camera.main.WorldToScreenPoint(target.position);
+
+            if (screenPos.z > 0)
+            {
+                float guiX = screenPos.x - halfSize;
+                float guiY = (Screen.height - screenPos.y) - halfSize;
+
+                // Skip drawing if completely off-screen
+                if (guiX < -squareSize || guiX > Screen.width || guiY < -squareSize || guiY > Screen.height)
+                    continue;
+
+                Rect rect = new Rect(guiX, guiY, squareSize, squareSize);
+
+                // Top border
+                GUI.DrawTexture(new Rect(rect.x, rect.y, rect.width, borderThickness), Texture2D.whiteTexture);
+                // Bottom border
+                GUI.DrawTexture(new Rect(rect.x, rect.y + rect.height - borderThickness, rect.width, borderThickness), Texture2D.whiteTexture);
+                // Left border
+                GUI.DrawTexture(new Rect(rect.x, rect.y + borderThickness, borderThickness, rect.height - (borderThickness * 2f)), Texture2D.whiteTexture);
+                // Right border
+                GUI.DrawTexture(new Rect(rect.x + rect.width - borderThickness, rect.y + borderThickness, borderThickness, rect.height - (borderThickness * 2f)), Texture2D.whiteTexture);
+            }
+        }
+
+        GUI.color = previousColor;
     }
 
     #region public void functions

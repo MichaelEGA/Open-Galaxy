@@ -3860,7 +3860,7 @@ public static class MissionFunctions
         string objective = missionEvent.data2;
         List<string> newObjectiveList = new List<string>();
 
-        objective = "- " +CultureInfo.CurrentCulture.TextInfo.ToTitleCase(objective.ToLower()); //format objective
+        string formattedObjective = "- " +CultureInfo.CurrentCulture.TextInfo.ToTitleCase(objective.ToLower()); //format objective
 
         Hud hud = GetHud();
 
@@ -3873,7 +3873,7 @@ public static class MissionFunctions
         {
             if (mode == "addobjective")
             {
-                newObjectiveList.Add(objective);
+                newObjectiveList.Add(formattedObjective);
 
                 foreach (string tempObjective in missionManager.objectiveList)
                 {
@@ -3890,7 +3890,7 @@ public static class MissionFunctions
             {
                 foreach (string tempObjective in missionManager.objectiveList)
                 {
-                    if (tempObjective != objective)
+                    if (tempObjective != formattedObjective)
                     {
                         newObjectiveList.Add(tempObjective);
                     }
@@ -3906,7 +3906,7 @@ public static class MissionFunctions
             {
                 foreach (string tempObjective in missionManager.objectiveList)
                 {
-                    if (tempObjective != objective)
+                    if (tempObjective != formattedObjective)
                     {
                         newObjectiveList.Add(tempObjective);
                     }
@@ -3922,7 +3922,7 @@ public static class MissionFunctions
             {
                 foreach (string tempObjective in missionManager.objectiveList)
                 {
-                    if (tempObjective != objective)
+                    if (tempObjective != formattedObjective)
                     {
                         newObjectiveList.Add(tempObjective);
                     }

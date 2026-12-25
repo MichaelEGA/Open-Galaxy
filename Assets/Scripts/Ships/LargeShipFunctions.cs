@@ -207,7 +207,7 @@ public static class LargeShipFunctions
 
         if (hud != null)
         {
-            hud.currentMessage = largeShip.name.ToUpper() + " jumped to hyperspace";
+            hud.currentMessage = largeShip.name.ToUpper() + " exited hyperspace";
         }
 
         largeShip.exitingHyperspace = false;

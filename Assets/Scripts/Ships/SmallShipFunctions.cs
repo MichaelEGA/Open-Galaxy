@@ -183,38 +183,46 @@ public static class SmallShipFunctions
     //This gets the input to control the ship from either OGInput script or the AI Controller
     public static void GetInput(SmallShip smallShip)
     {
-        if (smallShip.isAI == false)
+        if (smallShip != null)
         {
-            //This gets the OGInput function
-            if (smallShip.ogInput == null)
+            if (smallShip.isAI == false)
             {
-                smallShip.ogInput = OGInputFunctions.GetOGInput();
-            }
+                //This gets the OGInput function
+                if (smallShip.ogInput == null)
+                {
+                    smallShip.ogInput = OGInputFunctions.GetOGInput();
+                }
 
-            smallShip.rollInput = smallShip.ogInput.rollInput;
-            smallShip.thrustInput = smallShip.ogInput.thrustInput;
-            smallShip.pitchInput = smallShip.ogInput.pitchInput;
-            smallShip.turnInput = smallShip.ogInput.turnInput;
-            smallShip.powerToShields = smallShip.ogInput.powerToShields;
-            smallShip.powerToEngine = smallShip.ogInput.powerToEngine;
-            smallShip.powerToLasers = smallShip.ogInput.powerToLasers;
-            smallShip.resetPowerLevels = smallShip.ogInput.resetPowerLevels;
-            smallShip.getNextTarget = smallShip.ogInput.getNextTarget;
-            smallShip.getNextEnemy = smallShip.ogInput.getNextEnemy;
-            smallShip.getClosestEnemy = smallShip.ogInput.getClosestEnemy;
-            smallShip.selectTargetInFront = smallShip.ogInput.selectTargetInFront;
-            smallShip.fireWeapon = smallShip.ogInput.fireWeapon;
-            smallShip.rapidFire = smallShip.ogInput.rapidFire;
-            smallShip.toggleWeapons = smallShip.ogInput.toggleWeapons;
-            smallShip.toggleWeaponNumber = smallShip.ogInput.toggleWeaponNumber;
-            smallShip.matchSpeed = smallShip.ogInput.matchSpeed;
-            smallShip.focusCamera = smallShip.ogInput.focusCamera;
-            smallShip.fireCounterMeasures = smallShip.ogInput.fireCounterMeasures;
+                if (smallShip.ogInput != null)
+                {
+                    smallShip.rollInput = smallShip.ogInput.rollInput;
+                    smallShip.thrustInput = smallShip.ogInput.thrustInput;
+                    smallShip.pitchInput = smallShip.ogInput.pitchInput;
+                    smallShip.turnInput = smallShip.ogInput.turnInput;
+                    smallShip.powerToShields = smallShip.ogInput.powerToShields;
+                    smallShip.powerToEngine = smallShip.ogInput.powerToEngine;
+                    smallShip.powerToLasers = smallShip.ogInput.powerToLasers;
+                    smallShip.resetPowerLevels = smallShip.ogInput.resetPowerLevels;
+                    smallShip.getNextTarget = smallShip.ogInput.getNextTarget;
+                    smallShip.getNextEnemy = smallShip.ogInput.getNextEnemy;
+                    smallShip.getClosestEnemy = smallShip.ogInput.getClosestEnemy;
+                    smallShip.selectTargetInFront = smallShip.ogInput.selectTargetInFront;
+                    smallShip.fireWeapon = smallShip.ogInput.fireWeapon;
+                    smallShip.rapidFire = smallShip.ogInput.rapidFire;
+                    smallShip.toggleWeapons = smallShip.ogInput.toggleWeapons;
+                    smallShip.toggleWeaponNumber = smallShip.ogInput.toggleWeaponNumber;
+                    smallShip.matchSpeed = smallShip.ogInput.matchSpeed;
+                    smallShip.focusCamera = smallShip.ogInput.focusCamera;
+                    smallShip.fireCounterMeasures = smallShip.ogInput.fireCounterMeasures;
+                }
+            }
+            else if (smallShip.isAI == true & smallShip.automaticRotationTurnAround == false & smallShip.automaticRotationSpin == false & smallShip.controlLock == false)
+            {
+                SmallShipAIFunctions.GetAIInput(smallShip);
+            }
         }
-        else if (smallShip.isAI == true & smallShip.automaticRotationTurnAround == false & smallShip.automaticRotationSpin == false & smallShip.controlLock == false)
-        {
-            SmallShipAIFunctions.GetAIInput(smallShip);
-        }
+
+        
     }
 
     //This causes the ship to match the speed of it's target (not used by AI)

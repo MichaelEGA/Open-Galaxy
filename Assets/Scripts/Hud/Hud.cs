@@ -196,58 +196,61 @@ public class Hud : MonoBehaviour
         // --- MISSION OBJECTIVES PANEL (Top-Left) ---
         leftPanelWidth = 220f;
         float missionDrop = 10f;
-        float dropAmount = 16;
+        float textWidth = leftPanelWidth - 24f;
 
         missionPanel = new Rect(16f, 16f, leftPanelWidth, 10f + lastMissionDropHeight);
         GUI.Box(missionPanel, "");
 
-        GUI.Label(new Rect(missionPanel.x + 12f, missionPanel.y + missionDrop, leftPanelWidth - 24f, 22f), "MISSION OBJECTIVES", headerStyle);
+        GUI.Label(new Rect(missionPanel.x + 12f, missionPanel.y + missionDrop, textWidth, 22f), "MISSION OBJECTIVES", headerStyle);
+        missionDrop += 22f; // Space below header
+
+        string combinedObjectives = "No active objectives";
 
         if (missionObjectives != null && missionObjectives.Count > 0)
         {
-            foreach (string objective in missionObjectives)
-            {
-                missionDrop += dropAmount;
-                GUI.Label(new Rect(missionPanel.x + 12f, missionPanel.y + missionDrop, leftPanelWidth - 24f, 22f), objective);
-            }
-        }
-        else
-        {
-            missionDrop += dropAmount;
-            GUI.Label(new Rect(missionPanel.x + 12f, missionPanel.y + missionDrop, leftPanelWidth - 24f, 22f), "No active objectives");
+            combinedObjectives = string.Join("\n", missionObjectives);
         }
 
-        lastMissionDropHeight = missionDrop + 16f;
+        // Calculate exact height needed for the text box (handles word-wrapping automatically)
+        GUIContent objectivesContent = new GUIContent(combinedObjectives);
+        float objectivesHeight = GUI.skin.label.CalcHeight(objectivesContent, textWidth);
+
+        GUI.Label(new Rect(missionPanel.x + 12f, missionPanel.y + missionDrop, textWidth, objectivesHeight), objectivesContent);
+
+        lastMissionDropHeight = missionDrop + objectivesHeight + 6f;
     }
     
     void CommsPanel()
     {
-        // --- COMMS / IN-GAME MESSAGES PANEL (Directly below Mission Objectives) ---
-        float dropAmount = 16;
         float commsDrop = 10f;
         float panelSpacing = 12f;
         float commsY = missionPanel.y + missionPanel.height + panelSpacing;
+        float textWidth = leftPanelWidth - 24f;
 
         Rect commsPanel = new Rect(16f, commsY, leftPanelWidth, 10f + lastCommsDropHeight);
         GUI.Box(commsPanel, "");
 
-        GUI.Label(new Rect(commsPanel.x + 12f, commsPanel.y + commsDrop, leftPanelWidth - 24f, 22f), "COMMS", headerStyle);
+        GUI.Label(new Rect(commsPanel.x + 12f, commsPanel.y + commsDrop, textWidth, 22f), "COMMS", headerStyle);
+        commsDrop += 22f; // Space below header
+
+        string combinedText = "Channel quiet...";
 
         if (commsMessages != null && commsMessages.Count > 0)
         {
-            foreach (string msg in commsMessages)
-            {
-                commsDrop += dropAmount;
-                GUI.Label(new Rect(commsPanel.x + 12f, commsPanel.y + commsDrop, leftPanelWidth - 24f, 22f), msg);
-            }
-        }
-        else
-        {
-            commsDrop += dropAmount;
-            GUI.Label(new Rect(commsPanel.x + 12f, commsPanel.y + commsDrop, leftPanelWidth - 24f, 22f), "Channel quiet...");
+            // Grab up to the last 3 messages, reverse them (newest first), and join with newlines
+            int count = Mathf.Min(3, commsMessages.Count);
+            var recentMessages = commsMessages.GetRange(commsMessages.Count - count, count);
+            recentMessages.Reverse();
+            combinedText = string.Join("\n", recentMessages);
         }
 
-        lastCommsDropHeight = commsDrop + 16f;
+        // Calculate exact height needed for the text box (handles word-wrapping automatically)
+        GUIContent textContent = new GUIContent(combinedText);
+        float textHeight = GUI.skin.label.CalcHeight(textContent, textWidth);
+
+        GUI.Label(new Rect(commsPanel.x + 12f, commsPanel.y + commsDrop, textWidth, textHeight), textContent);
+
+        lastCommsDropHeight = commsDrop + textHeight + 6f;
     }
 
     void CompassPanel()
@@ -560,14 +563,16 @@ public class Hud : MonoBehaviour
         }
     }
 
-    public void AddCommsMessage(string sender, string message)
+    #region public void functions
+
+    public void AddCommsMessage(string message)
     {
-        commsMessages.Add($"{sender}: {message}");
-        if (commsMessages.Count > maxCommsMessages)
-        {
-            commsMessages.RemoveAt(0); // Removes the oldest message
-        }
+        int minutes = Mathf.FloorToInt(Time.timeSinceLevelLoad / 60f);
+        int seconds = Mathf.FloorToInt(Time.timeSinceLevelLoad % 60f);
+        commsMessages.Add($"[{minutes:00}:{seconds:00}] {message}");
     }
+
+    #endregion
 
     #region Utils
 

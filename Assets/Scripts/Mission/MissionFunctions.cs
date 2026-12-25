@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using UnityEngine;
@@ -942,7 +943,11 @@ public static class MissionFunctions
         if (message != "none")
         {
             Hud hud = GetHud();
-            hud.commsMessages.Add(message);
+
+            if (hud != null)
+            {
+                hud.AddCommsMessage(message);
+            }
         }
 
         if (audio != "none" & internalAudioFile != "true")
@@ -1942,7 +1947,7 @@ public static class MissionFunctions
         {
             Hud hud = GetHud();
 
-            hud.commsMessages.Add(message);
+            hud.AddCommsMessage(message);
         }
 
         if (audio != "none" & internalAudioFile != "true")
@@ -3855,6 +3860,8 @@ public static class MissionFunctions
         string objective = missionEvent.data2;
         List<string> newObjectiveList = new List<string>();
 
+        objective = "- " +CultureInfo.CurrentCulture.TextInfo.ToTitleCase(objective.ToLower()); //format objective
+
         Hud hud = GetHud();
 
         if (missionManager.objectiveList == null)
@@ -3875,7 +3882,7 @@ public static class MissionFunctions
 
                 missionManager.objectiveList = newObjectiveList.ToArray();
 
-                hud.missionObjectives.AddRange(missionManager.objectiveList);
+                hud.missionObjectives = missionManager.objectiveList.ToList();
 
                 hud.currentMessage = "NEW OBJECTIVE: " + objective;
             }
@@ -3890,7 +3897,7 @@ public static class MissionFunctions
 
                     missionManager.objectiveList = newObjectiveList.ToArray();
 
-                    hud.missionObjectives.AddRange(missionManager.objectiveList);
+                    hud.missionObjectives = missionManager.objectiveList.ToList();
                 }
 
                 hud.currentMessage = "OBJECTIVE CANCELLED: " + objective;
@@ -3904,7 +3911,9 @@ public static class MissionFunctions
                         newObjectiveList.Add(tempObjective);
                     }
 
-                    missionManager.objectiveList = newObjectiveList.ToArray();
+                    hud.missionObjectives = missionManager.objectiveList.ToList();
+
+                    hud.missionObjectives.AddRange(missionManager.objectiveList);
                 }
 
                 hud.currentMessage = "OBJECTIVE COMPLETED: " + objective;
@@ -3918,12 +3927,16 @@ public static class MissionFunctions
                         newObjectiveList.Add(tempObjective);
                     }
 
-                    missionManager.objectiveList = newObjectiveList.ToArray();
+                    hud.missionObjectives = missionManager.objectiveList.ToList();
+
+                    hud.missionObjectives.AddRange(missionManager.objectiveList);
                 }
             }
             else if (mode == "clearallobjectives")
             {
                 missionManager.objectiveList = newObjectiveList.ToArray();
+
+                hud.missionObjectives = missionManager.objectiveList.ToList();
             }
         }
     }

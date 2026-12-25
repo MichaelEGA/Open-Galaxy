@@ -18,6 +18,7 @@ public class Hud : MonoBehaviour
     public bool targetBraceAndOffscreenArrow = true;
     public bool waypointAndOffscreenArrow = true;
     public bool systemtranforms = true;
+    public bool torpedoLock = true;
 
     //Telemetry Panel
     [HideInInspector] GUIStyle headerStyle;
@@ -87,6 +88,7 @@ public class Hud : MonoBehaviour
                 if (targetBraceAndOffscreenArrow == true) { TargetBraceAndOffscreenArrow(); }
                 if (waypointAndOffscreenArrow == true) { WaypointAndOffscreenArrow(); }
                 if (systemtranforms == true) { SystemTransformsMarker(); }
+                if (torpedoLock == true) { TorpedoLock(); }
             }
         }
     }
@@ -121,6 +123,9 @@ public class Hud : MonoBehaviour
         drop += dropAmount;
         float throttle = (smallShip.thrustSpeed / smallShip.speedRating) * 100;
         GUI.Label(new Rect(telemetryPanel.x + 12f, telemetryPanel.y + drop, 156f, 22f), $"Throttle: {throttle:F1}");
+
+        drop += dropAmount;
+        GUI.Label(new Rect(telemetryPanel.x + 12f, telemetryPanel.y + drop, 156f, 22f), $"Match Speed: {smallShip.matchSpeed:F1}");
 
         drop += dropAmount + 5;
         GUI.Label(new Rect(telemetryPanel.x + 12f, telemetryPanel.y + drop, 156f, 22f), "SHIELDS", headerStyle);
@@ -607,6 +612,11 @@ public class Hud : MonoBehaviour
         }
 
         GUI.color = previousColor;
+    }
+
+    void TorpedoLock()
+    {
+
     }
 
     #region public void functions

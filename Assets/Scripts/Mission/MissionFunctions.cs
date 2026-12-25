@@ -3894,11 +3894,11 @@ public static class MissionFunctions
                     {
                         newObjectiveList.Add(tempObjective);
                     }
-
-                    missionManager.objectiveList = newObjectiveList.ToArray();
-
-                    hud.missionObjectives = missionManager.objectiveList.ToList();
                 }
+
+                missionManager.objectiveList = newObjectiveList.ToArray();
+
+                hud.missionObjectives = missionManager.objectiveList.ToList();
 
                 hud.currentMessage = "OBJECTIVE CANCELLED: " + objective;
             }
@@ -3910,11 +3910,11 @@ public static class MissionFunctions
                     {
                         newObjectiveList.Add(tempObjective);
                     }
-
-                    hud.missionObjectives = missionManager.objectiveList.ToList();
-
-                    hud.missionObjectives.AddRange(missionManager.objectiveList);
                 }
+
+                missionManager.objectiveList = newObjectiveList.ToArray();
+
+                hud.missionObjectives = missionManager.objectiveList.ToList();
 
                 hud.currentMessage = "OBJECTIVE COMPLETED: " + objective;
             }
@@ -3926,11 +3926,11 @@ public static class MissionFunctions
                     {
                         newObjectiveList.Add(tempObjective);
                     }
-
-                    hud.missionObjectives = missionManager.objectiveList.ToList();
-
-                    hud.missionObjectives.AddRange(missionManager.objectiveList);
                 }
+
+                missionManager.objectiveList = newObjectiveList.ToArray();
+
+                hud.missionObjectives = missionManager.objectiveList.ToList();
             }
             else if (mode == "clearallobjectives")
             {

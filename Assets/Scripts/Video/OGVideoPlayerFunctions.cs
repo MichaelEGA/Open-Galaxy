@@ -74,6 +74,10 @@ public static class OGVideoPlayerFunctions
                         {
                             if (videoClip.name.Contains(name))
                             {
+                                //This turns off the hud
+                                Hud hud = MissionFunctions.GetHud();
+                                hud.displayHud = false;
+
                                 //This event series is paused
                                 MissionManager missionManager = MissionFunctions.GetMissionManager();
                                 missionManager.pauseEventSeries = true;
@@ -119,6 +123,10 @@ public static class OGVideoPlayerFunctions
                         {
                             if (videoAddress.Contains(name))
                             {
+                                //This turns off the hud
+                                Hud hud = MissionFunctions.GetHud();
+                                hud.displayHud = false;
+
                                 //This event series is paused
                                 MissionManager missionManager = MissionFunctions.GetMissionManager();
                                 missionManager.pauseEventSeries = true;
@@ -189,6 +197,10 @@ public static class OGVideoPlayerFunctions
             MissionManager missionManager = MissionFunctions.GetMissionManager();
             missionManager.pauseEventSeries = false;
             Time.timeScale = 1;
+
+            //This turns the hud back on
+            Hud hud = MissionFunctions.GetHud();
+            hud.displayHud = true;
         }
     }
 

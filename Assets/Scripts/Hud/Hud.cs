@@ -3,16 +3,17 @@ using UnityEngine;
 
 public class Hud : MonoBehaviour
 {
-    //References
+    // References
     private Scene scene;
     public SmallShip smallShip;
 
-    //Settings
+    // Settings
     public bool displayHud = true;
     public bool telemetryPanel = true;
     public bool missionObjectivesPanel = true;
     public bool commsPanel = true;
     public bool compassPanel = true;
+    public bool commandPanel = false;
     public bool messagePanel = true;
     public bool centerReticle = true;
     public bool targetBraceAndOffscreenArrow = true;
@@ -20,43 +21,53 @@ public class Hud : MonoBehaviour
     public bool systemtranforms = true;
     public bool torpedoLock = true;
 
-    //Telemetry Panel
+    // Titles
+    private GUIStyle panelTitleStyle;
+
+    // Telemetry Panel
     [HideInInspector] GUIStyle headerStyle;
     private float lastDropHeight;
-    
-    //Message Panel
+
+    // Message Panel
     private GUIStyle messageBarStyle;
     private Texture2D solidGreyTexture;
     public string currentMessage = "";
     private float lastMissionDropHeight = 50f;
 
-    //Objectives Panel
+    // Objectives Panel
     private Rect missionPanel;
     float leftPanelWidth;
     public List<string> missionObjectives = new List<string> { };
 
-    //Comms Panel
+    // Comms Panel
     private float lastCommsDropHeight = 50f;
-    public int maxCommsMessages = 5; // Keeps the panel from growing too tall
+    public int maxCommsMessages = 5;
     public List<string> commsMessages = new List<string> { };
 
-    //Reticle
+    // Command/Info Panel
+    public string commandPanelTitle = "COMMAND";
+    public bool commandTextPanel = true;
+    public string commandPanelText = "UP: I'm on him! DOWN: Get him two. RIGHT: It's yours three. LEFT: Let him go...";
+    private GUIStyle commandPanelTextStyle;
+
+    // Reticle
     private Texture2D reticleTex;
     private Texture2D autoAimCircleTex;
-    public float autoAimRadius = 120f; // Adjust this in Inspector to match your auto-aim cone
+    public float autoAimRadius = 120f;
     private Texture2D arrowTex;
 
-    //Waypoint
-    public bool waypointIsActive = false; 
+    // Waypoint
+    public bool waypointIsActive = false;
     private Texture2D waypointDiamondTex;
 
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
+    //Flash White
+    private float whiteFlashRemaining;
+    private float whiteFlashDuration;
+
     void Start()
     {
-       
     }
 
-    // Update is called once per frame
     void Update()
     {
         if (scene == null)
@@ -64,13 +75,12 @@ public class Hud : MonoBehaviour
             scene = SceneFunctions.GetScene();
         }
 
-        if (scene != null)
+        if (scene != null && scene.mainShip != null)
         {
-            if (scene.mainShip != null)
-            {
-                smallShip = scene.mainShip.GetComponent<SmallShip>();
-            }
+            smallShip = scene.mainShip.GetComponent<SmallShip>();
         }
+
+        whiteFlashRemaining = Mathf.Max(0f, whiteFlashRemaining - Time.deltaTime);
     }
 
     void OnGUI()
@@ -82,6 +92,7 @@ public class Hud : MonoBehaviour
                 if (telemetryPanel == true) { TelemetryPanel(); }
                 if (missionObjectivesPanel == true) { MissionObjectivesPanel(); }
                 if (commsPanel == true) { CommsPanel(); }
+                if (commandPanel == true) { CommandPanel(); }
                 if (compassPanel == true) { CompassPanel(); }
                 if (messagePanel == true) { MessagePanel(); }
                 if (centerReticle == true) { CenterReticle(); }
@@ -90,6 +101,16 @@ public class Hud : MonoBehaviour
                 if (systemtranforms == true) { SystemTransformsMarker(); }
                 if (torpedoLock == true) { TorpedoLock(); }
             }
+        }
+
+        if (whiteFlashRemaining > 0f && whiteFlashDuration > 0f)
+        {
+            Color previousColor = GUI.color;
+            float alpha = whiteFlashRemaining / whiteFlashDuration;
+
+            GUI.color = new Color(1f, 1f, 1f, alpha);
+            GUI.DrawTexture(new Rect(0f, 0f, Screen.width, Screen.height), Texture2D.whiteTexture);
+            GUI.color = previousColor;
         }
     }
 
@@ -106,12 +127,13 @@ public class Hud : MonoBehaviour
             };
         }
 
-        // --- TELEMETRY PANEL (Top-Right) ---
-        float drop = 10;
-        float dropAmount = 16;
+        float dropAmount = 16f;
+        Rect telemetryPanel = new Rect(Screen.width - 196f, 16f, 180f, 10f + lastDropHeight);
 
-        Rect telemetryPanel = new Rect(Screen.width - 196f, 16f, 180f, 10 + (lastDropHeight));
-        GUI.Box(telemetryPanel, "");
+        DrawPanelBackground(telemetryPanel);
+        DrawPanelTitle(telemetryPanel, "TELEMETRY");
+
+        float drop = 36f;
 
         GUI.Label(new Rect(telemetryPanel.x + 12f, telemetryPanel.y + drop, 156f, 22f), "ENGINE", headerStyle);
 
@@ -127,7 +149,7 @@ public class Hud : MonoBehaviour
         drop += dropAmount;
         GUI.Label(new Rect(telemetryPanel.x + 12f, telemetryPanel.y + drop, 156f, 22f), $"Match Speed: {smallShip.matchSpeed:F1}");
 
-        drop += dropAmount + 5;
+        drop += dropAmount + 5f;
         GUI.Label(new Rect(telemetryPanel.x + 12f, telemetryPanel.y + drop, 156f, 22f), "SHIELDS", headerStyle);
 
         drop += dropAmount;
@@ -139,7 +161,7 @@ public class Hud : MonoBehaviour
         drop += dropAmount;
         GUI.Label(new Rect(telemetryPanel.x + 12f, telemetryPanel.y + drop, 156f, 22f), $"Hull: {smallShip.hullLevel:F1}");
 
-        drop += dropAmount + 5;
+        drop += dropAmount + 5f;
         GUI.Label(new Rect(telemetryPanel.x + 12f, telemetryPanel.y + drop, 156f, 22f), "ENERGY", headerStyle);
 
         drop += dropAmount;
@@ -157,7 +179,7 @@ public class Hud : MonoBehaviour
         drop += dropAmount;
         GUI.Label(new Rect(telemetryPanel.x + 12f, telemetryPanel.y + drop, 156f, 22f), $"Charge: {smallShip.laserCharge:F1}");
 
-        drop += dropAmount + 5;
+        drop += dropAmount + 5f;
         GUI.Label(new Rect(telemetryPanel.x + 12f, telemetryPanel.y + drop, 156f, 22f), "WEAPONS", headerStyle);
 
         drop += dropAmount;
@@ -168,7 +190,7 @@ public class Hud : MonoBehaviour
 
         if (smallShip.target != null)
         {
-            drop += dropAmount + 5;
+            drop += dropAmount + 5f;
             GUI.Label(new Rect(telemetryPanel.x + 12f, telemetryPanel.y + drop, 156f, 22f), "TARGET", headerStyle);
 
             drop += dropAmount;
@@ -188,29 +210,27 @@ public class Hud : MonoBehaviour
 
         if (smallShip.waypointIsActive == true & smallShip.waypoint != null)
         {
-            drop += dropAmount + 5;
+            drop += dropAmount + 5f;
             GUI.Label(new Rect(telemetryPanel.x + 12f, telemetryPanel.y + drop, 156f, 22f), "WAYPOINT", headerStyle);
 
             drop += dropAmount;
             GUI.Label(new Rect(telemetryPanel.x + 12f, telemetryPanel.y + drop, 156f, 22f), $"Distance: {smallShip.waypointDistance:F1}");
         }
 
-        lastDropHeight = drop + 16;
+        lastDropHeight = drop + 16f;
     }
 
     void MissionObjectivesPanel()
     {
-        // --- MISSION OBJECTIVES PANEL (Top-Left) ---
         leftPanelWidth = 220f;
-        float missionDrop = 10f;
         float textWidth = leftPanelWidth - 24f;
 
         missionPanel = new Rect(16f, 16f, leftPanelWidth, 10f + lastMissionDropHeight);
-        GUI.Box(missionPanel, "");
 
-        GUI.Label(new Rect(missionPanel.x + 12f, missionPanel.y + missionDrop, textWidth, 22f), "MISSION OBJECTIVES", headerStyle);
-        missionDrop += 22f; // Space below header
+        DrawPanelBackground(missionPanel);
+        DrawPanelTitle(missionPanel, "MISSION OBJECTIVES");
 
+        float missionDrop = 36f;
         string combinedObjectives = "No active objectives";
 
         if (missionObjectives != null && missionObjectives.Count > 0)
@@ -218,65 +238,89 @@ public class Hud : MonoBehaviour
             combinedObjectives = string.Join("\n", missionObjectives);
         }
 
-        // Calculate exact height needed for the text box (handles word-wrapping automatically)
         GUIContent objectivesContent = new GUIContent(combinedObjectives);
         float objectivesHeight = GUI.skin.label.CalcHeight(objectivesContent, textWidth);
 
-        GUI.Label(new Rect(missionPanel.x + 12f, missionPanel.y + missionDrop, textWidth, objectivesHeight), objectivesContent);
+        GUI.Label(
+            new Rect(missionPanel.x + 12f, missionPanel.y + missionDrop, textWidth, objectivesHeight),
+            objectivesContent);
 
         lastMissionDropHeight = missionDrop + objectivesHeight + 6f;
     }
-    
+
     void CommsPanel()
     {
-        float commsDrop = 10f;
         float panelSpacing = 12f;
         float commsY = missionPanel.y + missionPanel.height + panelSpacing;
         float textWidth = leftPanelWidth - 24f;
 
         Rect commsPanel = new Rect(16f, commsY, leftPanelWidth, 10f + lastCommsDropHeight);
-        GUI.Box(commsPanel, "");
 
-        GUI.Label(new Rect(commsPanel.x + 12f, commsPanel.y + commsDrop, textWidth, 22f), "COMMS", headerStyle);
-        commsDrop += 22f; // Space below header
+        DrawPanelBackground(commsPanel);
+        DrawPanelTitle(commsPanel, "COMMS");
 
+        float commsDrop = 36f;
         string combinedText = "Channel quiet...";
 
         if (commsMessages != null && commsMessages.Count > 0)
         {
-            // Grab up to the last 3 messages, reverse them (newest first), and join with newlines
             int count = Mathf.Min(3, commsMessages.Count);
             var recentMessages = commsMessages.GetRange(commsMessages.Count - count, count);
             recentMessages.Reverse();
             combinedText = string.Join("\n", recentMessages);
         }
 
-        // Calculate exact height needed for the text box (handles word-wrapping automatically)
         GUIContent textContent = new GUIContent(combinedText);
         float textHeight = GUI.skin.label.CalcHeight(textContent, textWidth);
 
-        GUI.Label(new Rect(commsPanel.x + 12f, commsPanel.y + commsDrop, textWidth, textHeight), textContent);
+        GUI.Label(
+            new Rect(commsPanel.x + 12f, commsPanel.y + commsDrop, textWidth, textHeight),
+            textContent);
 
         lastCommsDropHeight = commsDrop + textHeight + 6f;
     }
 
     void CompassPanel()
     {
-        // --- NEW SIMPLE COMPASS (Top-Center) ---
         float heading = Mathf.Repeat(smallShip.transform.eulerAngles.y, 360f);
         string[] cardinals = { "N", "NE", "E", "SE", "S", "SW", "W", "NW" };
         string dir = cardinals[Mathf.RoundToInt(heading / 45f) % 8];
 
-        Rect compassRect = new Rect((Screen.width * 0.5f) - 70f, 16f, 140f, 32f);
-        GUI.Box(compassRect, "");
+        float compassY = commandPanel
+            ? GetCommandPanelRect().yMax + 12f
+            : 16f;
+
+        Rect compassRect = new Rect((Screen.width * 0.5f) - 70f, compassY, 140f, 32f);
+        DrawPanelBackground(compassRect);
 
         GUIStyle centerStyle = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter };
         GUI.Label(compassRect, $"HDG: {heading:000}° ({dir})", centerStyle);
     }
 
+    void CommandPanel()
+    {
+        const float padding = 12f;
+        const float titleBarHeight = 28f;
+        const float contentGap = 4f;
+
+        Rect panelRect = GetCommandPanelRect();
+        float textWidth = panelRect.width - padding * 2f;
+        float contentHeight = panelRect.height - titleBarHeight;
+
+        DrawPanelBackground(panelRect);
+        DrawPanelTitle(panelRect, commandPanelTitle);
+        GUI.Label(
+            new Rect(
+                panelRect.x + padding,
+                panelRect.y + titleBarHeight + contentGap,
+                textWidth,
+                contentHeight - contentGap - padding),
+            new GUIContent(commandPanelText),
+            commandPanelTextStyle);
+    }
+
     void MessagePanel()
     {
-        // --- BOTTOM BAR ---
         if (solidGreyTexture == null)
         {
             solidGreyTexture = new Texture2D(1, 1);
@@ -292,10 +336,10 @@ public class Hud : MonoBehaviour
                 fontSize = 16,
                 fontStyle = FontStyle.Bold,
                 normal =
-                    {
-                        background = solidGreyTexture,
-                        textColor = Color.white
-                    }
+                {
+                    background = solidGreyTexture,
+                    textColor = Color.white
+                }
             };
         }
 
@@ -308,7 +352,6 @@ public class Hud : MonoBehaviour
 
     void CenterReticle()
     {
-        // --- CENTER RETICLE & AUTO-AIM ZONE ---
         if (reticleTex == null)
         {
             reticleTex = new Texture2D(1, 1);
@@ -318,14 +361,12 @@ public class Hud : MonoBehaviour
 
         if (autoAimCircleTex == null)
         {
-            // Generates a 256x256 white ring with 2.5px line thickness
             autoAimCircleTex = CreateCircleTexture(256, 2.5f, new Color(1f, 1f, 1f, 0.45f));
         }
 
         float centerX = Screen.width * 0.5f;
         float centerY = Screen.height * 0.5f;
 
-        // 1. Draw the larger Auto-Aim Zone Circle
         float circleDiameter = autoAimRadius * 2f;
         Rect autoAimRect = new Rect(
             centerX - autoAimRadius,
@@ -335,24 +376,18 @@ public class Hud : MonoBehaviour
         );
         GUI.DrawTexture(autoAimRect, autoAimCircleTex);
 
-        // 2. Draw the Center Crosshair Reticle
-        GUI.color = new Color(1f, 1f, 1f, 0.9f); // Crisp white
+        GUI.color = new Color(1f, 1f, 1f, 0.9f);
         float tickLength = 8f;
         float tickThickness = 2f;
         float centerGap = 5f;
 
-        // Center dot
         GUI.DrawTexture(new Rect(centerX - 1.5f, centerY - 1.5f, 3f, 3f), reticleTex);
-        // Left tick
         GUI.DrawTexture(new Rect(centerX - centerGap - tickLength, centerY - (tickThickness * 0.5f), tickLength, tickThickness), reticleTex);
-        // Right tick
         GUI.DrawTexture(new Rect(centerX + centerGap, centerY - (tickThickness * 0.5f), tickLength, tickThickness), reticleTex);
-        // Top tick
         GUI.DrawTexture(new Rect(centerX - (tickThickness * 0.5f), centerY - centerGap - tickLength, tickThickness, tickLength), reticleTex);
-        // Bottom tick
         GUI.DrawTexture(new Rect(centerX - (tickThickness * 0.5f), centerY + centerGap, tickThickness, tickLength), reticleTex);
 
-        GUI.color = Color.white; // Reset GUI color
+        GUI.color = Color.white;
     }
 
     void TargetBraceAndOffscreenArrow()
@@ -360,7 +395,6 @@ public class Hud : MonoBehaviour
         float centerX = Screen.width * 0.5f;
         float centerY = Screen.height * 0.5f;
 
-        // --- TARGET BRACE (ON-SCREEN) & ORBITING ARROW (OFF-SCREEN) ---
         if (smallShip.target != null && Camera.main != null)
         {
             if (arrowTex == null)
@@ -368,22 +402,18 @@ public class Hud : MonoBehaviour
                 arrowTex = CreateArrowTexture(24, Color.white);
             }
 
-            // Convert target world position to screen space
             Vector3 screenPos = Camera.main.WorldToScreenPoint(smallShip.target.transform.position);
             bool isBehind = screenPos.z < 0f;
 
-            // Flip coordinates if the target is behind the camera
             if (isBehind)
             {
                 screenPos.x = Screen.width - screenPos.x;
                 screenPos.y = Screen.height - screenPos.y;
             }
 
-            // Convert Unity screen space (bottom-left 0,0) to OnGUI space (top-left 0,0)
             float guiX = screenPos.x;
             float guiY = Screen.height - screenPos.y;
 
-            // Check if target is within screen bounds (with a small 20px margin) and in front of camera
             bool isOnScreen = !isBehind &&
                               guiX >= 20f && guiX <= Screen.width - 20f &&
                               guiY >= 20f && guiY <= Screen.height - 20f;
@@ -392,10 +422,9 @@ public class Hud : MonoBehaviour
 
             if (isOnScreen)
             {
-                // --- DRAW TARGET BRACE (4 Corner Brackets) ---
-                float boxSize = 44f; // Overall size of the target box
+                float boxSize = 44f;
                 float halfBox = boxSize * 0.5f;
-                float cornerLen = 10f; // Length of each bracket arm
+                float cornerLen = 10f;
                 float lineThick = 2f;
 
                 float left = guiX - halfBox;
@@ -403,70 +432,60 @@ public class Hud : MonoBehaviour
                 float top = guiY - halfBox;
                 float bottom = guiY + halfBox;
 
-                // Top-Left Corner
                 GUI.DrawTexture(new Rect(left, top, cornerLen, lineThick), reticleTex);
                 GUI.DrawTexture(new Rect(left, top, lineThick, cornerLen), reticleTex);
-
-                // Top-Right Corner
                 GUI.DrawTexture(new Rect(right - cornerLen, top, cornerLen, lineThick), reticleTex);
                 GUI.DrawTexture(new Rect(right - lineThick, top, lineThick, cornerLen), reticleTex);
-
-                // Bottom-Left Corner
                 GUI.DrawTexture(new Rect(left, bottom - lineThick, cornerLen, lineThick), reticleTex);
                 GUI.DrawTexture(new Rect(left, bottom - cornerLen, lineThick, cornerLen), reticleTex);
-
-                // Bottom-Right Corner
                 GUI.DrawTexture(new Rect(right - cornerLen, bottom - lineThick, cornerLen, lineThick), reticleTex);
                 GUI.DrawTexture(new Rect(right - lineThick, bottom - cornerLen, lineThick, cornerLen), reticleTex);
 
-                // --- DRAW INTERCEPT POINT (LEAD INDICATOR SQUARE) ---
-                //This gets the intercept point and calculates it's onscreen position
-                Vector3 interceptPosition = GameObjectUtils.CalculateInterceptPoint(smallShip.transform.position, smallShip.target.transform.position, smallShip.targetRigidbody.linearVelocity, 750);
-                Vector3 screenPosition = Camera.main.WorldToScreenPoint(interceptPosition);
-
-                // Only draw if the intercept point is in front of the camera
-                if (screenPosition.z > 0f)
+                if (smallShip.targetLargeShip == null) //This prevents the intercept point showing on large ships
                 {
-                    float intGuiX = screenPosition.x;
-                    float intGuiY = Screen.height - screenPosition.y;
+                    Vector3 interceptPosition = GameObjectUtils.CalculateInterceptPoint(
+                    smallShip.transform.position,
+                    smallShip.target.transform.position,
+                    smallShip.targetRigidbody.linearVelocity,
+                    750);
 
-                    float pipSize = 10f;
-                    float halfPip = pipSize * 0.5f;
-                    float pipThick = 1.5f;
+                    Vector3 screenPosition = Camera.main.WorldToScreenPoint(interceptPosition);
 
-                    float pLeft = intGuiX - halfPip;
-                    float pRight = intGuiX + halfPip;
-                    float pTop = intGuiY - halfPip;
-                    float pBottom = intGuiY + halfPip;
+                    if (screenPosition.z > 0f)
+                    {
+                        float intGuiX = screenPosition.x;
+                        float intGuiY = Screen.height - screenPosition.y;
 
-                    // Top & Bottom edges
-                    GUI.DrawTexture(new Rect(pLeft, pTop, pipSize, pipThick), reticleTex);
-                    GUI.DrawTexture(new Rect(pLeft, pBottom - pipThick, pipSize, pipThick), reticleTex);
-                    // Left & Right edges
-                    GUI.DrawTexture(new Rect(pLeft, pTop, pipThick, pipSize), reticleTex);
-                    GUI.DrawTexture(new Rect(pRight - pipThick, pTop, pipThick, pipSize), reticleTex);
+                        float pipSize = 10f;
+                        float halfPip = pipSize * 0.5f;
+                        float pipThick = 1.5f;
+
+                        float pLeft = intGuiX - halfPip;
+                        float pRight = intGuiX + halfPip;
+                        float pTop = intGuiY - halfPip;
+                        float pBottom = intGuiY + halfPip;
+
+                        GUI.DrawTexture(new Rect(pLeft, pTop, pipSize, pipThick), reticleTex);
+                        GUI.DrawTexture(new Rect(pLeft, pBottom - pipThick, pipSize, pipThick), reticleTex);
+                        GUI.DrawTexture(new Rect(pLeft, pTop, pipThick, pipSize), reticleTex);
+                        GUI.DrawTexture(new Rect(pRight - pipThick, pTop, pipThick, pipSize), reticleTex);
+                    }
                 }
             }
             else
             {
-                // --- DRAW OFF-SCREEN ARROW REVOLVING AROUND AUTO-AIM CIRCLE ---
                 Vector2 screenCenter = new Vector2(centerX, centerY);
                 Vector2 dirToTarget = new Vector2(guiX - centerX, guiY - centerY).normalized;
 
-                // Fallback if target is directly behind (0,0 offset)
                 if (dirToTarget.sqrMagnitude < 0.001f)
                 {
                     dirToTarget = Vector2.up;
                 }
 
-                // Position arrow just outside the auto-aim circle perimeter
                 float orbitDistance = autoAimRadius + 16f;
                 Vector2 arrowPos = screenCenter + (dirToTarget * orbitDistance);
-
-                // Calculate clockwise angle in degrees (0 deg = Up in OnGUI)
                 float angle = Mathf.Atan2(dirToTarget.y, dirToTarget.x) * Mathf.Rad2Deg + 90f;
 
-                // Save current GUI matrix, rotate around the arrow's center, draw, and restore
                 Matrix4x4 matrixBackup = GUI.matrix;
                 GUIUtility.RotateAroundPivot(angle, arrowPos);
 
@@ -479,7 +498,7 @@ public class Hud : MonoBehaviour
                 );
                 GUI.DrawTexture(arrowRect, arrowTex);
 
-                GUI.matrix = matrixBackup; // Crucial: restores unrotated GUI state
+                GUI.matrix = matrixBackup;
             }
         }
     }
@@ -489,7 +508,6 @@ public class Hud : MonoBehaviour
         float centerX = Screen.width * 0.5f;
         float centerY = Screen.height * 0.5f;
 
-        // --- WAYPOINT MARKER (ON-SCREEN) & GREY ORBITING ARROW (OFF-SCREEN) ---
         if (waypointIsActive && smallShip.waypoint != null && Camera.main != null)
         {
             if (arrowTex == null)
@@ -499,7 +517,6 @@ public class Hud : MonoBehaviour
 
             if (waypointDiamondTex == null)
             {
-                // Generates a 28x28 hollow diamond with 2.5px border thickness
                 waypointDiamondTex = CreateDiamondTexture(28, 2.5f, Color.white);
             }
 
@@ -519,12 +536,10 @@ public class Hud : MonoBehaviour
                                 wpGuiX >= 20f && wpGuiX <= Screen.width - 20f &&
                                 wpGuiY >= 20f && wpGuiY <= Screen.height - 20f;
 
-            // Tint the white textures grey
             GUI.color = new Color(0.65f, 0.65f, 0.65f, 0.9f);
 
             if (wpIsOnScreen)
             {
-                // --- DRAW ON-SCREEN WAYPOINT DIAMOND MARKER ---
                 float markerSize = 28f;
                 Rect markerRect = new Rect(
                     wpGuiX - (markerSize * 0.5f),
@@ -536,7 +551,6 @@ public class Hud : MonoBehaviour
             }
             else
             {
-                // --- DRAW OFF-SCREEN GREY ARROW AROUND AUTO-AIM CIRCLE ---
                 Vector2 screenCenter = new Vector2(centerX, centerY);
                 Vector2 dirToWaypoint = new Vector2(wpGuiX - centerX, wpGuiY - centerY).normalized;
 
@@ -545,10 +559,8 @@ public class Hud : MonoBehaviour
                     dirToWaypoint = Vector2.up;
                 }
 
-                // Orbit at the same distance around the auto-aim circle
                 float orbitDistance = autoAimRadius + 16f;
                 Vector2 arrowPos = screenCenter + (dirToWaypoint * orbitDistance);
-
                 float angle = Mathf.Atan2(dirToWaypoint.y, dirToWaypoint.x) * Mathf.Rad2Deg + 90f;
 
                 Matrix4x4 matrixBackup = GUI.matrix;
@@ -566,7 +578,7 @@ public class Hud : MonoBehaviour
                 GUI.matrix = matrixBackup;
             }
 
-            GUI.color = Color.white; // Reset GUI tint
+            GUI.color = Color.white;
         }
     }
 
@@ -575,8 +587,8 @@ public class Hud : MonoBehaviour
         if (scene == null || scene.systemTransformsPool == null || Camera.main == null)
             return;
 
-        float squareSize = 12f;     // Total width and height of the square
-        float borderThickness = 1f; // Line thickness in pixels
+        float squareSize = 12f;
+        float borderThickness = 1f;
         float halfSize = squareSize * 0.5f;
 
         Color previousColor = GUI.color;
@@ -594,19 +606,14 @@ public class Hud : MonoBehaviour
                 float guiX = screenPos.x - halfSize;
                 float guiY = (Screen.height - screenPos.y) - halfSize;
 
-                // Skip drawing if completely off-screen
                 if (guiX < -squareSize || guiX > Screen.width || guiY < -squareSize || guiY > Screen.height)
                     continue;
 
                 Rect rect = new Rect(guiX, guiY, squareSize, squareSize);
 
-                // Top border
                 GUI.DrawTexture(new Rect(rect.x, rect.y, rect.width, borderThickness), Texture2D.whiteTexture);
-                // Bottom border
                 GUI.DrawTexture(new Rect(rect.x, rect.y + rect.height - borderThickness, rect.width, borderThickness), Texture2D.whiteTexture);
-                // Left border
                 GUI.DrawTexture(new Rect(rect.x, rect.y + borderThickness, borderThickness, rect.height - (borderThickness * 2f)), Texture2D.whiteTexture);
-                // Right border
                 GUI.DrawTexture(new Rect(rect.x + rect.width - borderThickness, rect.y + borderThickness, borderThickness, rect.height - (borderThickness * 2f)), Texture2D.whiteTexture);
             }
         }
@@ -616,7 +623,28 @@ public class Hud : MonoBehaviour
 
     void TorpedoLock()
     {
+        if (smallShip == null || (!smallShip.torpedoLockingOn && !smallShip.torpedoLockedOn))
+            return;
 
+        if (!smallShip.torpedoLockedOn &&
+            Mathf.Repeat(Time.timeSinceLevelLoad, 0.5f) >= 0.25f)
+            return;
+
+        float size = 12f;
+        float centerX = Screen.width * 0.5f;
+        float centerY = Screen.height * 0.5f;
+
+        Rect indicator = new Rect(
+            centerX + autoAimRadius - size,
+            centerY - autoAimRadius,
+            size,
+            size
+        );
+
+        Color previousColor = GUI.color;
+        GUI.color = Color.white;
+        GUI.DrawTexture(indicator, Texture2D.whiteTexture);
+        GUI.color = previousColor;
     }
 
     #region public void functions
@@ -626,6 +654,12 @@ public class Hud : MonoBehaviour
         int minutes = Mathf.FloorToInt(Time.timeSinceLevelLoad / 60f);
         int seconds = Mathf.FloorToInt(Time.timeSinceLevelLoad % 60f);
         commsMessages.Add($"[{minutes:00}:{seconds:00}] {message}");
+    }
+
+    public void FlashWhite(float duration = 0.25f)
+    {
+        whiteFlashDuration = Mathf.Max(0f, duration);
+        whiteFlashRemaining = whiteFlashDuration;
     }
 
     #endregion
@@ -641,7 +675,6 @@ public class Hud : MonoBehaviour
         {
             for (int x = 0; x < size; x++)
             {
-                // Manhattan distance creates a crisp diamond shape
                 float dx = Mathf.Abs(x - half + 0.5f);
                 float dy = Mathf.Abs(y - half + 0.5f);
                 float manhattanDist = dx + dy;
@@ -656,6 +689,7 @@ public class Hud : MonoBehaviour
                 }
             }
         }
+
         tex.Apply();
         return tex;
     }
@@ -669,8 +703,7 @@ public class Hud : MonoBehaviour
         {
             for (int x = 0; x < size; x++)
             {
-                // Triangle pointing UP (0 degrees in GUIUtility.RotateAroundPivot)
-                float normY = (float)y / size; // 0 at bottom, 1 at top
+                float normY = (float)y / size;
                 float halfWidthAtY = (1f - normY) * half;
                 float distFromCenterX = Mathf.Abs(x - half + 0.5f);
 
@@ -684,6 +717,7 @@ public class Hud : MonoBehaviour
                 }
             }
         }
+
         tex.Apply();
         return tex;
     }
@@ -704,7 +738,6 @@ public class Hud : MonoBehaviour
 
                 if (dist <= radius && dist >= innerRadius)
                 {
-                    // Anti-alias outer and inner edges
                     float alpha = Mathf.Clamp01(radius - dist) * Mathf.Clamp01(dist - innerRadius);
                     tex.SetPixel(x, y, new Color(color.r, color.g, color.b, color.a * alpha));
                 }
@@ -714,8 +747,74 @@ public class Hud : MonoBehaviour
                 }
             }
         }
+
         tex.Apply();
         return tex;
+    }
+
+    private Rect GetCommandPanelRect()
+    {
+        if (commandPanelTextStyle == null)
+        {
+            commandPanelTextStyle = new GUIStyle(GUI.skin.label)
+            {
+                alignment = TextAnchor.MiddleCenter,
+                wordWrap = true,
+                normal = { textColor = Color.white }
+            };
+        }
+
+        const float panelWidthRatio = 0.5f;
+        const float padding = 12f;
+        const float titleBarHeight = 28f;
+
+        float panelWidth = Screen.width * panelWidthRatio;
+        float textWidth = panelWidth - padding * 2f;
+        float textHeight = commandPanelTextStyle.CalcHeight(new GUIContent(commandPanelText), textWidth);
+        float contentHeight = Mathf.Max(36f, textHeight + padding);
+        float panelHeight = titleBarHeight + contentHeight;
+
+        return new Rect(
+            (Screen.width - panelWidth) * 0.5f,
+            16f,
+            panelWidth,
+            panelHeight);
+    }
+
+    private void DrawPanelBackground(Rect rect)
+    {
+        Color previousColor = GUI.color;
+        GUI.color = new Color(0.073f, 0.073f, 0.078f, 0.25f);
+        GUI.DrawTexture(rect, Texture2D.whiteTexture);
+        GUI.color = previousColor;
+    }
+
+    private void DrawPanelTitle(Rect panelRect, string title)
+    {
+        const float titleHeight = 28f;
+
+        if (panelTitleStyle == null)
+        {
+            panelTitleStyle = new GUIStyle(GUI.skin.label)
+            {
+                alignment = TextAnchor.MiddleLeft,
+                fontStyle = FontStyle.Bold,
+                fontSize = 12,
+                normal = { textColor = Color.white }
+            };
+        }
+
+        Rect titleRect = new Rect(panelRect.x, panelRect.y, panelRect.width, titleHeight);
+
+        Color previousColor = GUI.color;
+        GUI.color = new Color(0.103f, 0.102f, 0.109f, 0.25f);
+        GUI.DrawTexture(titleRect, Texture2D.whiteTexture);
+        GUI.color = previousColor;
+
+        GUI.Label(
+            new Rect(titleRect.x + 12f, titleRect.y, titleRect.width - 24f, titleRect.height),
+            title,
+            panelTitleStyle);
     }
 
     #endregion

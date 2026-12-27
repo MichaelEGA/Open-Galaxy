@@ -901,7 +901,12 @@ public static class LaserTurretFunctions
 
                     if (objectHitDetails.isAI == false)
                     {
-                        //HudFunctions.ScreenFlash();
+                        Hud hud = MissionFunctions.GetHud();
+
+                        if (hud != null)
+                        {
+                            hud.FlashWhite();
+                        }
                     }
 
                     //This applies damage to the target

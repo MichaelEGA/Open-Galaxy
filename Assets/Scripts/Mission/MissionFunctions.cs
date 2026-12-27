@@ -1491,7 +1491,12 @@ public static class MissionFunctions
         Task b = new Task(SceneFunctions.StretchStarfield());
         while(b.Running == true) { yield return null; }
 
-        //HudFunctions.ScreenFlash();
+        Hud hud = MissionFunctions.GetHud();
+
+        if (hud != null)
+        {
+            hud.FlashWhite();
+        }
 
         //This activates the hyperspace tunnel
         if (scene.hyperspaceTunnel == null)
@@ -1572,7 +1577,12 @@ public static class MissionFunctions
 
         smallShip.inHyperspace = false;
 
-        //HudFunctions.ScreenFlash();
+        Hud hud = MissionFunctions.GetHud();
+
+        if (hud != null)
+        {
+            hud.FlashWhite();
+        }
 
         //This deactivates the hyperspace tunnel
         if (scene.hyperspaceTunnel != null)

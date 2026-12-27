@@ -683,7 +683,12 @@ public static class TorpedoFunctions
                 {
                     if (targetSmallShip.isAI == false)
                     {
-                        //HudFunctions.ScreenFlash();
+                        Hud hud = MissionFunctions.GetHud();
+
+                        if (hud != null)
+                        {
+                            hud.FlashWhite();
+                        }
                     }
 
                     if (targetSmallShip.hasPlasma == false)

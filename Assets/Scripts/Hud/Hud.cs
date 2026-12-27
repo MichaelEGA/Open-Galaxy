@@ -1,3 +1,4 @@
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -80,7 +81,7 @@ public class Hud : MonoBehaviour
             smallShip = scene.mainShip.GetComponent<SmallShip>();
         }
 
-        whiteFlashRemaining = Mathf.Max(0f, whiteFlashRemaining - Time.deltaTime);
+        whiteFlashRemaining = Mathf.Max(0f, whiteFlashRemaining - Time.unscaledDeltaTime);
     }
 
     void OnGUI()
@@ -660,6 +661,36 @@ public class Hud : MonoBehaviour
     {
         whiteFlashDuration = Mathf.Max(0f, duration);
         whiteFlashRemaining = whiteFlashDuration;
+    }
+
+    #endregion
+
+    #region public ienumerator functions
+
+    public IEnumerator DisplayHint(string message, float time)
+    {
+        commandPanelTitle = "HINT";
+
+        commandPanelText = message;
+
+        commandPanel = true;
+
+        yield return new WaitForSeconds(time);
+
+        commandPanel = false;
+    }
+
+    public IEnumerator DisplayChoice(string message, float time)
+    {
+        commandPanelTitle = "COMMAND";
+
+        commandPanelText = message;
+
+        commandPanel = true;
+
+        yield return new WaitForSeconds(time);
+
+        commandPanel = false;
     }
 
     #endregion

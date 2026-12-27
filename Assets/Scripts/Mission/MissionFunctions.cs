@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 using System.Linq;
+using Unity.Burst.CompilerServices;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.HID;
@@ -1817,7 +1818,12 @@ public static class MissionFunctions
 
             float savedTime = Time.time + displayTime;
 
-            //HudFunctions.DisplayChoice(choiceUp, choiceDown, choiceRight, choiceLeft, displayTime);
+            Hud hud = GetHud();
+
+            if (hud != null)
+            {
+                Task a = new Task(hud.DisplayChoice("UP: " + choiceUp + " DOWN: " + choiceDown + " RIGHT: " + choiceRight + " LEFT: " + choiceLeft, 10));
+            }
 
             while (Time.time < savedTime)
             {
@@ -1887,7 +1893,12 @@ public static class MissionFunctions
     {
         string hint = missionEvent.data1;
 
-        //HudFunctions.DisplayHint(hint);
+        Hud hud = GetHud();
+
+        if (hud != null )
+        {
+            Task a = new Task(hud.DisplayHint(hint, 10));
+        }
     }
 
     //This temporary displays a large message in the center of the screen

@@ -1491,7 +1491,7 @@ public static class MissionFunctions
         Task b = new Task(SceneFunctions.StretchStarfield());
         while(b.Running == true) { yield return null; }
 
-        Hud hud = MissionFunctions.GetHud();
+        hud = MissionFunctions.GetHud();
 
         if (hud != null)
         {
@@ -1576,8 +1576,6 @@ public static class MissionFunctions
         yield return new WaitForSecondsRealtime(1); //This gives the rigidbody time to calculate the new velocity
 
         smallShip.inHyperspace = false;
-
-        Hud hud = MissionFunctions.GetHud();
 
         if (hud != null)
         {

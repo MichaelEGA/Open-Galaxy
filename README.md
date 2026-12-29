@@ -63,9 +63,9 @@ Open Galaxy is a X-Wing and Tie Fighter inspired space sim designed to be a plat
   - Left Thumbstick Button  changes between first and third person viewpoint
   - Scan a target by selecting it and then flying close
     
-**Latest Development Release:** 11.6.76 (Season Release)
+**Latest Development Release:** 12.3.74
 
-  - https://github.com/MichaelEGA/Open-Galaxy/releases/download/v.11.6.76/Open.Galaxy.11.6.76.zip
+  - https://github.com/MichaelEGA/Open-Galaxy/releases/download/v.12.3.74/Open.Galaxy.12.3.74.zip
     
 **Latest Milestone Release:** 11.6.76
 

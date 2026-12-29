@@ -90,7 +90,9 @@ public static class MissionFunctions
         while (a.Running == true) { yield return null; }
 
         //This activates the OG Camera
-        OGCameraFunctions.ActivateOGCamera();
+        GameObject OGCamera = new GameObject();
+        OGCamera.name = "ogcamera";
+        OGCamera.AddComponent<OGCamera_New>();
 
         //This tells the player to get ready, starts the game, locks the cursor and gets rid of the loading screen
         MainMenuFunctions.AddLogToLoadingScreen(missionName + " loaded.", startTime);
@@ -1484,7 +1486,7 @@ public static class MissionFunctions
         SceneFunctions.ClearLocation();
 
         //This makes the stars stretch out
-        ogCamera.planetCamera.GetComponent<Camera>().enabled = false;
+        //ogCamera.planetCamera.GetComponent<Camera>().enabled = false;
 
         Time.timeScale = 0;
 
@@ -1601,13 +1603,11 @@ public static class MissionFunctions
 
         scene.hyperspace = false;
 
-        ogCamera.starfieldCamera.GetComponent<Camera>().enabled = true;
-
         //This shrinks the starfield
         Task d = new Task(SceneFunctions.ShrinkStarfield());
         while (d.Running == true) { yield return null; }
 
-        ogCamera.planetCamera.GetComponent<Camera>().enabled = true;
+        //ogCamera.planetCamera.GetComponent<Camera>().enabled = true;
 
         //This fades the hud back in
         hud.displayHud = true;

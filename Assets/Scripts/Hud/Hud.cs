@@ -5,6 +5,7 @@ using UnityEngine;
 public class Hud : MonoBehaviour
 {
     // References
+    private OGInput ogInput;
     private Scene scene;
     public SmallShip smallShip;
 
@@ -73,6 +74,7 @@ public class Hud : MonoBehaviour
 
     void Start()
     {
+        
     }
 
     void Update()
@@ -88,6 +90,24 @@ public class Hud : MonoBehaviour
         }
 
         whiteFlashRemaining = Mathf.Max(0f, whiteFlashRemaining - Time.unscaledDeltaTime);
+
+        if (ogInput == null)
+        {
+            ogInput = OGInputFunctions.GetOGInput();
+        }
+
+        //This turns off the reticle when the player looks at the target
+        if (ogInput != null)
+        {
+            if (ogInput.focusCamera == true)
+            {
+                centerReticle = false;
+            }
+            else
+            {
+                centerReticle = true;
+            }
+        }
     }
 
     void OnGUI()

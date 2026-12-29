@@ -1107,6 +1107,8 @@ public static class SceneFunctions
                 ship.layer = LayerMask.NameToLayer("collision_player");
 
                 GameObjectUtils.SetLayerAllChildren(ship.transform, LayerMask.NameToLayer("collision_player"));
+
+                ActivateCockpit(shipType.cockpitPrefab);
             }
 
             //This causes the ship to come out of hyperspace on loading
@@ -2279,64 +2281,61 @@ public static class SceneFunctions
         //This gets the scene reference
         Scene scene = GetScene();
 
-        //This gets the cockpit anchor
-        GameObject cockpitAnchor = GameObject.Find("cockpitanchor");
-
-        if (cockpitAnchor == null)
+        if (scene.mainShip != null)
         {
-            cockpitAnchor = new GameObject();
-            cockpitAnchor.name = "cockpitanchor";
-        }
+            //This checks whether the requested cockpit exists or not
+            bool cockpitExists = false;
 
-        //This checks whether the requested cockpit exists or not
-        bool cockpitExists = false;
-
-        foreach (GameObject objectPrefab in scene.cockpitPrefabPool)
-        {
-            if (objectPrefab.name == name)
+            foreach (GameObject objectPrefab in scene.cockpitPrefabPool)
             {
-                cockpitExists = true;
-                break;
-            }
-        }
-
-        if (cockpitExists == true)
-        {
-            //This sets up the cockpit pool if needed
-            if (scene.cockpitsPool == null)
-            {
-                scene.cockpitsPool = new List<GameObject>();
-            }
-
-            //This sets the cockpit to active if it exists in the list
-            bool cockpitLoaded = false;
-
-            foreach (GameObject tempCockpit in scene.cockpitsPool)
-            {
-                if (tempCockpit.name.Contains(name))
+                if (objectPrefab.name == name)
                 {
-                    tempCockpit.SetActive(true);
-                    cockpit = tempCockpit;
-                    cockpitLoaded = true;
+                    cockpitExists = true;
                     break;
                 }
             }
 
-            //This loads the cockpit if it hasn't been loaded
-            if (cockpitLoaded == false)
+            if (cockpitExists == true)
             {
-                foreach (GameObject objectPrefab in scene.cockpitPrefabPool)
+                //This sets up the cockpit pool if needed
+                if (scene.cockpitsPool == null)
                 {
-                    if (objectPrefab.name == name)
+                    scene.cockpitsPool = new List<GameObject>();
+                }
+
+                //This sets the cockpit to active if it exists in the list
+                bool cockpitLoaded = false;
+
+                foreach (GameObject tempCockpit in scene.cockpitsPool)
+                {
+                    if (tempCockpit.name.Contains(name))
                     {
-                        cockpit = GameObject.Instantiate(objectPrefab) as GameObject;
-                        cockpit.transform.position = new Vector3(0, 0, 0);
-                        cockpit.transform.parent = cockpitAnchor.transform;
-                        cockpit.transform.localRotation = Quaternion.identity;
-                        cockpit.layer = LayerMask.NameToLayer("cockpit");
-                        GameObjectUtils.SetLayerAllChildren(cockpit.transform, 28);
-                        scene.cockpitsPool.Add(cockpit);
-                        cockpit.SetActive(true);
+                        tempCockpit.SetActive(true);
+                        cockpit = tempCockpit;
+                        cockpitLoaded = true;
+                        break;
+                    }
+                }
+
+                //This loads the cockpit if it hasn't been loaded
+                if (cockpitLoaded == false)
+                {
+                    foreach (GameObject objectPrefab in scene.cockpitPrefabPool)
+                    {
+                        if (objectPrefab.name == name)
+                        {
+                            Transform cameraTransform = GameObjectUtils.FindChildTransformCalled(scene.mainShip.transform, "camera");
+
+                            cockpit = GameObject.Instantiate(objectPrefab) as GameObject;
+                            cockpit.transform.parent = cameraTransform;
+                            cockpit.transform.localPosition = new Vector3(0, 0, 0);
+                            cockpit.transform.localRotation = Quaternion.identity;
+                            cockpit.transform.localScale = new Vector3(1, 1, 1);
+                            cockpit.layer = LayerMask.NameToLayer("Default");
+                            GameObjectUtils.SetLayerAllChildren(cockpit.transform, 0);
+                            scene.cockpitsPool.Add(cockpit);
+                            cockpit.SetActive(true);
+                        }
                     }
                 }
             }

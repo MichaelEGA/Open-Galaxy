@@ -1,5 +1,6 @@
 using UnityEngine;
 
+
 public class OGCamera : MonoBehaviour
 {
     //Scene reference

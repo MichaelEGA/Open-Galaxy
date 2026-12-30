@@ -280,6 +280,15 @@ public static class MissionFunctions
                 }
             }
         }
+
+        foreach (MissionEvent missionEvent in mission.missionEventData)
+        {
+            if (missionEvent.eventType == "preload_setgravitymode" & missionEvent.conditionLocation == location)
+            {
+                SetGravityMode(missionEvent);
+                MainMenuFunctions.AddLogToLoadingScreen("Gravity mode set", startTime);
+            }
+        }
     }
 
     //This runs a series of events
@@ -3731,6 +3740,38 @@ public static class MissionFunctions
                             }
 
                             break;
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    //This sets the gravity mode on the ships
+    public static void SetGravityMode(MissionEvent missionEvent)
+    {
+        Scene scene = SceneFunctions.GetScene();
+
+        int gravityMode = 0;
+
+        if (int.TryParse(missionEvent.data1, out _))
+        {
+            gravityMode = int.Parse(missionEvent.data1);
+        }
+
+        if (scene != null)
+        {
+            if (scene.objectPool != null)
+            {
+                foreach (GameObject ship in scene.objectPool.ToList())
+                {
+                    if (ship != null)
+                    {
+                        SmallShip smallShip = ship.GetComponent<SmallShip>();
+
+                        if (smallShip != null)
+                        {
+                            smallShip.gravityMode = gravityMode;
                         }
                     }
                 }

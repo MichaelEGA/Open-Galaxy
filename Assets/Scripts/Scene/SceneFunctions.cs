@@ -2369,11 +2369,6 @@ public static class SceneFunctions
     //This recenter the scene so the player is always close to the center to prevent floating point inaccuraries 
     public static void RecenterScene(Scene scene)
     {      
-        if (scene.ogCamera == null)
-        {
-            scene.ogCamera = OGCameraFunctions.GetOGCamera();
-        }
-
         if (scene.ogCamera != null)
         {
             OGCamera oGCamera = scene.ogCamera;
@@ -2398,28 +2393,6 @@ public static class SceneFunctions
                 }
             }
         }
-    }
-
-    //This rotates the starfield camera to follow the players rotation
-    public static void RotateStarfieldAndPlanetCamera(Scene scene)
-    {
-        if (scene.ogCamera == null)
-        {
-            scene.ogCamera = OGCameraFunctions.GetOGCamera();
-        }
-
-        if (scene.ogCamera != null)
-        {
-            OGCamera ogCamera = scene.ogCamera;
-
-            if (ogCamera.starfieldCamera != null & ogCamera.planetCamera != null)
-            {
-                ogCamera.starfieldCamera.transform.rotation = ogCamera.mainCamera.transform.rotation;
-                ogCamera.planetCamera.transform.rotation = ogCamera.mainCamera.transform.rotation;
-            }
-        }
-
-       
     }
 
     #endregion

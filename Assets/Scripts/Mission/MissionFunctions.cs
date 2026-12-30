@@ -92,7 +92,7 @@ public static class MissionFunctions
         //This activates the OG Camera
         GameObject OGCamera = new GameObject();
         OGCamera.name = "ogcamera";
-        OGCamera.AddComponent<OGCamera_New>();
+        scene.ogCamera = OGCamera.AddComponent<OGCamera>();
 
         //This tells the player to get ready, starts the game, locks the cursor and gets rid of the loading screen
         MainMenuFunctions.AddLogToLoadingScreen(missionName + " loaded.", startTime);
@@ -1448,7 +1448,6 @@ public static class MissionFunctions
 
         //This gets several important references
         Scene scene = SceneFunctions.GetScene();
-        OGCamera ogCamera = OGCameraFunctions.GetOGCamera();
         SmallShip smallShip = scene.mainShip.GetComponent<SmallShip>();
         MissionManager missionManager = GetMissionManager();
         Mission mission = JsonUtility.FromJson<Mission>(missionManager.missionData);
@@ -1607,8 +1606,6 @@ public static class MissionFunctions
         Task d = new Task(SceneFunctions.ShrinkStarfield());
         while (d.Running == true) { yield return null; }
 
-        //ogCamera.planetCamera.GetComponent<Camera>().enabled = true;
-
         //This fades the hud back in
         hud.displayHud = true;
 
@@ -1641,7 +1638,6 @@ public static class MissionFunctions
 
         //This gets several important references
         Scene scene = SceneFunctions.GetScene();
-        OGCamera ogCamera = OGCameraFunctions.GetOGCamera();
         SmallShip smallShip = scene.mainShip.GetComponent<SmallShip>();
         MissionManager missionManager = GetMissionManager();
         Mission mission = JsonUtility.FromJson<Mission>(missionManager.missionData);
@@ -1711,8 +1707,8 @@ public static class MissionFunctions
 
         yield return new WaitForSecondsRealtime(1); //This gives the rigidbody time to calculate the new velocity
 
-        ogCamera.planetCamera.GetComponent<Camera>().enabled = true;
-        ogCamera.mainCamera.GetComponent<Camera>().enabled = true;
+        //ogCamera.planetCamera.GetComponent<Camera>().enabled = true;
+        //ogCamera.mainCamera.GetComponent<Camera>().enabled = true;
 
         //This fades the hud back in
         //if (hud.mode == "hud")
@@ -3545,7 +3541,7 @@ public static class MissionFunctions
             shakestrength = float.Parse(missionEvent.data12);
         }
 
-        OGCameraFunctions.SetOGCameraValues(mode, shotType, position, rotation, targetName, shakecamera, shakerate, shakestrength, move, moveAxis, moveSpeed, rotate, rotateAxis, rotateSpeed);
+        //OGCameraFunctions.SetOGCameraValues(mode, shotType, position, rotation, targetName, shakecamera, shakerate, shakestrength, move, moveAxis, moveSpeed, rotate, rotateAxis, rotateSpeed);
     }
 
     //This changes the selected ship/s cargo
@@ -4782,11 +4778,17 @@ public static class MissionFunctions
         AudioFunctions.UnloadAudioManager();
         MusicFunctions.UnloadMusicManager();
         OGInputFunctions.StopShakeController();
-        OGCameraFunctions.UnloadOGCamera();
         OGVideoPlayerFunctions.UnloadOGVideoPlayer();
 
         Hud hud = GetHud();
         GameObject.Destroy(hud);
+
+        OGCamera ogCamera = GameObject.FindFirstObjectByType<OGCamera>();
+
+        if (ogCamera != null)
+        {
+            ogCamera.UnloadCameras();
+        }
 
         //This loads the next mission if requested
         if (loadFollowingMision == true)

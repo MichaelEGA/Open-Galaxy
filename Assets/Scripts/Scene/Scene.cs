@@ -13,9 +13,9 @@ public class Scene : MonoBehaviour
     public float sceneRadius = 15000;
     public List<string> availibleLocations;
     public string allegiance = "none";
-    public OGCamera ogCamera;
     public bool hyperspace;
     public MissionManager missionManager;
+    public OGCamera ogCamera;
 
     [Header("The Main Ship")]
     [HideInInspector] public GameObject mainShip;
@@ -91,7 +91,6 @@ public class Scene : MonoBehaviour
     void Update()
     {
         SceneFunctions.RecenterScene(this);
-        SceneFunctions.RotateStarfieldAndPlanetCamera(this);
         AvoidCollisionsFunctions.AvoidCollision(this);
 
         if (allocatingTargets == false)

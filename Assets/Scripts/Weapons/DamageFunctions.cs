@@ -207,7 +207,7 @@ public static class DamageFunctions
 
                 if (smallShip.isAI == false)
                 {
-                    smallShip.scene.ogCamera.shipHit = true;
+                    //smallShip.scene.ogCamera.shipHit = true;
                 }
 
                 if (smallShip.ogInput == null)
@@ -582,9 +582,7 @@ public static class DamageFunctions
             smallShip.audioManager = null;
         }
 
-        OGCamera_New ogCamera = GameObject.FindFirstObjectByType<OGCamera_New>();
-
-        ogCamera.mainCamera.transform.parent = null;
+       
 
         //This resets the ship for the next load if needed
         smallShip.exploded = false;
@@ -592,6 +590,8 @@ public static class DamageFunctions
         //This unloads the mission
         if (smallShip.isAI == false)
         {
+            OGCamera ogCamera = GameObject.FindFirstObjectByType<OGCamera>();
+            ogCamera.mainCamera.transform.parent = null;
             MissionFunctions.ExitOnPlayerDestroy();
         }
 

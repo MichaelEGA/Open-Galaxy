@@ -225,8 +225,14 @@ public class Hud : MonoBehaviour
         drop += dropAmount;
         GUI.Label(new Rect(telemetryPanel.x + 12f, telemetryPanel.y + drop, 156f, 22f), $"Weapon: {smallShip.activeWeapon:F1}");
 
+        if (smallShip.activeWeapon == "torpedos" || smallShip.activeWeapon == "plasma")
+        {
+            drop += dropAmount;
+            GUI.Label(new Rect(telemetryPanel.x + 12f, telemetryPanel.y + drop, 156f, 22f), $"Number: {smallShip.torpedoNumber:F1}");
+        }
+
         drop += dropAmount;
-        GUI.Label(new Rect(telemetryPanel.x + 12f, telemetryPanel.y + drop, 156f, 22f), $"Engines: {smallShip.weaponMode:F1}");
+        GUI.Label(new Rect(telemetryPanel.x + 12f, telemetryPanel.y + drop, 156f, 22f), $"Mode: {smallShip.weaponMode:F1}");
 
         if (smallShip.target != null)
         {
@@ -236,13 +242,38 @@ public class Hud : MonoBehaviour
             drop += dropAmount;
             GUI.Label(new Rect(telemetryPanel.x + 12f, telemetryPanel.y + drop, 156f, 22f), $"Target: {smallShip.targetName:F1}");
 
+            bool targetScanned = false;
+
             if (smallShip.targetSmallShip != null)
             {
-                string targetCargo = smallShip.targetSmallShip.cargo;
-
-                drop += dropAmount;
-                GUI.Label(new Rect(telemetryPanel.x + 12f, telemetryPanel.y + drop, 156f, 22f), $"Cargo: {targetCargo:F1}");
+                targetScanned = smallShip.targetSmallShip.scanned;
             }
+
+            if (smallShip.targetLargeShip != null)
+            {
+                targetScanned = smallShip.targetLargeShip.scanned;
+            }
+
+            drop += dropAmount;
+            GUI.Label(new Rect(telemetryPanel.x + 12f, telemetryPanel.y + drop, 156f, 22f), $"Scanned: {targetScanned:F1}");
+
+            string targetCargo = "unknown";
+
+            if (targetScanned == true)
+            {
+                if (smallShip.targetSmallShip != null)
+                {
+                    targetCargo = smallShip.targetSmallShip.cargo;
+                }
+
+                if (smallShip.targetLargeShip != null)
+                {
+                    targetCargo = smallShip.targetLargeShip.cargo;
+                }
+            }
+
+            drop += dropAmount;
+            GUI.Label(new Rect(telemetryPanel.x + 12f, telemetryPanel.y + drop, 156f, 22f), $"Cargo: {targetCargo:F1}");
 
             drop += dropAmount;
             GUI.Label(new Rect(telemetryPanel.x + 12f, telemetryPanel.y + drop, 156f, 22f), $"Distance: {smallShip.targetDistance:F1}");

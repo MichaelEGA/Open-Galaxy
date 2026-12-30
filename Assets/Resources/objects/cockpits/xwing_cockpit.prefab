@@ -9,6 +9,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 6367880158265471416}
+  - component: {fileID: 8050240165911802278}
   m_Layer: 28
   m_Name: xwing_cockpit
   m_TagString: Untagged
@@ -32,6 +33,28 @@ Transform:
   - {fileID: 3286400813723019351}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &8050240165911802278
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6082176837184869707}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: dd7a385dc4d31fd4286e8f32b4996a5f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CockpitEmissionSwapper
+  materialIndex: 0
+  emissionTextures:
+  - {fileID: 2800000, guid: 4ea4073026dc5aa4686483716b12047a, type: 3}
+  - {fileID: 2800000, guid: 52daa563e60ba2e4e9b66bf454164277, type: 3}
+  - {fileID: 2800000, guid: 4b5b095242f0c564cba77b5eb4b067db, type: 3}
+  - {fileID: 2800000, guid: 075baacb60ba8b840bc38627f92b83d1, type: 3}
+  emissionTint: {r: 2, g: 2, b: 2, a: 2}
+  minInterval: 0.5
+  maxInterval: 3
+  avoidImmediateRepeat: 1
 --- !u!1001 &3031236312641212348
 PrefabInstance:
   m_ObjectHideFlags: 0

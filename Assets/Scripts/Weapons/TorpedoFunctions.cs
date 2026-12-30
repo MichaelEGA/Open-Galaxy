@@ -264,7 +264,7 @@ public static class TorpedoFunctions
             //This shakes the cockpit camera
             if (smallShip.isAI == false)
             {
-                smallShip.scene.ogCamera.shipHit = true;
+                //smallShip.scene.ogCamera.shipHit = true;
             }
 
             smallShip.torpedoPressedTime = Time.time + 2.5f;

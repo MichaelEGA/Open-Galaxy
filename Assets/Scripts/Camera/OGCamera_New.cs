@@ -11,7 +11,7 @@ public class OGCamera_New : MonoBehaviour
     //Cameras
     Camera starfieldCamera;
     Camera planetCamera;
-    Camera mainCamera;
+    public Camera mainCamera;
 
     //Cockpit
     GameObject cockpit;

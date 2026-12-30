@@ -93,7 +93,7 @@ public static class DamageFunctions
                 if (smallShip.isAI == false)
                 {
                     //This shakes the cockpit camera
-                    smallShip.scene.ogCamera.shipHit = true;
+                    //smallShip.scene.ogCamera.shipHit = true;
 
                     
                 }
@@ -401,7 +401,7 @@ public static class DamageFunctions
                     //This shakes the cockpit camera
                     if (smallShip.isAI == false)
                     {
-                        smallShip.scene.ogCamera.shipHit = true;
+                        //smallShip.scene.ogCamera.shipHit = true;
                     }
                 }
             }
@@ -582,12 +582,9 @@ public static class DamageFunctions
             smallShip.audioManager = null;
         }
 
-        Transform ogCamera = GameObjectUtils.FindChildTransformContaining(smallShip.gameObject.transform, "ogcameraGO");
+        OGCamera_New ogCamera = GameObject.FindFirstObjectByType<OGCamera_New>();
 
-        if (ogCamera != null)
-        {
-            ogCamera.transform.parent = null;
-        }
+        ogCamera.mainCamera.transform.parent = null;
 
         //This resets the ship for the next load if needed
         smallShip.exploded = false;

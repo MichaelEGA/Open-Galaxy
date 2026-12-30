@@ -112,7 +112,6 @@ public static class SmallShipFunctions
     {
         //Input functions
         GetInput(smallShip);
-        TurnShipAround(smallShip);
         SpinShip(smallShip);
         ControlLock(smallShip);
 
@@ -240,55 +239,6 @@ public static class SmallShipFunctions
                 {
                     smallShip.thrustInput = 1;
                 }
-            }
-        }
-    }
-
-    //This autmomatically turns the ship around when it reaches the boundaries of the game area, i.e. 15000m
-    public static void TurnShipAround(SmallShip smallShip)
-    {
-        if (smallShip.scene != null)
-        {
-            Vector3 center = smallShip.scene.transform.position;
-            Vector3 currentPosition = smallShip.gameObject.transform.position;
-
-            float currentDistance = Vector3.Distance(currentPosition, center);
-
-            if (currentDistance > smallShip.scene.sceneRadius)
-            {
-                smallShip.automaticRotationTurnAround = true;
-
-                Vector3 targetRelativePosition = center - currentPosition;
-
-                float forward = Vector3.Dot(smallShip.gameObject.transform.forward, targetRelativePosition.normalized);
-                float right = Vector3.Dot(smallShip.gameObject.transform.right, targetRelativePosition.normalized);
-                float up = Vector3.Dot(smallShip.gameObject.transform.up, targetRelativePosition.normalized);
-
-                if (forward < 0.8)
-                {
-                    smallShip.turnInput = right;
-                    smallShip.pitchInput = -up;
-                }
-                else
-                {
-                    smallShip.turnInput = right * 5;
-                    smallShip.pitchInput = -up * 5;
-                }
-
-                smallShip.thrustInput = 1;
-
-                if (smallShip.messageSent == false & smallShip.isAI == false)
-                {
-                    Hud hud = MissionFunctions.GetHud();
-
-                    hud.currentMessage = "WARNING: Too far out turning around";
-                    smallShip.messageSent = true;
-                }
-            }
-            else
-            {
-                smallShip.automaticRotationTurnAround = false;
-                smallShip.messageSent = false;
             }
         }
     }
@@ -628,7 +578,6 @@ public static class SmallShipFunctions
 
     }
 
-    //This makes the ship move
     public static void MoveShip(SmallShip smallShip)
     {
         if (smallShip.shipRigidbody == null)
@@ -636,25 +585,43 @@ public static class SmallShipFunctions
             smallShip.shipRigidbody = smallShip.gameObject.GetComponent<Rigidbody>();
         }
 
-        if (smallShip.shipRigidbody != null & smallShip.jumpingToHyperspace == false & smallShip.exitingHyperspace == false & smallShip.docking == false & smallShip.isDisabled == false)
+        if (smallShip.shipRigidbody != null &
+            smallShip.jumpingToHyperspace == false &
+            smallShip.exitingHyperspace == false &
+            smallShip.docking == false &
+            smallShip.isDisabled == false)
         {
-            // Calculate how hard the ship is pitching or yawing (0 to 1)
-            float turnIntensity = Mathf.Clamp01(Mathf.Abs(smallShip.pitchInput) + Mathf.Abs(smallShip.turnInput));
-
-            // Reduce thrust by up to 25% when turning hard (adjust 0.25f to increase/decrease the drag)
+            float turnIntensity = Mathf.Clamp01(
+                Mathf.Abs(smallShip.pitchInput) + Mathf.Abs(smallShip.turnInput));
             float turnDragMultiplier = 1f - (turnIntensity * 0.25f);
 
-            //This adds makes the ship move forward (with turn drag applied)
-            smallShip.shipRigidbody.AddForce(smallShip.gameObject.transform.position + smallShip.gameObject.transform.forward * Time.fixedDeltaTime * smallShip.thrustSpeed * 60000 * turnDragMultiplier);
-            //This rotates the ship
+            smallShip.shipRigidbody.AddForce(
+                smallShip.gameObject.transform.position +
+                smallShip.gameObject.transform.forward *
+                Time.fixedDeltaTime * smallShip.thrustSpeed * 60000 * turnDragMultiplier);
+
+            float gravityAcceleration = smallShip.gravityMode switch
+            {
+                1 => 2.5f,  // Light gravity; tune to taste
+                2 => 9.81f, // Earth-like gravity; tune for your game
+                _ => 0f     // Mode 0: no added gravity
+            };
+
+            if (gravityAcceleration > 0f)
+            {
+                smallShip.shipRigidbody.AddForce(
+                    Vector3.down * gravityAcceleration,
+                    ForceMode.Acceleration);
+            }
+
             Vector3 x = Vector3.right * smallShip.pitchSpeed * smallShip.pitchInput;
             Vector3 y = Vector3.up * smallShip.turnSpeed * smallShip.turnInput;
             Vector3 z = Vector3.forward * smallShip.rollSpeed * smallShip.rollInput;
 
-            Vector3 rotationVector = x + y + z;
-
-            Quaternion deltaRotation = Quaternion.Euler(rotationVector * Time.deltaTime);
-            smallShip.shipRigidbody.MoveRotation(smallShip.shipRigidbody.rotation * deltaRotation);
+            Quaternion deltaRotation =
+                Quaternion.Euler((x + y + z) * Time.deltaTime);
+            smallShip.shipRigidbody.MoveRotation(
+                smallShip.shipRigidbody.rotation * deltaRotation);
         }
     }
 

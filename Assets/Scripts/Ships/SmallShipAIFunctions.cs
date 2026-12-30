@@ -1513,8 +1513,8 @@ public static class SmallShipAIFunctions
         {
             if (smallShip.aiEvade == false)
             {
-                float min = -smallShip.scene.sceneRadius + 1000;
-                float max = smallShip.scene.sceneRadius - 1000;
+                float min = -15000;
+                float max = 15000;
 
                 float x = Random.Range(min, max);
                 float y = Random.Range(min, max);

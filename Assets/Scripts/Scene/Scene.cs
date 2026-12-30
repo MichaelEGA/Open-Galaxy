@@ -10,7 +10,6 @@ public class Scene : MonoBehaviour
     public string currentLocation;
     public string planetType;
     public int planetSeed;
-    public float sceneRadius = 15000;
     public List<string> availibleLocations;
     public string allegiance = "none";
     public bool hyperspace;

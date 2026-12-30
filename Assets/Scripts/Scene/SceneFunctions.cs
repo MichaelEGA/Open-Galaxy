@@ -820,14 +820,14 @@ public static class SceneFunctions
     }
 
     //This sets the radius of the scene i.e. the distance the ship can travel before being forcibly turned back
-    public static void SetSceneRadius(float sceneRadius)
+    public static void SetSceneRadius(float sceneRadius) //REMOVE THIS FUNCTION
     {
-        Scene scene = GetScene();
+        //Scene scene = GetScene();
 
-        if (scene != null)
-        {
-            scene.sceneRadius = sceneRadius;
-        }
+        //if (scene != null)
+        //{
+        //    scene.sceneRadius = sceneRadius;
+        //}
     }
 
     #endregion

@@ -47,6 +47,7 @@ public class SmallShip : MonoBehaviour
     [HideInInspector] public float thrustInput = 1;
     [HideInInspector] public float thrustTimeStamp;
     [HideInInspector] public bool wep;
+    public int gravityMode = 0;
 
     [Header("Ship Rotation")]
     [HideInInspector] public float pitchSpeed;

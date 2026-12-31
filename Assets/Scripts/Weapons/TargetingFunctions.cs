@@ -2,6 +2,7 @@ using JetBrains.Annotations;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.InputSystem.HID;
 
 public static class TargetingFunctions
 {
@@ -73,12 +74,21 @@ public static class TargetingFunctions
                     {
                         if (smallShip.targetLargeShip != null)
                         {
-                            smallShip.targetLargeShip.scanned = true;
+                            if (smallShip.targetLargeShip.scanned == false)
+                            {
+                                smallShip.targetLargeShip.scanned = true;
+                                AudioFunctions.PlayAudioClip(smallShip.audioManager, "beep04_double", "Cockpit", smallShip.gameObject.transform.position, 0, 1, 500, 1, 100);
+                            }
+
                         }
 
                         if (smallShip.targetSmallShip != null)
                         {
-                            smallShip.targetSmallShip.scanned = true;
+                            if (smallShip.targetSmallShip.scanned == false)
+                            {
+                                smallShip.targetSmallShip.scanned = true;
+                                AudioFunctions.PlayAudioClip(smallShip.audioManager, "beep04_double", "Cockpit", smallShip.gameObject.transform.position, 0, 1, 500, 1, 100);
+                            }
                         }
                     }
                 }

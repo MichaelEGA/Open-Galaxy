@@ -1,6 +1,7 @@
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.InputSystem.HID;
 
 public class Hud : MonoBehaviour
 {
@@ -66,6 +67,10 @@ public class Hud : MonoBehaviour
     private float whiteFlashRemaining;
     private float whiteFlashDuration;
 
+    //Lock On
+    private AudioSource lockBeep;
+    private bool lockBeepOn = false;
+
     //Scaling
     private const float ReferenceResolutionWidth = 1280f;
     private float HudScale => Mathf.Max(0.01f, Screen.width / ReferenceResolutionWidth);
@@ -87,6 +92,13 @@ public class Hud : MonoBehaviour
         if (scene != null && scene.mainShip != null)
         {
             smallShip = scene.mainShip.GetComponent<SmallShip>();
+        }
+
+        if (lockBeep == null & smallShip != null)
+        {
+            lockBeep = AudioFunctions.PlayAudioClip(smallShip.audioManager, "beep_targetlock", "Cockpit", smallShip.transform.position, 0, 1, 500, 0.6f);
+            lockBeep.loop = true;
+            lockBeep.volume = 0f;
         }
 
         whiteFlashRemaining = Mathf.Max(0f, whiteFlashRemaining - Time.unscaledDeltaTime);
@@ -717,11 +729,21 @@ public class Hud : MonoBehaviour
 
     void TorpedoLock()
     {
-        if (smallShip == null || (!smallShip.torpedoLockingOn && !smallShip.torpedoLockedOn))
+        if (smallShip == null ||
+            (!smallShip.torpedoLockingOn && !smallShip.torpedoLockedOn))
+        {
+            lockBeep.volume = 0f;
+            lockBeepOn = false;
             return;
+        }
 
-        if (!smallShip.torpedoLockedOn &&
-            Mathf.Repeat(Time.timeSinceLevelLoad, 0.5f) >= 0.25f)
+        bool visible = smallShip.torpedoLockedOn ||
+                       Mathf.Repeat(Time.timeSinceLevelLoad, 0.5f) < 0.25f;
+
+        lockBeep.volume = visible ? 0.5f : 0f;
+        lockBeepOn = visible;
+
+        if (!visible)
             return;
 
         float size = 12f;

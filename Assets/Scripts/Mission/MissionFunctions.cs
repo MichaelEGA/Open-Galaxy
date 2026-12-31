@@ -454,9 +454,9 @@ public static class MissionFunctions
             DisplayHint(missionEvent);
             FindNextEvent(missionEvent.nextEvent1, eventSeries);
         }
-        else if (missionEvent.eventType == "displaytitle")
+        else if (missionEvent.eventType == "displaycriticalmessage")
         {
-            DisplayTitle(missionEvent);
+            DisplayCriticalMessage(missionEvent);
             FindNextEvent(missionEvent.nextEvent1, eventSeries);
         }
         else if (missionEvent.eventType == "displaymessage")
@@ -798,11 +798,6 @@ public static class MissionFunctions
             SaveString(missionEvent);
             FindNextEvent(missionEvent.nextEvent1, eventSeries);
         }
-        else if (missionEvent.eventType == "setcamera")
-        {
-            SetCamera(missionEvent);
-            FindNextEvent(missionEvent.nextEvent1, eventSeries);
-        }
         else if (missionEvent.eventType == "setcargo")
         {
             SetCargo(missionEvent);
@@ -816,11 +811,6 @@ public static class MissionFunctions
         else if (missionEvent.eventType == "setfollowtarget")
         {
             SetFollowTarget(missionEvent);
-            FindNextEvent(missionEvent.nextEvent1, eventSeries);
-        }
-        else if (missionEvent.eventType == "sethudmode")
-        {
-            SetHudMode(missionEvent);
             FindNextEvent(missionEvent.nextEvent1, eventSeries);
         }
         else if (missionEvent.eventType == "setobjective")
@@ -887,6 +877,24 @@ public static class MissionFunctions
         {
             SetWeaponSelectionOnPlayerShip(missionEvent);
             FindNextEvent(missionEvent.nextEvent1, eventSeries);
+        }
+        else if (missionEvent.eventType == "displaytitle") //Deprecated, use "displaycriticalmessage" instead
+        {
+            DisplayCriticalMessage(missionEvent);
+            FindNextEvent(missionEvent.nextEvent1, eventSeries);
+            Debug.LogWarning("This mission used the displaytitle node. This node has been depreceated. Use displaycriticalmessage node instead.");
+        }
+        else if (missionEvent.eventType == "setcamera")
+        {
+            //Removed, code remains to prevent old missions breaking
+            FindNextEvent(missionEvent.nextEvent1, eventSeries);
+            Debug.LogWarning("This mission used the setcamera node. This node has been removed");
+        }
+        else if (missionEvent.eventType == "sethudmode")
+        {
+            //Removed, code remains to prevent old missions breaking
+            FindNextEvent(missionEvent.nextEvent1, eventSeries);
+            Debug.LogWarning("This mission used the sethudmode node. This node has been removed");
         }
     }
 
@@ -1300,7 +1308,7 @@ public static class MissionFunctions
                 AudioFunctions.PlayAudioClip(hud.smallShip.audioManager, "beep01_toggle", "Cockpit", hud.smallShip.gameObject.transform.position, 0, 1, 500, 1, 100);
             }
 
-            hud.currentMessage = "Waypoint activated " + waypointTitleString;
+            hud.criticalMessage = "Waypoint activated " + waypointTitleString;
         }
     }
 
@@ -1906,11 +1914,17 @@ public static class MissionFunctions
         }
     }
 
-    //This temporary displays a large message in the center of the screen
-    public static void DisplayTitle(MissionEvent missionEvent)
+    //This temporary displays a on the message bar
+    public static void DisplayCriticalMessage(MissionEvent missionEvent)
     {
-        string title = missionEvent.data1;
-        //HudFunctions.DisplayTitle(title);
+        string message = missionEvent.data1;
+
+        Hud hud = GetHud();
+
+        if (hud != null)
+        {
+            hud.criticalMessage = message;
+        }
     }
 
     //This adds a message to the log and plays an audio file, it will wait for other messages to play before playing
@@ -1971,7 +1985,10 @@ public static class MissionFunctions
         {
             Hud hud = GetHud();
 
-            hud.AddCommsMessage(message);
+            if (hud != null)
+            {
+                hud.AddCommsMessage(message);
+            }
         }
 
         if (audio != "none" & internalAudioFile != "true")
@@ -3476,83 +3493,6 @@ public static class MissionFunctions
         }
     }
 
-    //This manually sets the camera mode
-    public static void SetCamera(MissionEvent missionEvent)
-    {
-        float x = missionEvent.x;
-        float y = missionEvent.y;
-        float z = missionEvent.z;
-
-        Vector3 position = new Vector3(x, y, z);
-
-        float xRotation = missionEvent.xRotation;
-        float yRotation = missionEvent.yRotation;
-        float zRotation = missionEvent.zRotation;
-
-        Quaternion rotation = Quaternion.Euler(xRotation, yRotation, zRotation);
-
-        string mode = missionEvent.data1;
-
-        string shotType = missionEvent.data2;
-
-        string targetName = missionEvent.data3;
-
-        bool move = false;
-
-        if (bool.TryParse(missionEvent.data4, out _))
-        {
-            move = bool.Parse(missionEvent.data4);
-        }
-
-        string moveAxis = missionEvent.data5;
-
-        float moveSpeed = 50f;
-
-        if (float.TryParse(missionEvent.data6, out _))
-        {
-            moveSpeed = float.Parse(missionEvent.data6);
-        }
-
-        bool rotate = false;
-
-        if (bool.TryParse(missionEvent.data7, out _))
-        {
-            rotate = bool.Parse(missionEvent.data7);
-        }
-
-        string rotateAxis = missionEvent.data8;
-
-        float rotateSpeed = 50f;
-
-        if (float.TryParse(missionEvent.data9, out _))
-        {
-            rotateSpeed = float.Parse(missionEvent.data9);
-        }
-
-        bool shakecamera = false;
-
-        if (bool.TryParse(missionEvent.data10, out _))
-        {
-            shakecamera = bool.Parse(missionEvent.data10);
-        }
-
-        float shakerate = 1;
-
-        if (float.TryParse(missionEvent.data11, out _))
-        {
-            shakerate = float.Parse(missionEvent.data11);
-        }
-
-        float shakestrength = 0.7f;
-
-        if (float.TryParse(missionEvent.data12, out _))
-        {
-            shakestrength = float.Parse(missionEvent.data12);
-        }
-
-        //OGCameraFunctions.SetOGCameraValues(mode, shotType, position, rotation, targetName, shakecamera, shakerate, shakestrength, move, moveAxis, moveSpeed, rotate, rotateAxis, rotateSpeed);
-    }
-
     //This changes the selected ship/s cargo
     public static void SetCargo(MissionEvent missionEvent)
     {
@@ -3779,14 +3719,6 @@ public static class MissionFunctions
         }
     }
 
-    //This selects the hud type to display
-    public static void SetHudMode(MissionEvent missionEvent)
-    {
-        string mode = missionEvent.data1;
-
-        //HudFunctions.SetHudMode(mode);
-    }
-
     //This returns the next position in the formation based on the received values
     public static (float x, float y, float z) GetNewPosition_Arrow(float x, float y, float z)
     {
@@ -3940,7 +3872,7 @@ public static class MissionFunctions
 
                 hud.missionObjectives = missionManager.objectiveList.ToList();
 
-                hud.currentMessage = "NEW OBJECTIVE: " + objective;
+                hud.criticalMessage = "NEW OBJECTIVE: " + objective;
             }
             else if (mode == "cancelobjective")
             {
@@ -3956,7 +3888,7 @@ public static class MissionFunctions
 
                 hud.missionObjectives = missionManager.objectiveList.ToList();
 
-                hud.currentMessage = "OBJECTIVE CANCELLED: " + objective;
+                hud.criticalMessage = "OBJECTIVE CANCELLED: " + objective;
             }
             else if (mode == "completeobjective")
             {
@@ -3972,7 +3904,7 @@ public static class MissionFunctions
 
                 hud.missionObjectives = missionManager.objectiveList.ToList();
 
-                hud.currentMessage = "OBJECTIVE COMPLETED: " + objective;
+                hud.criticalMessage = "OBJECTIVE COMPLETED: " + objective;
             }
             else if (mode == "clearobjective")
             {

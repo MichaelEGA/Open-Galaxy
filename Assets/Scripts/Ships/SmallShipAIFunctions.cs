@@ -1632,7 +1632,7 @@ public static class SmallShipAIFunctions
     {
         if (smallShip != null)
         {
-            smallShip.powerMode = "reset";
+            smallShip.powerMode = "stablised";
         }
     }
 
@@ -1654,7 +1654,7 @@ public static class SmallShipAIFunctions
             }
             else
             {
-                smallShip.powerMode = "reset";
+                smallShip.powerMode = "stablised";
             }
         }
     }
@@ -1672,12 +1672,12 @@ public static class SmallShipAIFunctions
                 }
                 else
                 {
-                    smallShip.powerMode = "reset";
+                    smallShip.powerMode = "stablised";
                 }
             }
             else
             {
-                smallShip.powerMode = "reset";
+                smallShip.powerMode = "stablised";
             }
         }
     }
@@ -1703,12 +1703,12 @@ public static class SmallShipAIFunctions
                 }
                 else
                 {
-                    smallShip.powerMode = "reset";
+                    smallShip.powerMode = "stablised";
                 }
             }
             else
             {
-                smallShip.powerMode = "reset";
+                smallShip.powerMode = "stablised";
             }
         }
     }

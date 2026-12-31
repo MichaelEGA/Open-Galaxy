@@ -326,7 +326,7 @@ public static class SmallShipFunctions
             }
             else if (smallShip.resetPowerLevels == true)
             {
-                smallShip.powerMode = "reset";
+                smallShip.powerMode = "stablised";
 
                 if (smallShip.isAI == false)
                 {
@@ -360,7 +360,7 @@ public static class SmallShipFunctions
                 if (smallShip.enginePower > 25) { smallShip.enginePower -= 1; }
                 if (smallShip.shieldPower < 100) { smallShip.shieldPower += 1; }
             }
-            else if (smallShip.powerMode == "reset")
+            else if (smallShip.powerMode == "stablised")
             {
                 if (smallShip.laserPower > 50) { smallShip.laserPower -= 1; } else if (smallShip.laserPower < 50) { smallShip.laserPower += 1; }
                 if (smallShip.enginePower > 50) { smallShip.enginePower -= 1; } else if (smallShip.enginePower < 50) { smallShip.enginePower += 1; }
@@ -387,7 +387,7 @@ public static class SmallShipFunctions
                 if (smallShip.enginePower > 50) { smallShip.enginePower -= 1; } else if (smallShip.enginePower < 50) { smallShip.enginePower += 1; }
                 if (smallShip.shieldPower > 0) { smallShip.shieldPower -= 1; }
             }
-            else if (smallShip.powerMode == "reset")
+            else if (smallShip.powerMode == "stablised")
             {
                 if (smallShip.laserPower > 50) { smallShip.laserPower -= 1; } else if (smallShip.laserPower < 50) { smallShip.laserPower += 1; }
                 if (smallShip.enginePower > 50) { smallShip.enginePower -= 1; } else if (smallShip.enginePower < 50) { smallShip.enginePower += 1; }
@@ -416,7 +416,7 @@ public static class SmallShipFunctions
                 if (smallShip.wepLevel > 0) { smallShip.wepLevel -= smallShip.wepDischarge; }
             }
         }
-        else if (smallShip.powerMode == "reset")
+        else if (smallShip.powerMode == "stablised")
         {
             if (smallShip.wep == false & smallShip.thrustInput <= 0)
             {
@@ -455,7 +455,7 @@ public static class SmallShipFunctions
                 smallShip.shieldLevel = smallShip.rearShieldLevel + smallShip.frontShieldLevel;
 
             }
-            else if (smallShip.powerMode != "shields" & smallShip.powerMode != "reset")
+            else if (smallShip.powerMode != "shields" & smallShip.powerMode != "stablised")
             {
                 if (smallShip.frontShieldLevel > 0)
                 {
@@ -485,7 +485,7 @@ public static class SmallShipFunctions
         float actualSpeedRating = smallShip.speedRating;
 
         //This calculates the accleration and speedrating according to different power modes
-        if (smallShip.powerMode == "reset" & smallShip.thrustInput > 0 & smallShip.wepLevel > 1 || smallShip.powerMode == "engines" & smallShip.thrustInput > 0 & smallShip.wepLevel > 1)
+        if (smallShip.powerMode == "stablised" & smallShip.thrustInput > 0 & smallShip.wepLevel > 1 || smallShip.powerMode == "engines" & smallShip.thrustInput > 0 & smallShip.wepLevel > 1)
         {
             actualSpeedRating = smallShip.speedRating + smallShip.wepRating;
             acclerationAmount = acclerationAmount * 2;
@@ -661,7 +661,7 @@ public static class SmallShipFunctions
             {
                 Hud hud = MissionFunctions.GetHud();
 
-                hud.currentMessage = smallShip.name.ToUpper() + " jumped to hyperspace";
+                hud.criticalMessage = smallShip.name.ToUpper() + " jumped to hyperspace";
 
                 smallShip.jumpingToHyperspace = false;
 
@@ -703,7 +703,7 @@ public static class SmallShipFunctions
 
         Hud hud = MissionFunctions.GetHud();
 
-        hud.currentMessage = smallShip.name.ToUpper() + " just exited hyperspace";
+        hud.criticalMessage = smallShip.name.ToUpper() + " just exited hyperspace";
 
         OpenWings(smallShip); //Opens wings after hyperspace exit
 

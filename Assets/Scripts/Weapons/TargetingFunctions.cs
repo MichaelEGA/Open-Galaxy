@@ -65,6 +65,23 @@ public static class TargetingFunctions
                 smallShip.interceptForward = Vector3.Dot(shipTransform.forward, interceptRelativePosition.normalized);
                 smallShip.interceptRight = Vector3.Dot(shipTransform.right, interceptRelativePosition.normalized);
                 smallShip.interceptUp = Vector3.Dot(shipTransform.up, interceptRelativePosition.normalized);
+
+                //This marks target ships as scanned when at a certain distnace
+                if (smallShip.isAI == false)
+                {
+                    if (smallShip.targetDistance < 500)
+                    {
+                        if (smallShip.targetLargeShip != null)
+                        {
+                            smallShip.targetLargeShip.scanned = true;
+                        }
+
+                        if (smallShip.targetSmallShip != null)
+                        {
+                            smallShip.targetSmallShip.scanned = true;
+                        }
+                    }
+                }
             }
         }
         else

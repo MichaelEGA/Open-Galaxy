@@ -80,7 +80,7 @@ public class SmallShip : MonoBehaviour
     [HideInInspector] public bool warningSoundPlayed;
 
     [Header("Ship Power Distribution")]
-    [HideInInspector] public string powerMode = "reset";
+    [HideInInspector] public string powerMode = "stablised";
     [HideInInspector] public float laserPower = 100;
     [HideInInspector] public float enginePower = 100;
     [HideInInspector] public float shieldPower = 100;

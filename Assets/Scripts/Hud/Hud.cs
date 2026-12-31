@@ -33,7 +33,7 @@ public class Hud : MonoBehaviour
     // Message Panel
     private GUIStyle messageBarStyle;
     private Texture2D solidGreyTexture;
-    public string currentMessage = "";
+    public string criticalMessage = "";
     private float lastMissionDropHeight = 50f;
 
     // Objectives Panel
@@ -183,6 +183,9 @@ public class Hud : MonoBehaviour
         GUI.Label(new Rect(telemetryPanel.x + 12f, telemetryPanel.y + drop, 156f, 22f), $"Speed: {speed:F1} km/h");
 
         drop += dropAmount;
+        GUI.Label(new Rect(telemetryPanel.x + 12f, telemetryPanel.y + drop, 156f, 22f), $"WEP: {smallShip.wepLevel:F1}");
+
+        drop += dropAmount;
         float throttle = (smallShip.thrustSpeed / smallShip.speedRating) * 100;
         GUI.Label(new Rect(telemetryPanel.x + 12f, telemetryPanel.y + drop, 156f, 22f), $"Throttle: {throttle:F1}");
 
@@ -205,16 +208,40 @@ public class Hud : MonoBehaviour
         GUI.Label(new Rect(telemetryPanel.x + 12f, telemetryPanel.y + drop, 156f, 22f), "ENERGY", headerStyle);
 
         drop += dropAmount;
-        GUI.Label(new Rect(telemetryPanel.x + 12f, telemetryPanel.y + drop, 156f, 22f), $"Shields: {smallShip.shieldPower:F1}");
+        GUI.Label(new Rect(telemetryPanel.x + 12f, telemetryPanel.y + drop, 156f, 22f), $"Mode: {smallShip.powerMode:F1}");
 
-        drop += dropAmount;
-        GUI.Label(new Rect(telemetryPanel.x + 12f, telemetryPanel.y + drop, 156f, 22f), $"Engines: {smallShip.enginePower:F1}");
+        if (smallShip.powerMode == "shields")
+        {
+            drop += dropAmount;
+            GUI.Label(new Rect(telemetryPanel.x + 12f, telemetryPanel.y + drop, 156f, 22f), $"<b>Shields: {smallShip.shieldPower:F1}</b>");
+        }
+        else
+        {
+            drop += dropAmount;
+            GUI.Label(new Rect(telemetryPanel.x + 12f, telemetryPanel.y + drop, 156f, 22f), $"Shields: {smallShip.shieldPower:F1}");
+        }
 
-        drop += dropAmount;
-        GUI.Label(new Rect(telemetryPanel.x + 12f, telemetryPanel.y + drop, 156f, 22f), $"Laser: {smallShip.laserPower:F1}");
+        if (smallShip.powerMode == "engines")
+        {
+            drop += dropAmount;
+            GUI.Label(new Rect(telemetryPanel.x + 12f, telemetryPanel.y + drop, 156f, 22f), $"<b>Engines: {smallShip.enginePower:F1}</b>");
+        }
+        else
+        {
+            drop += dropAmount;
+            GUI.Label(new Rect(telemetryPanel.x + 12f, telemetryPanel.y + drop, 156f, 22f), $"Engines: {smallShip.enginePower:F1}");
+        }
 
-        drop += dropAmount;
-        GUI.Label(new Rect(telemetryPanel.x + 12f, telemetryPanel.y + drop, 156f, 22f), $"WEP: {smallShip.wepLevel:F1}");
+        if (smallShip.powerMode == "lasers")
+        {
+            drop += dropAmount;
+            GUI.Label(new Rect(telemetryPanel.x + 12f, telemetryPanel.y + drop, 156f, 22f), $"<b>Laser: {smallShip.laserPower:F1}</b>");
+        }
+        else
+        {
+            drop += dropAmount;
+            GUI.Label(new Rect(telemetryPanel.x + 12f, telemetryPanel.y + drop, 156f, 22f), $"Laser: {smallShip.laserPower:F1}");
+        }
 
         drop += dropAmount + 5f;
         GUI.Label(new Rect(telemetryPanel.x + 12f, telemetryPanel.y + drop, 156f, 22f), "WEAPONS", headerStyle);
@@ -255,6 +282,15 @@ public class Hud : MonoBehaviour
             }
 
             drop += dropAmount;
+            GUI.Label(new Rect(telemetryPanel.x + 12f, telemetryPanel.y + drop, 156f, 22f), $"Shield: {smallShip.targetShield:F1}");
+
+            drop += dropAmount;
+            GUI.Label(new Rect(telemetryPanel.x + 12f, telemetryPanel.y + drop, 156f, 22f), $"Hull: {smallShip.targetHull:F1}");
+
+            drop += dropAmount;
+            GUI.Label(new Rect(telemetryPanel.x + 12f, telemetryPanel.y + drop, 156f, 22f), $"Distance: {smallShip.targetDistance:F1}");
+
+            drop += dropAmount;
             GUI.Label(new Rect(telemetryPanel.x + 12f, telemetryPanel.y + drop, 156f, 22f), $"Scanned: {targetScanned:F1}");
 
             string targetCargo = "unknown";
@@ -274,9 +310,6 @@ public class Hud : MonoBehaviour
 
             drop += dropAmount;
             GUI.Label(new Rect(telemetryPanel.x + 12f, telemetryPanel.y + drop, 156f, 22f), $"Cargo: {targetCargo:F1}");
-
-            drop += dropAmount;
-            GUI.Label(new Rect(telemetryPanel.x + 12f, telemetryPanel.y + drop, 156f, 22f), $"Distance: {smallShip.targetDistance:F1}");
         }
 
         if (waypointIsActive == true & smallShip.waypoint != null)
@@ -418,7 +451,7 @@ public class Hud : MonoBehaviour
         Rect bottomBarRect = new Rect(0f, HudHeight - barHeight, HudWidth, barHeight);
 
         GUI.contentColor = Color.white;
-        GUI.Box(bottomBarRect, "     " + currentMessage, messageBarStyle);
+        GUI.Box(bottomBarRect, "     " + criticalMessage, messageBarStyle);
     }
 
     void CenterReticle()

@@ -47,7 +47,7 @@ public static class ShipSystemFunctions
 
             if (hud != null)
             {
-                hud.currentMessage = ship.name.ToUpper() + ": critical systems marked for targeting";
+                hud.criticalMessage = ship.name.ToUpper() + ": critical systems marked for targeting";
             }
         }
     }

@@ -566,7 +566,7 @@ public static class TorpedoFunctions
 
                         hud = MissionFunctions.GetHud();
 
-                        hud.currentMessage = "Hostile torpedo locked and incoming";
+                        hud.criticalMessage = "Hostile torpedo locked and incoming";
 
                         AudioFunctions.PlayAudioClip(torpedo.targetSmallShip.audioManager, "beep_alert", "Cockpit", torpedo.targetSmallShip.transform.position, 0, 1, 500, 0.9f);
                     }
@@ -581,7 +581,7 @@ public static class TorpedoFunctions
                     {
                         if (torpedo.targetSmallShip.isAI == false)
                         {
-                            hud.currentMessage = "No counter measure fired: torpedo not in range";
+                            hud.criticalMessage = "No counter measure fired: torpedo not in range";
                             
                             AudioFunctions.PlayAudioClip(torpedo.targetSmallShip.audioManager, "beep05_error", "Cockpit", torpedo.targetSmallShip.transform.position, 0, 1, 500, 0.9f);
                         }
@@ -600,7 +600,7 @@ public static class TorpedoFunctions
 
                         if (torpedo.targetSmallShip.isAI == false)
                         {
-                            hud.currentMessage = "Counter measure fire: Torpedo deactivated";
+                            hud.criticalMessage = "Counter measure fire: Torpedo deactivated";
 
                             AudioFunctions.PlayAudioClip(torpedo.targetSmallShip.audioManager, "weapon_counter measure", "Cockpit", torpedo.targetSmallShip.transform.position, 0, 1, 500, 0.9f);
                         }

@@ -1140,7 +1140,7 @@ public static class SceneFunctions
         {
             Hud hud = MissionFunctions.GetHud();
 
-            hud.currentMessage = type.ToUpper() + " just entered the area";
+            hud.criticalMessage = type.ToUpper() + " just entered the area";
         }
     }
 
@@ -1228,7 +1228,7 @@ public static class SceneFunctions
         {
             Hud hud = MissionFunctions.GetHud();
 
-            hud.currentMessage = number + " " + type.ToUpper() + "S just entered the area";
+            hud.criticalMessage = number + " " + type.ToUpper() + "S just entered the area";
         }
     }
 
@@ -1279,7 +1279,7 @@ public static class SceneFunctions
 
         Hud hud = MissionFunctions.GetHud();
 
-        hud.currentMessage = type.ToUpper() + " just entered the area";
+        hud.criticalMessage = type.ToUpper() + " just entered the area";
     }
 
     //A wrapper functions for load single ships that loads multiple ships on the ground
@@ -1340,7 +1340,7 @@ public static class SceneFunctions
 
         Hud hud = MissionFunctions.GetHud();
 
-        hud.currentMessage = number + " " + type.ToUpper() + "S just entered the area";
+        hud.criticalMessage = number + " " + type.ToUpper() + "S just entered the area";
     }
 
     //A wrapper functions for load single ship that loads multiple ships from another ships hangar
@@ -1435,7 +1435,7 @@ public static class SceneFunctions
         {
             Hud hud = MissionFunctions.GetHud();
 
-            hud.currentMessage = number + " " + type.ToUpper() + "S are exiting the " + launchship.ToUpper() + "'S hangar";
+            hud.criticalMessage = number + " " + type.ToUpper() + "S are exiting the " + launchship.ToUpper() + "'S hangar";
 
             for (int i = 0; i < number; i++)
             {
@@ -1543,7 +1543,7 @@ public static class SceneFunctions
         {
             Hud hud = MissionFunctions.GetHud();
 
-            hud.currentMessage = type.ToUpper() + "is exiting the " + launchship.ToUpper() + "'S hangar";
+            hud.criticalMessage = type.ToUpper() + "is exiting the " + launchship.ToUpper() + "'S hangar";
 
             LoadSingleShip(hangarLaunch.position, hangarLaunch.rotation, type, name, allegiance, cargo, false, true, true, laserColor);
         }

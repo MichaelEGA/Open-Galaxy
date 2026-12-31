@@ -227,7 +227,7 @@ public static class DockingFunctions
 
         if (hud != null)
         {
-            hud.currentMessage = ship.name.ToUpper() + " commencing docking sequence with " + targetDockingPoint.transform.parent.name.ToUpper();
+            hud.criticalMessage = ship.name.ToUpper() + " commencing docking sequence with " + targetDockingPoint.transform.parent.name.ToUpper();
         }
 
         if (smallShip != null)
@@ -338,7 +338,7 @@ public static class DockingFunctions
 
                     if (hud != null)
                     {
-                        hud.currentMessage = ship.name.ToUpper() + " docked with " + targetDockingPoint.transform.parent.name.ToUpper();
+                        hud.criticalMessage = ship.name.ToUpper() + " docked with " + targetDockingPoint.transform.parent.name.ToUpper();
                     }
                 }
             }
@@ -358,7 +358,7 @@ public static class DockingFunctions
 
         if (hud != null)
         {
-            hud.currentMessage = ship.name.ToUpper() + " commencing exit dock sequence with " + targetDockingPoint.transform.parent.name.ToUpper();
+            hud.criticalMessage = ship.name.ToUpper() + " commencing exit dock sequence with " + targetDockingPoint.transform.parent.name.ToUpper();
         }
 
         if (smallShip != null)
@@ -417,7 +417,7 @@ public static class DockingFunctions
 
             if (hud != null)
             {
-                hud.currentMessage = ship.name.ToUpper() + " released from dock ";
+                hud.criticalMessage = ship.name.ToUpper() + " released from dock ";
             }
 
             if (smallShip != null)

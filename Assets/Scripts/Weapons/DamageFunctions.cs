@@ -240,7 +240,7 @@ public static class DamageFunctions
 
                 //This tells the player that the ship has been destroyed
                 Hud hud = MissionFunctions.GetHud();
-                hud.currentMessage = smallShip.name.ToUpper() + " was disabled";
+                hud.criticalMessage = smallShip.name.ToUpper() + " was disabled";
                 smallShip.isDisabled = true;
 
                 //This causes the ship to spin a little rather than being completely stationary
@@ -296,7 +296,7 @@ public static class DamageFunctions
 
             Hud hud = MissionFunctions.GetHud();
 
-            hud.currentMessage = smallShip.name.ToUpper() + " has restored systems";
+            hud.criticalMessage = smallShip.name.ToUpper() + " has restored systems";
         }
     }
 
@@ -501,7 +501,7 @@ public static class DamageFunctions
             //This tells the player that the ship has been destroyed
             Hud hud = MissionFunctions.GetHud();
 
-            hud.currentMessage = smallShip.name.ToUpper() + " was destroyed";
+            hud.criticalMessage = smallShip.name.ToUpper() + " was destroyed";
 
             //This deactivates the ship
             DeactivateShip_SmallShip(smallShip);
@@ -527,7 +527,7 @@ public static class DamageFunctions
         //This tells the game that the ship has been destroyed
         Hud hud = MissionFunctions.GetHud();
 
-        hud.currentMessage = smallShip.name.ToUpper() + " was destroyed";
+        hud.criticalMessage = smallShip.name.ToUpper() + " was destroyed";
 
         //This deactivates the ship
         DeactivateShip_SmallShip(smallShip);
@@ -724,7 +724,7 @@ public static class DamageFunctions
             Hud hud = MissionFunctions.GetHud();
 
             //This tells the player that the ship has been destroyed
-            hud.currentMessage = largeShip.name.ToUpper() + " was disabled";
+            hud.criticalMessage = largeShip.name.ToUpper() + " was disabled";
             largeShip.isDisabled = true;
         }
 
@@ -737,7 +737,7 @@ public static class DamageFunctions
         {
             Hud hud = MissionFunctions.GetHud();
 
-            hud.currentMessage =  largeShip.name.ToUpper() + " has restored systems";
+            hud.criticalMessage =  largeShip.name.ToUpper() + " has restored systems";
             largeShip.isDisabled = false;
         }
     }
@@ -842,7 +842,7 @@ public static class DamageFunctions
 
                     Hud hud = MissionFunctions.GetHud();
 
-                    hud.currentMessage = largeShip.name.ToUpper() + " was destroyed";
+                    hud.criticalMessage = largeShip.name.ToUpper() + " was destroyed";
 
                     yield return new WaitForSeconds(0.75f);
 
@@ -868,7 +868,7 @@ public static class DamageFunctions
 
                     Hud hud = MissionFunctions.GetHud();
 
-                    hud.currentMessage = largeShip.name.ToUpper() + " was destroyed";
+                    hud.criticalMessage = largeShip.name.ToUpper() + " was destroyed";
 
                     DeactivateShip_LargeShip(largeShip);
                 }
@@ -969,7 +969,7 @@ public static class DamageFunctions
             shipSystem.gameObject.SetActive(false);
 
             Hud hud = MissionFunctions.GetHud();
-            hud.currentMessage = shipSystem.name.ToUpper() + " was destroyed.";
+            hud.criticalMessage = shipSystem.name.ToUpper() + " was destroyed.";
         }
     }
 
@@ -986,7 +986,7 @@ public static class DamageFunctions
             shipSystem.ionParticleSystemGO = ionParticleSystem.gameObject;
 
             Hud hud = MissionFunctions.GetHud();
-            hud.currentMessage = shipSystem.name.ToUpper() + " was disabled.";
+            hud.criticalMessage = shipSystem.name.ToUpper() + " was disabled.";
         }
     }
 

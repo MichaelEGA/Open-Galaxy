@@ -29,7 +29,6 @@ public class TerrainStreamer : MonoBehaviour
     [Header("Tile Parent")]
     [SerializeField] public Transform tileParent;
 
-
     [Header("Generation settings")]
     public float plainsAmp = 50f;
     public float desertAmp = 100f;

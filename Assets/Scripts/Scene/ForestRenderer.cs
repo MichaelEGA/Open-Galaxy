@@ -6,11 +6,11 @@ public class ForestRenderer : MonoBehaviour
 {
     [Header("Assets")]
     [SerializeField] private Mesh treeMesh;
-    [SerializeField] private Material[] materials = new Material[1];
+    [SerializeField] public Material[] materials = new Material[1];
 
     [Header("Streaming")]
-    [SerializeField] private Transform playerTransform;
-    [SerializeField] private Transform anchorTransform;
+    [SerializeField] public Transform playerTransform;
+    [SerializeField] public Transform anchorTransform;
     [SerializeField] private float chunkSize = 250f;
     [Tooltip("Chunks whose area intersects this radius are generated and kept loaded.")]
     [SerializeField] private float treeLoadRadius = 1500f;

@@ -288,6 +288,12 @@ public static class MissionFunctions
                 SetGravityMode(missionEvent);
                 MainMenuFunctions.AddLogToLoadingScreen("Gravity mode set", startTime);
             }
+            else if (missionEvent.eventType == "preload_loadterrain" & missionEvent.conditionLocation == location)
+            {
+                MainMenuFunctions.AddLogToLoadingScreen("Loading terrain, this may take a while", startTime);
+                LoadTerrain(missionEvent);
+                MainMenuFunctions.AddLogToLoadingScreen("Terrain loaded", startTime);
+            }
         }
     }
 
@@ -3445,6 +3451,95 @@ public static class MissionFunctions
         }
 
         SceneFunctions.LoadSingleShipAsWreck(position, rotation, type, name, fireNumber, fireScaleMin, fireScaleMax, seed);
+    }
+
+    //This loads an endless terrain with the given values
+    public static void LoadTerrain(MissionEvent missionEvent)
+    {
+        //This loads the terrain
+        Scene scene = SceneFunctions.GetScene();
+        
+        string terrainType = missionEvent.data1;
+        string cliffType = missionEvent.data2;
+
+        float plainsAmp = 50f;
+
+        if (float.TryParse(missionEvent.data3, out _))
+        {
+            plainsAmp = float.Parse(missionEvent.data3);
+        }
+
+        float desertAmp = 100f;
+
+        if (float.TryParse(missionEvent.data4, out _))
+        {
+            desertAmp = float.Parse(missionEvent.data4);
+        }
+
+        float hillsAmp = 200f;
+
+        if (float.TryParse(missionEvent.data5, out _))
+        {
+            hillsAmp = float.Parse(missionEvent.data5);
+        }
+
+        float mountAmp = 400f;
+
+        if (float.TryParse(missionEvent.data6, out _))
+        {
+            mountAmp = float.Parse(missionEvent.data6);
+        }
+
+        GameObject TerrainGO = new GameObject();
+        TerrainGO.name = "Terrain";
+        TerrainGO.transform.parent = scene.transform;
+        TerrainGO.transform.position = Vector3.zero;
+
+        TerrainStreamer terrainStreamer = TerrainGO.AddComponent<TerrainStreamer>();
+        terrainStreamer.tileParent = TerrainGO.transform;
+        terrainStreamer.ship = scene.mainShip.transform;
+        terrainStreamer.terrainTextureType = terrainType;
+        terrainStreamer.cliffTextureType = cliffType;
+        terrainStreamer.plainsAmp = plainsAmp;
+        terrainStreamer.desertAmp = desertAmp;
+        terrainStreamer.hillsAmp = hillsAmp;
+        terrainStreamer.mountAmp = mountAmp;
+
+        //This loads the trees if selected
+        bool trees = false;
+
+        if (bool.TryParse(missionEvent.data7, out _))
+        {
+            trees = bool.Parse(missionEvent.data7);
+        }
+
+        List<string> treeTypes = new List<string>();
+        
+        treeTypes.Add(missionEvent.data8);
+        treeTypes.Add(missionEvent.data9);
+        treeTypes.Add(missionEvent.data10);
+        treeTypes.Add(missionEvent.data11);
+        treeTypes.Add(missionEvent.data12);
+        treeTypes.Add(missionEvent.data13);
+        treeTypes.Add(missionEvent.data14);
+        treeTypes.Add(missionEvent.data15);
+
+        if (trees == true)
+        {
+            ForestRenderer forestRenderer = TerrainGO.AddComponent<ForestRenderer>();
+            forestRenderer.playerTransform = scene.mainShip.transform;
+            forestRenderer.anchorTransform = TerrainGO.transform;
+
+            List<Material> materialPrefabs = new List<Material>();
+
+            foreach (string treeType in treeTypes)
+            {
+                Material tempTree = Resources.Load<Material>(treeType);
+                materialPrefabs.Add(tempTree);
+            }
+
+            forestRenderer.materials = materialPrefabs.ToArray();
+        }
     }
 
     //This changes the type of music that is playing

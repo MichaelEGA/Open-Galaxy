@@ -2004,8 +2004,8 @@ public static class MissionFunctions
     //This displays the mission briefing screen
     public static void DisplayMissionBriefing(MissionEvent missionEvent)
     {
-        string audio = missionEvent.data2;
-        string message = missionEvent.data1;
+        string briefingText = missionEvent.data1;
+        string audioName = missionEvent.data2;
         string internalAudioFile = missionEvent.data3;
 
         bool distortion = false;
@@ -2022,9 +2022,15 @@ public static class MissionFunctions
             distortionLevel = float.Parse(missionEvent.data5);
         }
 
-        string model = missionEvent.data6;
+        GameObject missionBriefingPrefab = Resources.Load<GameObject>("Hud/MissionBriefing");
+        GameObject missionBriefingGO = GameObject.Instantiate(missionBriefingPrefab) as GameObject;
+        MissionBriefing missionBriefing = missionBriefingGO.GetComponent<MissionBriefing>();
 
-        Task a = new Task(MissionBriefingFunctions.ActivateMissionBriefing(message, audio, internalAudioFile, distortion, distortionLevel, model));
+        missionBriefing.briefingText = briefingText;
+        missionBriefing.audioName = audioName;
+        missionBriefing.internalAudioFile = missionEvent.data3;
+        missionBriefing.distortion = distortion;
+        missionBriefing.distortionLevel = distortionLevel;
     }
 
     //This checks what the player has chosen

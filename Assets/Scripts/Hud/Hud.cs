@@ -35,12 +35,12 @@ public class Hud : MonoBehaviour
     private GUIStyle messageBarStyle;
     private Texture2D solidGreyTexture;
     public string criticalMessage = "";
-    private float lastMissionDropHeight = 50f;
 
     // Objectives Panel
     private Rect missionPanel;
     float leftPanelWidth;
     public List<string> missionObjectives = new List<string> { };
+    private float lastMissionDropHeight = 50f;
 
     // Comms Panel
     private float lastCommsDropHeight = 50f;

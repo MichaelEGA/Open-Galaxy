@@ -281,6 +281,8 @@ public static class MissionFunctions
             }
         }
 
+        yield return null;
+
         foreach (MissionEvent missionEvent in mission.missionEventData)
         {
             if (missionEvent.eventType == "preload_setgravitymode" & missionEvent.conditionLocation == location)
@@ -3506,40 +3508,42 @@ public static class MissionFunctions
         terrainStreamer.mountAmp = mountAmp;
 
         //This loads the trees if selected
-        bool trees = false;
+        //bool trees = false;
 
-        if (bool.TryParse(missionEvent.data7, out _))
-        {
-            trees = bool.Parse(missionEvent.data7);
-        }
+        //if (bool.TryParse(missionEvent.data7, out _))
+        //{
+        //    trees = bool.Parse(missionEvent.data7);
+        //}
 
-        List<string> treeTypes = new List<string>();
-        
-        treeTypes.Add(missionEvent.data8);
-        treeTypes.Add(missionEvent.data9);
-        treeTypes.Add(missionEvent.data10);
-        treeTypes.Add(missionEvent.data11);
-        treeTypes.Add(missionEvent.data12);
-        treeTypes.Add(missionEvent.data13);
-        treeTypes.Add(missionEvent.data14);
-        treeTypes.Add(missionEvent.data15);
+        //if (trees == true)
+        //{
+        //    List<Material> selectedTrees = new List<Material>();
+        //    Material[] allTrees = Resources.LoadAll<Material>("Terrain/Materials_Trees");
 
-        if (trees == true)
-        {
-            ForestRenderer forestRenderer = TerrainGO.AddComponent<ForestRenderer>();
-            forestRenderer.playerTransform = scene.mainShip.transform;
-            forestRenderer.anchorTransform = TerrainGO.transform;
+        //    foreach (Material mat in allTrees)
+        //    {
+        //        if (mat.name.Contains(missionEvent.data8) 
+        //            || mat.name.Contains(missionEvent.data9)
+        //            || mat.name.Contains(missionEvent.data10)
+        //            || mat.name.Contains(missionEvent.data11)
+        //            || mat.name.Contains(missionEvent.data12)
+        //            || mat.name.Contains(missionEvent.data13)
+        //            || mat.name.Contains(missionEvent.data14)
+        //            || mat.name.Contains(missionEvent.data15))
+        //        {
+        //            selectedTrees.Add(mat);
+        //        }
+        //    }
 
-            List<Material> materialPrefabs = new List<Material>();
+        //    GameObject tree_base = Resources.Load<GameObject>("Terrain/Mesh_Trees/tree_base") as GameObject;
+        //    MeshFilter tree_MeshFilter = tree_base.GetComponent<MeshFilter>();
 
-            foreach (string treeType in treeTypes)
-            {
-                Material tempTree = Resources.Load<Material>(treeType);
-                materialPrefabs.Add(tempTree);
-            }
-
-            forestRenderer.materials = materialPrefabs.ToArray();
-        }
+        //    ForestRenderer forestRenderer = TerrainGO.AddComponent<ForestRenderer>();
+        //    forestRenderer.playerTransform = scene.mainShip.transform;
+        //    forestRenderer.anchorTransform = TerrainGO.transform;
+        //    forestRenderer.materials = selectedTrees.ToArray();
+        //    forestRenderer.treeMesh = tree_MeshFilter.sharedMesh;
+        //}
     }
 
     //This changes the type of music that is playing
@@ -3795,9 +3799,17 @@ public static class MissionFunctions
 
         int gravityMode = 0;
 
-        if (int.TryParse(missionEvent.data1, out _))
+        if (missionEvent.data1 == "nogravity")
         {
-            gravityMode = int.Parse(missionEvent.data1);
+            gravityMode = 0;
+        }
+        else if (missionEvent.data1 == "lowgravity")
+        {
+            gravityMode = 1;
+        }
+        else if (missionEvent.data1 == "fullgravity")
+        {
+            gravityMode = 2;
         }
 
         if (scene != null)

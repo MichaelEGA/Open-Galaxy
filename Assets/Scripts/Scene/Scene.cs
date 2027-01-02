@@ -17,7 +17,7 @@ public class Scene : MonoBehaviour
     public OGCamera ogCamera;
 
     [Header("The Main Ship")]
-    [HideInInspector] public GameObject mainShip;
+    public GameObject mainShip;
 
     [Header("Prefab Pools")]
     [HideInInspector] public Object[] shipsPrefabPool;

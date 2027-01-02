@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
+using System.Windows.Forms;
 using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -987,7 +988,7 @@ public static class SceneFunctions
                     smallShip.invertLeftRight = settings.invertX;
                     smallShip.autoaim = settings.autoaim;
 
-                    scene.mainShip = smallShip.gameObject;
+                    scene.mainShip = ship;
                 }
             }
 

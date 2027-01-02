@@ -595,15 +595,14 @@ public static class SmallShipFunctions
                 Mathf.Abs(smallShip.pitchInput) + Mathf.Abs(smallShip.turnInput));
             float turnDragMultiplier = 1f - (turnIntensity * 0.25f);
 
-            smallShip.shipRigidbody.AddForce(
-                smallShip.gameObject.transform.position +
-                smallShip.gameObject.transform.forward *
-                Time.fixedDeltaTime * smallShip.thrustSpeed * 60000 * turnDragMultiplier);
+            smallShip.shipRigidbody.AddForce(smallShip.transform.forward * (Time.fixedDeltaTime * smallShip.thrustSpeed * 60000f * turnDragMultiplier));
+
+            Debug.Log("gravity mode is " + smallShip.gravityMode);
 
             float gravityAcceleration = smallShip.gravityMode switch
             {
-                1 => 2.5f,  // Light gravity; tune to taste
-                2 => 9.81f, // Earth-like gravity; tune for your game
+                1 => 2.5f * 25, //2.5f,  // Light gravity; tune to taste
+                2 => 9.81f * 25, //9.81f, // Earth-like gravity; tune for your game
                 _ => 0f     // Mode 0: no added gravity
             };
 
